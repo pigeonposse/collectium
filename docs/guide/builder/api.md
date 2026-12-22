@@ -8,51 +8,70 @@
 function build(data: BuildParams): Promise<void>
 ```
 
+Build all requested Collectium artifacts (JSON Schemas, API docs and binaries).
+
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `data` | [`BuildParams`](#buildparams) |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `data` | [`BuildParams`](#buildparams) | Build configuration. |
 
 #### Returns
 
 `Promise`\<`void`\>
+
+Resolves when every requested build finishes.
+
+#### Example
+
+```ts
+import build from '@collectium/builder'
+await build({ output: './build', schema: { input: collectium }, api: { input: app } })
+```
 
 ***
 
 ### buildApi()
 
 ```ts
-function buildApi(__namedParameters: BuildApiParams): Promise<void>
+function buildApi(params: BuildApiParams): Promise<void>
 ```
+
+Build OpenAPI artifacts from a Collectium API app.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `__namedParameters` | [`BuildApiParams`](#buildapiparams) |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `params` | [`BuildApiParams`](#buildapiparams) | API app and build options. |
 
 #### Returns
 
 `Promise`\<`void`\>
+
+Resolves when the files are written.
 
 ***
 
 ### buildSchema()
 
 ```ts
-function buildSchema(__namedParameters: BuildSchemaParams): Promise<void>
+function buildSchema(params: BuildSchemaParams): Promise<void>
 ```
+
+Convert the GitHub content Zod schemas of a Collectium instance to JSON Schema files.
 
 #### Parameters
 
-| Parameter | Type |
-| ------ | ------ |
-| `__namedParameters` | [`BuildSchemaParams`](#buildschemaparams) |
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `params` | [`BuildSchemaParams`](#buildschemaparams) | Collectium instance and output path. |
 
 #### Returns
 
 `Promise`\<`void`\>
+
+Resolves when every schema file is written.
 
 ## Type Aliases
 

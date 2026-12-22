@@ -6,16 +6,23 @@
 [![Instagram](https://img.shields.io/badge/Instagram-black?style=for-the-badge&logoColor=white&logo=instagram)](https://www.instagram.com/pigeon.posse/)
 [![Medium](https://img.shields.io/badge/Medium-black?style=for-the-badge&logoColor=white&logo=medium)](https://medium.com/@pigeonposse)
 
-[![BANNER](https://github.com/pigeonposse/collectium/blob/main/docs/public/banner.png?raw=true)](https://collectium.pigeonposse.com/)
+[![BANNER](https://github.com/pigeonposse/collectium/blob/main/docs/public/banner.png?raw=true)](https://collectium.pigeonposse.com/guide/lib)
 
 [![License](https://img.shields.io/github/license/pigeonposse/collectium?style=for-the-badge&color=green&logoColor=white)](/LICENSE)
 [![Version](https://img.shields.io/npm/v/collectium?style=for-the-badge&color=blue&label=Version)](https://www.npmjs.com/package/collectium)
+[![NPM package minimized gzipped size](https://img.shields.io/bundlejs/size/@collectium/core?style=for-the-badge&color=orange&label=Minimized+size&logoColor=white)](https://www.npmjs.com/package/@collectium/core)
+[![NPM Unpacked Size](https://img.shields.io/npm/unpacked-size/@collectium/core/0.3.11?style=for-the-badge&color=orange&logoColor=white)](https://www.npmjs.com/package/@collectium/core)
 
 Collect information from GitHub and other URLs in a completely customized way
 
 ## Table of contents
 
 - [🔑 Installation](#-installation)
+- [Packages](#packages)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Documentation](#documentation)
+- [Security](#security)
 - [➕ More](#-more)
 - [👨‍💻 Development](#-development)
 - [❤️ Donate](#-donate)
@@ -39,12 +46,69 @@ bun add @collectium/core
 deno add @collectium/core
 ```
 
+Collect information from GitHub and other URLs in a completely customized way.
+
+## Packages
+
+- [`@collectium/core`](https://collectium.pigeonposse.com/guide/core)
+- [`@collectium/api`](https://collectium.pigeonposse.com/guide/api)
+- [`@collectium/builder`](https://collectium.pigeonposse.com/guide/builder)
+- [`@collectium/check`](https://collectium.pigeonposse.com/guide/check)
+- [`@collectium/cli`](https://collectium.pigeonposse.com/guide/cli)
+- [`collectium`](https://collectium.pigeonposse.com/guide/lib)
+- [`@collectium/preset-github`](https://collectium.pigeonposse.com/guide/preset/github)
+
+## Requirements
+
+- Node.js `>=20` (SQLite adapter requires Node `22+`).
+- pnpm `>=10`.
+
+## Quick start
+
+```bash
+pnpm add collectium @collectium/preset-github
+```
+
+```ts
+import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+
+const collectium = new Collectium(
+	setGithubPreset({
+		user: 'pigeonposse',
+		branch: 'main',
+		userType: 'org',
+		token: process.env.GITHUB_TOKEN,
+	}),
+)
+
+console.dir(await collectium.get(), { depth: Infinity })
+```
+
+Run it from the CLI:
+
+```bash
+pnpm collectium --config ./collectium.config.ts run --output ./data.json
+```
+
+## Documentation
+
+Full guides, API reference and examples are available at [collectium.pigeonposse.com](https://collectium.pigeonposse.com/guide).
+
+- [Development with Dovenv](https://collectium.pigeonposse.com/guide/development)
+- [Security and dependencies](https://collectium.pigeonposse.com/guide/security)
+- [Contributing](https://collectium.pigeonposse.com/guide/contributing)
+
+## Security
+
+Report vulnerabilities privately following [SECURITY.md](https://github.com/pigeonposse/collectium/blob/main/SECURITY.md). Dependencies are locked, patched through `pnpm audit --fix` overrides and monitored by Dependabot.
+
 ## ➕ More
 
 - 🌞 [Core](https://collectium.pigeonposse.com/guide/core)
-- [Builder](https://collectium.pigeonposse.com/guide/builder)
 - 📖 [Api](https://collectium.pigeonposse.com/guide/api)
 - [Check](https://collectium.pigeonposse.com/guide/check)
+- [Builder](https://collectium.pigeonposse.com/guide/builder)
 - 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
 - [Lib](https://collectium.pigeonposse.com/guide/lib)
 - 💾 [Preset](https://collectium.pigeonposse.com/guide/preset)
@@ -58,8 +122,8 @@ deno add @collectium/core
 __Collectium__ is an open-source project and its development is open to anyone who wants to participate.
 
 [![Issues](https://img.shields.io/badge/Issues-grey?style=for-the-badge)](https://github.com/pigeonposse/collectium/issues)
-[![Pull requests](https://img.shields.io/badge/Pulls-grey?style=for-the-badge)]({{const.pkg.repository.url}}/pulls)
-[![Read more](https://img.shields.io/badge/Read%20more-grey?style=for-the-badge)]({{const.pkg.homepage}})
+[![Pull requests](https://img.shields.io/badge/Pulls-grey?style=for-the-badge)](https://github.com/pigeonposse/collectium/pulls)
+[![Read more](https://img.shields.io/badge/Read%20more-grey?style=for-the-badge)](https://collectium.pigeonposse.com/)
 
 ## ❤️ Donate
 
@@ -79,9 +143,15 @@ This software is licensed with __[GPL-3.0](https://github.com/pigeonposse/collec
 
 [![More](https://img.shields.io/badge/Read-more-grey?style=for-the-badge)](https://github.com/pigeonposse)
 
+
+## Contributors
+
+|   | Name | Role |
+| ----- | ---- | ---- |
+| ![Angelo](https://github.com/angelespejo.png?size=72) | [Angelo](https://github.com/angelespejo) | 👑 Author |
+| ![PigeonPosse](https://github.com/pigeonposse.png?size=72) | [PigeonPosse](https://github.com/pigeonposse) | 🏢 Organization |
+
 ---
-
-
 
 [![About Us](https://img.shields.io/badge/About%20Us-grey?style=for-the-badge&logoColor=white)](https://pigeonposse.com?popup=about)
 [![Donate](https://img.shields.io/badge/Donate-pink?style=for-the-badge&logoColor=white)](https://pigeonposse.com/?popup=donate)
@@ -97,21 +167,15 @@ This software is licensed with __[GPL-3.0](https://github.com/pigeonposse/collec
 ██╔═══╝ ██║██║   ██║██╔══╝  ██║   ██║██║╚██╗██║██╔═══╝ ██║   ██║╚════██║╚════██║██╔══╝  
 ██║     ██║╚██████╔╝███████╗╚██████╔╝██║ ╚████║██║     ╚██████╔╝███████║███████║███████╗
 ╚═╝     ╚═╝ ╚═════╝ ╚══════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝      ╚═════╝ ╚══════╝╚══════╝╚══════╝
-                                                                                        
-                                                                                        
-                                                                                        
-█████╗█████╗█████╗█████╗█████╗█████╗█████╗                                              
-╚════╝╚════╝╚════╝╚════╝╚════╝╚════╝╚════╝                                              
-                                                                                        
-                                                                                        
-                                                                                        
+█████╗█████╗█████╗█████╗█████╗█████╗█████╗█████╗█████╗                                  
+╚════╝╚════╝╚════╝╚════╝╚════╝╚════╝╚════╝╚════╝╚════╝                                  
  ██████╗ ██████╗ ██╗     ██╗     ███████╗ ██████╗████████╗██╗██╗   ██╗███╗   ███╗       
 ██╔════╝██╔═══██╗██║     ██║     ██╔════╝██╔════╝╚══██╔══╝██║██║   ██║████╗ ████║       
 ██║     ██║   ██║██║     ██║     █████╗  ██║        ██║   ██║██║   ██║██╔████╔██║       
 ██║     ██║   ██║██║     ██║     ██╔══╝  ██║        ██║   ██║██║   ██║██║╚██╔╝██║       
 ╚██████╗╚██████╔╝███████╗███████╗███████╗╚██████╗   ██║   ██║╚██████╔╝██║ ╚═╝ ██║       
  ╚═════╝ ╚═════╝ ╚══════╝╚══════╝╚══════╝ ╚═════╝   ╚═╝   ╚═╝ ╚═════╝ ╚═╝     ╚═╝       
-                                                                                        
+
 - Author: [Angelo](https://github.com/angelespejo)
 
 

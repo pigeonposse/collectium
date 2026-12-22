@@ -2,32 +2,30 @@
 import { argv } from 'node:process'
 
 import { Collectium } from '../../../core/src/main' // for dev
-import githubPreset   from '../src/main'
+import githubPreset from '../src/main'
 
 const token = argv[2]
-const opts  = githubPreset(
+const opts = githubPreset(
 	{
-		user       : 'pigeonposse',
-		branch     : 'main',
-		userType   : 'org',
+		user: 'pigeonposse',
+		branch: 'main',
+		userType: 'org',
 		token,
-		configPath : [ '.pigeonposse' ],
+		configPath: ['.pigeonposse'],
 		// repos      : [  'bepp', 'mautic-plugin-extra-tools' ],
-		repos      : [
-			'stylegpt',
-			'seldon',
-			'stylelint-config',
-		],
+		repos: ['stylegpt', 'seldon', 'stylelint-config'],
 	},
-	{ config : {
-		debug     : false,
-		skipError : true,
-		skipWarn  : true,
-	} },
+	{
+		config: {
+			debug: false,
+			skipError: true,
+			skipWarn: true,
+		},
+	},
 )
 
-const collectium = new Collectium( opts )
+const collectium = new Collectium(opts)
 
 const data = await collectium.get()
 
-console.dir( data, { depth: 6 } )
+console.dir(data, { depth: 6 })

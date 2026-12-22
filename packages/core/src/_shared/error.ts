@@ -7,12 +7,8 @@
  *                                                       The tuple contains either `[undefined, T]` if the promise is resolved successfully,
  *                                                       or `[Error]` if an error occurs.
  */
-export const catchError = async <T>( promise: Promise<T> ): Promise<[undefined, T] | [Error]> => {
-
-	return promise
-		.then( value => ( [ undefined, value ] as unknown as [undefined, T] ) )
-		.catch( error => ( [ error ] ) )
-
+export const catchError = async <T>(promise: Promise<T>): Promise<[undefined, T] | [Error]> => {
+	return promise.then(value => [undefined, value] as unknown as [undefined, T]).catch(error => [error])
 }
 
 /**
@@ -23,20 +19,13 @@ export const catchError = async <T>( promise: Promise<T> ): Promise<[undefined, 
  * @returns  {[undefined, T] | [Error]}    A tuple containing either `[undefined, T]` if the function executes successfully,
  *                                         or `[Error]` if an error occurs.
  */
-export const catchErrorSync = <T>( fn: () => T ): [undefined, T] | [Error] => {
-
+export const catchErrorSync = <T>(fn: () => T): [undefined, T] | [Error] => {
 	try {
-
 		const result = fn()
-		return [ undefined, result ]
-
+		return [undefined, result]
+	} catch (error) {
+		return [error as Error]
 	}
-	catch ( error ) {
-
-		return [ error as Error ]
-
-	}
-
 }
 
 /**
@@ -83,16 +72,12 @@ export const catchErrorSync = <T>( fn: () => T ): [undefined, T] | [Error] => {
  * const failError2 = new AppError( 'unexpected', { key: 'username' } ); // Must be fail because data not match
  */
 export class TypedError<M extends string = string, D = undefined> extends Error {
+	data: D | undefined
 
-	data : D | undefined
-
-	constructor( message: M, data?: D ) {
-
-		super( message )
+	constructor(message: M, data?: D) {
+		super(message)
 		this.data = data
 		// @ts-ignore
-		Error.captureStackTrace( this, this.constructor ) // Capture stack trace
-
+		Error.captureStackTrace(this, this.constructor) // Capture stack trace
 	}
-
 }

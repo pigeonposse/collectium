@@ -7,7 +7,6 @@
 		 * Options.
 		 */
 		"strict": true,
-		"declaration": true,
 		"alwaysStrict": true,
 		"strictPropertyInitialization": true,
 		"noImplicitAny": true,
@@ -17,6 +16,7 @@
 		"esModuleInterop": true,
 		"forceConsistentCasingInFileNames": true,
 		"skipLibCheck": true,
+		"types": ["node"],
 		"useDefineForClassFields": true,
 		/**
 		 * Typecheck JS in `.svelte` and `.js` files by default.
@@ -32,28 +32,13 @@
 		"removeComments": false,
 		"allowSyntheticDefaultImports": true,
 		"outDir": "./dist",
-		"baseUrl": "./src",
 		"paths": {
-			"$shared/*": [
-				"./src/_shared/*"
-			],
-			"$lib/*": [
-				"./src/*"
-			],
-			"$gh/*": [
-				"./src/gh/*"
-			],
-			"$custom/*": [
-				"./src/custom/*"
-			],
-			"$all/*": [
-				"./src/all/*"
-			]
+			"$shared/*": ["./src/_shared/*"],
+			"$lib/*": ["./src/*"],
+			"$gh/*": ["./src/gh/*"],
+			"$custom/*": ["./src/custom/*"],
+			"$all/*": ["./src/all/*"]
 		}
 	},
-	"include": [
-		"./src/",
-		"../../package.json",
-		"./package.json"
-	]
+	"include": ["./src/", "../../package.json", "./package.json"]
 }

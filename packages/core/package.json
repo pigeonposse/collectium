@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/core",
-	"version": "0.3.10",
+	"version": "0.3.11",
 	"description": "Collect information from GitHub and other URLs in a completely customized way",
 	"keywords": [
 		"collectium",
@@ -13,8 +13,8 @@
 		"email": "dev@pigeonposse.com"
 	},
 	"repository": {
-		"type": "git",
-		"url": "https://github.com/pigeonposse/collectium",
+		"type": "https",
+		"url": "https://github.com/pigeonposse/collectium/",
 		"directory": "packages/core"
 	},
 	"funding": {
@@ -39,14 +39,14 @@
 		"dev": "tsx examples/main.ts"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "0.19.4",
-		"@octokit/core": "7.0.3",
-		"@structium/toml": "~0.0.4",
-		"@structium/yaml": "~0.0.4",
-		"matcher": "5.0.0"
+		"@hono/zod-openapi": "~0.19.10",
+		"@octokit/core": "~7.0.8",
+		"@structium/toml": "~0.0.7",
+		"@structium/yaml": "~0.0.7",
+		"matcher": "~5.0.0"
 	},
 	"devDependencies": {
-		"@types/js-yaml": "4.0.9"
+		"@types/js-yaml": "~4.0.9"
 	},
 	"publishConfig": {
 		"access": "public",

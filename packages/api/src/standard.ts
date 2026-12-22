@@ -10,19 +10,19 @@ import { createAppFn } from './core'
  * const app = createApp();
  */
 
-export const createApp = createAppFn( data => ( {
-	all : {
-		data     : async () => await data.collectium.get(),
-		validate : undefined,
+export const createApp = createAppFn(data => ({
+	all: {
+		data: async () => await data.collectium.get(),
+		validate: undefined,
 	},
-	github : {
-		data     : async () => await data.collectium.github.get(),
-		validate : () => data.collectium.github ? true : false,
+	github: {
+		data: async () => await data.collectium.github.get(),
+		validate: () => (data.collectium.github ? true : false),
 	},
-	custom : {
-		data     : async () => await data.collectium.custom.get(),
-		validate : () => data.collectium.custom ? true : false,
+	custom: {
+		data: async () => await data.collectium.custom.get(),
+		validate: () => (data.collectium.custom ? true : false),
 	},
-} ) )
+}))
 
 export default createApp

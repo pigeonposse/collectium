@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/preset-github",
-	"version": "0.3.10",
+	"version": "0.3.11",
 	"description": "Github Preset for Collectium",
 	"keywords": [
 		"collectium",
@@ -14,8 +14,8 @@
 		"email": "dev@pigeonposse.com"
 	},
 	"repository": {
-		"type": "git",
-		"url": "https://github.com/pigeonposse/collectium",
+		"type": "https",
+		"url": "https://github.com/pigeonposse/collectium/",
 		"directory": "packages/preset/github"
 	},
 	"funding": {

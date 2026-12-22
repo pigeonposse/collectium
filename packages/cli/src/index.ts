@@ -1,106 +1,75 @@
-
-import { Checker }    from '@collectium/check'
+import { Checker } from '@collectium/check'
 import { Collectium } from '@collectium/core'
-import { writeFile }  from 'node:fs/promises'
-import { join }       from 'node:path'
-import { cwd }        from 'node:process'
+import { writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { cwd } from 'node:process'
 
 import { getConfig } from './config'
-import {
-	errorOut,
-	helpOut,
-	successOut,
-	titleOut,
-	versionOut,
-} from './print'
-import {
-	existsCmd,
-	existsFlag,
-	getCMD,
-	getFlagValue,
-} from './process'
+import { errorOut, helpOut, successOut, titleOut, versionOut } from './print'
+import { existsCmd, existsFlag, getCMD, getFlagValue } from './process'
 import { updater } from './updater'
 
 type Opts = Collectium['opts']
 
-const CMD    = {
-	CHECK  : existsCmd( 'check' ),
-	RUN    : existsCmd( 'run' ),
-	CONFIG : existsCmd( 'config' ),
+const CMD = {
+	CHECK: existsCmd('check'),
+	RUN: existsCmd('run'),
+	CONFIG: existsCmd('config'),
 }
 const OPTION = {
-	HELP    : existsFlag( 'help' ) || existsFlag( 'h' ),
-	VERSION : existsFlag( 'version' ) || existsFlag( 'v' ),
-	CONFIG  : getFlagValue( 'config' ) || getFlagValue( 'c' ),
-	CWD     : getFlagValue( 'cwd' ),
-	OUTPUT  : getFlagValue( 'output' ) || getFlagValue( 'o' ),
+	HELP: existsFlag('help') || existsFlag('h'),
+	VERSION: existsFlag('version') || existsFlag('v'),
+	CONFIG: getFlagValue('config') || getFlagValue('c'),
+	CWD: getFlagValue('cwd'),
+	OUTPUT: getFlagValue('output') || getFlagValue('o'),
 }
 
+/**
+ * Run the Collectium CLI using the arguments from `process.argv`.
+ *
+ * @returns {Promise<void>} Resolves when the command finishes.
+ */
 export { updater }
 export const run = async () => {
-
 	try {
+		if (OPTION.HELP) console.log(helpOut())
+		else if (OPTION.VERSION) console.log(versionOut())
+		else if (OPTION.CONFIG) {
+			const config = (await getConfig(OPTION.CONFIG)) as Opts
 
-		if ( OPTION.HELP ) console.log( helpOut() )
-		else if ( OPTION.VERSION ) console.log( versionOut() )
-		else if ( OPTION.CONFIG ) {
+			if (CMD.CHECK) {
+				console.log(titleOut('checking'))
 
-			const config = await getConfig( OPTION.CONFIG ) as Opts
+				const id = getCMD('check')
+				if (!id) throw Error('Command need a value. Example: $0 check <id>')
 
-			if ( CMD.CHECK ) {
+				const check = new Checker(config)
 
-				console.log( titleOut( 'checking' ) )
+				await check.run(id, { cwd: OPTION.CWD })
+			} else if (CMD.CONFIG) {
+				console.log(titleOut('Configuration'))
+				console.dir(config, { depth: Infinity })
+			} else if (CMD.RUN) {
+				console.log(titleOut('Data'))
+				const collectium = new Collectium(config)
+				const data = await collectium.get()
 
-				const id = getCMD( 'check' )
-				if ( !id ) throw Error( 'Command need a value. Example: $0 check <id>' )
+				console.dir(data, { depth: Infinity })
 
-				const check = new Checker( config )
-
-				await check.run( id, { cwd: OPTION.CWD } )
-
-			}
-			else if ( CMD.CONFIG ) {
-
-				console.log( titleOut( 'Configuration' ) )
-				console.dir( config, { depth: Infinity } )
-
-			}
-			else if ( CMD.RUN ) {
-
-				console.log( titleOut( 'Data' ) )
-				const collectium = new Collectium( config )
-				const data       = await collectium.get()
-
-				console.dir( data, { depth: Infinity } )
-
-				if ( OPTION.OUTPUT ) {
-
-					const output = join( OPTION.CWD || cwd(), OPTION.OUTPUT.endsWith( '.json' ) ? OPTION.OUTPUT : OPTION.OUTPUT + '.json' )
-					await writeFile(
-						output,
-						JSON.stringify( data, undefined, '\t' ),
+				if (OPTION.OUTPUT) {
+					const output = join(
+						OPTION.CWD || cwd(),
+						OPTION.OUTPUT.endsWith('.json') ? OPTION.OUTPUT : OPTION.OUTPUT + '.json',
 					)
-					console.log( '\n', successOut( 'Response in: ' + output ) )
-
+					await writeFile(output, JSON.stringify(data, undefined, '\t'))
+					console.log('\n', successOut('Response in: ' + output))
 				}
-
-			}
-			else console.error( helpOut() )
-
+			} else console.error(helpOut())
+		} else {
+			console.error(helpOut())
+			throw new Error('You need to add --config flag')
 		}
-		else {
-
-			console.error( helpOut() )
-			throw new Error( 'You need to add --config flag' )
-
-		}
-
+	} catch (e) {
+		console.error(e instanceof Error ? errorOut(e.message) : e)
 	}
-	catch ( e ) {
-
-		console.error( e instanceof Error ? errorOut( e.message ) : e )
-
-	}
-
 }
-

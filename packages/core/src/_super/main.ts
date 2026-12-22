@@ -1,16 +1,7 @@
-import {
-	catchError,
-	TypedError,
-} from '../_shared/error'
+import { catchError, TypedError } from '../_shared/error'
 
-import type {
-	CreateUppercaseKeyValueObject,
-	ResponseVoid,
-} from '../_shared/types'
-import type {
-	ZodAnyType,
-	Zod,
-} from '../_shared/validate'
+import type { CreateUppercaseKeyValueObject, ResponseVoid } from '../_shared/types'
+import type { ZodAnyType, Zod } from '../_shared/validate'
 
 export type CollectiumConfig = {
 	/**
@@ -18,56 +9,51 @@ export type CollectiumConfig = {
 	 *
 	 * @default false
 	 */
-	debug?     : boolean
+	debug?: boolean
 	/**
 	 * Skip method Errors
 	 * If true, the error when getting data from the method is ignored and undefined is returned
 	 *
 	 * @default false
 	 */
-	skipError? : boolean
+	skipError?: boolean
 	/**
 	 * Skip warnings from methods
 	 *
 	 * @default false
 	 */
-	skipWarn?  : boolean
+	skipWarn?: boolean
 }
 
-export type SchemaFn = ( zod: Zod ) => ZodAnyType | ResponseVoid
+export type SchemaFn = (zod: Zod) => ZodAnyType | ResponseVoid
 
 const ERROR_ID = { SCHEMA_VALIDATION: 'SCHEMA_VALIDATION' } as const
 
 export class CollectiumSuperMininal {
-
 	/**
 	 * Confugration
 	 */
 	config
 
-	constructor( value: { config?: CollectiumConfig } ) {
-
-		if ( !value.config?.debug ) console.debug = () => {}
-		if ( value.config?.skipWarn ) console.warn = () => {}
+	constructor(value: { config?: CollectiumConfig }) {
+		if (!value.config?.debug) console.debug = () => {}
+		if (value.config?.skipWarn) console.warn = () => {}
 
 		this.config = value.config || {}
-
 	}
-
 }
 
 export class CollectiumSuper<Opts, ErrorID extends string> extends CollectiumSuperMininal {
-
 	/**
 	 * Controller for Fetch petitions.
 	 * Use for abort or get the signal
 	 */
-	controller : AbortController
+	controller: AbortController
 
 	/**
 	 * Object with ERROR IDS
 	 */
-	ERROR_ID : CreateUppercaseKeyValueObject<ErrorID> & typeof ERROR_ID
+	ERROR_ID: CreateUppercaseKeyValueObject<ErrorID> & typeof ERROR_ID
 
 	/**
 	 * Error class
@@ -79,15 +65,10 @@ export class CollectiumSuper<Opts, ErrorID extends string> extends CollectiumSup
 	 */
 	opts
 
-	constructor( value: {
-		opts     : Opts
-		config?  : CollectiumConfig
-		ERROR_ID : CreateUppercaseKeyValueObject<ErrorID>
-	} ) {
+	constructor(value: { opts: Opts; config?: CollectiumConfig; ERROR_ID: CreateUppercaseKeyValueObject<ErrorID> }) {
+		super({ config: value.config })
 
-		super( { config: value.config } )
-
-		this.opts     = value.opts
+		this.opts = value.opts
 		this.ERROR_ID = {
 			...value.ERROR_ID,
 			...ERROR_ID,
@@ -98,41 +79,32 @@ export class CollectiumSuper<Opts, ErrorID extends string> extends CollectiumSup
 		this.Error = class CollectiumError extends TypedError<
 			ErrorID,
 			{
-				e      : unknown
-				props? : Record<string, unknown>
+				e: unknown
+				props?: Record<string, unknown>
 			}
 		> {}
-
 	}
 
-	protected async validateSchema<D = unknown>( schema: ZodAnyType, data: D ): Promise<D> {
+	protected async validateSchema<D = unknown>(schema: ZodAnyType, data: D): Promise<D> {
+		const [error, res] = await catchError((async () => schema.parse(data))())
 
-		const [ error, res ] = await catchError( ( async () => schema.parse( data ) )() )
-
-		if ( error ) {
-
-			if ( this.config.skipError ) console.warn( this.ERROR_ID.SCHEMA_VALIDATION, error.message )
+		if (error) {
+			if (this.config.skipError) console.warn(this.ERROR_ID.SCHEMA_VALIDATION, error.message)
 			// @ts-ignore
-			else throw new this.Error( this.ERROR_ID.SCHEMA_VALIDATION, { e: error } )
-
+			else throw new this.Error(this.ERROR_ID.SCHEMA_VALIDATION, { e: error })
 		}
 		return res
-
 	}
 
-	protected setError( value: {
-		id   : ErrorID
-		data : {
-			e      : unknown
-			props? : Record<string, unknown>
+	protected setError(value: {
+		id: ErrorID
+		data: {
+			e: unknown
+			props?: Record<string, unknown>
 		}
-	} ) {
-
+	}) {
 		// this.controller.abort() // no abort
-		if ( this.config?.skipError ) console.warn( value )
-		else throw new this.Error( value.id, value.data )
-
+		if (this.config?.skipError) console.warn(value)
+		else throw new this.Error(value.id, value.data)
 	}
-
 }
-

@@ -1,9 +1,5 @@
-import createLocalApp  from './local'
+import createLocalApp from './local'
 import createSqliteApp from './sqlite'
-import createApp       from './standard'
+import createApp from './standard'
 
-export {
-	createSqliteApp,
-	createApp,
-	createLocalApp,
-}
+export { createSqliteApp, createApp, createLocalApp }

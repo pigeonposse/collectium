@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/check",
-	"version": "0.3.10",
+	"version": "0.3.11",
 	"description": "Check current repo for Collectium Project",
 	"keywords": [
 		"checker",
@@ -14,8 +14,8 @@
 		"email": "dev@pigeonposse.com"
 	},
 	"repository": {
-		"type": "git",
-		"url": "https://github.com/pigeonposse/collectium",
+		"type": "https",
+		"url": "https://github.com/pigeonposse/collectium/",
 		"directory": "packages/check"
 	},
 	"funding": {
@@ -40,15 +40,15 @@
 		"dev": "tsx examples/main.ts"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "0.19.4",
-		"@structium/toml": "~0.0.4",
-		"@structium/yaml": "~0.0.4",
-		"globby": "14.1.0",
-		"zod-validation-error": "3.4.0"
+		"@hono/zod-openapi": "~0.19.10",
+		"@structium/toml": "~0.0.7",
+		"@structium/yaml": "~0.0.7",
+		"globby": "~16.2.4",
+		"zod-validation-error": "~3.4.1"
 	},
 	"devDependencies": {
 		"@collectium/core": "workspace:*",
-		"@types/js-yaml": "4.0.9"
+		"@types/js-yaml": "~4.0.9"
 	},
 	"publishConfig": {
 		"access": "public",

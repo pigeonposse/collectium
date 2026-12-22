@@ -1,5 +1,16 @@
 # collectium
 
+## 0.3.11
+
+### Patch Changes
+
+- Update dependencies with security overrides, add Dependabot and automated security workflows, expand Dovenv-generated documentation, migrate from ESLint to oxlint + Prettier, and improve development performance.
+
+- Updated dependencies []:
+    - @collectium/check@0.3.11
+    - @collectium/cli@0.3.11
+    - @collectium/core@0.3.11
+
 ## 0.3.10
 
 ### Patch Changes
@@ -7,9 +18,9 @@
 - up deps, add updater, lint conde
 
 - Updated dependencies []:
-  - @collectium/check@0.3.10
-  - @collectium/core@0.3.10
-  - @collectium/cli@0.3.10
+    - @collectium/check@0.3.10
+    - @collectium/core@0.3.10
+    - @collectium/cli@0.3.10
 
 ## 0.3.9
 
@@ -18,9 +29,9 @@
 - up deps
 
 - Updated dependencies []:
-  - @collectium/check@0.3.9
-  - @collectium/core@0.3.9
-  - @collectium/cli@0.3.9
+    - @collectium/check@0.3.9
+    - @collectium/core@0.3.9
+    - @collectium/cli@0.3.9
 
 ## 0.3.8
 
@@ -29,9 +40,9 @@
 - up deps
 
 - Updated dependencies []:
-  - @collectium/check@0.3.8
-  - @collectium/core@0.3.8
-  - @collectium/cli@0.3.8
+    - @collectium/check@0.3.8
+    - @collectium/core@0.3.8
+    - @collectium/cli@0.3.8
 
 ## 0.3.7
 
@@ -40,9 +51,9 @@
 - add feats in github preset, fix [repo license url] in core
 
 - Updated dependencies []:
-  - @collectium/core@0.3.7
-  - @collectium/check@0.3.7
-  - @collectium/cli@0.3.7
+    - @collectium/core@0.3.7
+    - @collectium/check@0.3.7
+    - @collectium/cli@0.3.7
 
 ## 0.3.6
 
@@ -51,9 +62,9 @@
 - up logo and banner
 
 - Updated dependencies []:
-  - @collectium/check@0.3.6
-  - @collectium/cli@0.3.6
-  - @collectium/core@0.3.6
+    - @collectium/check@0.3.6
+    - @collectium/cli@0.3.6
+    - @collectium/core@0.3.6
 
 ## 0.3.5
 
@@ -62,9 +73,9 @@
 - Add support for not display config default in repos
 
 - Updated dependencies []:
-  - @collectium/check@0.3.5
-  - @collectium/cli@0.3.5
-  - @collectium/core@0.3.5
+    - @collectium/check@0.3.5
+    - @collectium/cli@0.3.5
+    - @collectium/core@0.3.5
 
 ## 0.3.4
 
@@ -73,9 +84,9 @@
 - prevent taking user repos when it is an org
 
 - Updated dependencies []:
-  - @collectium/core@0.3.4
-  - @collectium/check@0.3.4
-  - @collectium/cli@0.3.4
+    - @collectium/core@0.3.4
+    - @collectium/check@0.3.4
+    - @collectium/cli@0.3.4
 
 ## 0.3.3
 
@@ -84,9 +95,9 @@
 - Add support for private repos
 
 - Updated dependencies []:
-  - @collectium/core@0.3.3
-  - @collectium/check@0.3.3
-  - @collectium/cli@0.3.3
+    - @collectium/core@0.3.3
+    - @collectium/check@0.3.3
+    - @collectium/cli@0.3.3
 
 ## 0.3.2
 
@@ -95,9 +106,9 @@
 - up preset
 
 - Updated dependencies []:
-  - @collectium/check@0.3.2
-  - @collectium/cli@0.3.2
-  - @collectium/core@0.3.2
+    - @collectium/check@0.3.2
+    - @collectium/cli@0.3.2
+    - @collectium/core@0.3.2
 
 ## 0.3.1
 
@@ -106,9 +117,9 @@
 - Add support for get max 100 repos
 
 - Updated dependencies []:
-  - @collectium/core@0.3.1
-  - @collectium/check@0.3.1
-  - @collectium/cli@0.3.1
+    - @collectium/core@0.3.1
+    - @collectium/check@0.3.1
+    - @collectium/cli@0.3.1
 
 ## 0.3.0
 
@@ -119,9 +130,9 @@
 ### Patch Changes
 
 - Updated dependencies []:
-  - @collectium/check@1.0.0
-  - @collectium/core@1.0.0
-  - @collectium/cli@1.0.0
+    - @collectium/check@1.0.0
+    - @collectium/core@1.0.0
+    - @collectium/cli@1.0.0
 
 ## 0.2.3
 
@@ -130,9 +141,9 @@
 - add builder package
 
 - Updated dependencies []:
-  - @collectium/check@0.2.3
-  - @collectium/core@0.2.3
-  - @collectium/cli@0.2.3
+    - @collectium/check@0.2.3
+    - @collectium/core@0.2.3
+    - @collectium/cli@0.2.3
 
 ## 0.2.2
 
@@ -141,9 +152,9 @@
 - add api feats
 
 - Updated dependencies []:
-  - @collectium/check@0.2.2
-  - @collectium/core@0.2.2
-  - @collectium/cli@0.2.2
+    - @collectium/check@0.2.2
+    - @collectium/core@0.2.2
+    - @collectium/cli@0.2.2
 
 ## 0.2.1
 
@@ -152,9 +163,9 @@
 - Add check feats
 
 - Updated dependencies []:
-  - @collectium/check@0.2.1
-  - @collectium/cli@0.2.1
-  - @collectium/core@0.2.1
+    - @collectium/check@0.2.1
+    - @collectium/cli@0.2.1
+    - @collectium/core@0.2.1
 
 ## 0.2.0
 
@@ -165,9 +176,9 @@
 ### Patch Changes
 
 - Updated dependencies []:
-  - @collectium/core@0.2.0
-  - @collectium/check@0.2.0
-  - @collectium/cli@1.0.0
+    - @collectium/core@0.2.0
+    - @collectium/check@0.2.0
+    - @collectium/cli@1.0.0
 
 ## 0.1.3
 
@@ -176,11 +187,11 @@
 - up github user
 
 - Updated dependencies []:
-  - @collectium/core@0.1.3
+    - @collectium/core@0.1.3
 
 ## 0.1.2
 
 ### Patch Changes
 
 - Updated dependencies []:
-  - @collectium/core@0.1.2
+    - @collectium/core@0.1.2

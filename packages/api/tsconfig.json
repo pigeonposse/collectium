@@ -7,7 +7,6 @@
 		 * Options.
 		 */
 		"strict": true,
-		"declaration": true,
 		"alwaysStrict": true,
 		"strictPropertyInitialization": true,
 		"noImplicitAny": true,
@@ -17,9 +16,9 @@
 		"esModuleInterop": true,
 		"forceConsistentCasingInFileNames": true,
 		"skipLibCheck": true,
+		"types": ["node"],
 		"useDefineForClassFields": true,
 		// "allowImportingTsExtensions": false,
-		// "baseUrl": ".",
 		/**
 		 * Typecheck JS in `.svelte` and `.js` files by default.
 		 * Disable checkJs if you'd like to use dynamic types in JS.
@@ -33,12 +32,7 @@
 		"importHelpers": true,
 		"removeComments": false,
 		"allowSyntheticDefaultImports": true,
-		"outDir": "./dist",
-		"baseUrl": "./src",
+		"outDir": "./dist"
 	},
-	"include": [
-		"./src/",
-		"../../package.json",
-		"./package.json"
-	]
+	"include": ["./src/", "../../package.json", "./package.json"]
 }

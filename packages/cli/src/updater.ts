@@ -1,12 +1,6 @@
 import { Updater } from '@clippium/updater'
 
-import {
-	dim,
-	bold,
-	italic,
-	green,
-	cyan,
-} from './print'
+import { dim, bold, italic, green, cyan } from './print'
 
 /**
  * Checks if a package needs to be updated.
@@ -16,28 +10,21 @@ import {
  * @param   {string}        opts.version - current version of the package
  * @returns {Promise<void>}
  */
-export const updater = async ( opts:{
-	name    : string
-	version : string
-} ) => {
-
-	const {
-		name, version,
-	} = opts
-	const _updater = new Updater( {
+export const updater = async (opts: { name: string; version: string }) => {
+	const { name, version } = opts
+	const _updater = new Updater({
 		version,
 		name,
-	} )
+	})
 
 	const data = await _updater.get()
 
-	if ( !data ) return
+	if (!data) return
 
-	console.log( `
+	console.log(`
         
-║ 📦 ${bold( 'Update available' )} ${dim( data.currentVersion )} → ${green( data.latestVersion )} ${italic( `(${data.type})` )}
-║ Run ${cyan( data.packageManager + ' i ' + name )} to update
+║ 📦 ${bold('Update available')} ${dim(data.currentVersion)} → ${green(data.latestVersion)} ${italic(`(${data.type})`)}
+║ Run ${cyan(data.packageManager + ' i ' + name)} to update
 		
-` )
-
+`)
 }

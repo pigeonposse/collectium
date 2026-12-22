@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/builder",
-	"version": "0.3.10",
+	"version": "0.3.11",
 	"description": "Create API app for your Collectium Project",
 	"keywords": [
 		"builder",
@@ -14,8 +14,8 @@
 		"email": "dev@pigeonposse.com"
 	},
 	"repository": {
-		"type": "git",
-		"url": "https://github.com/pigeonposse/collectium",
+		"type": "https",
+		"url": "https://github.com/pigeonposse/collectium/",
 		"directory": "packages/builder"
 	},
 	"funding": {
@@ -64,8 +64,8 @@
 		"test:unit": "vitest run src --passWithNoTests"
 	},
 	"dependencies": {
-		"@backan/builder": "0.2.8",
-		"zod-to-json-schema": "3.24.5"
+		"@backan/builder": "~0.2.8",
+		"zod-to-json-schema": "~3.25.2"
 	},
 	"devDependencies": {
 		"@collectium/api": "workspace:*",

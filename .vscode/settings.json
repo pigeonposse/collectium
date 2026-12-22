@@ -1,30 +1,11 @@
-/**
- * *****************************************************************************
- * vscode config.
- * *****************************************************************************
- * @description Configuration file for Visual Studio Code (VSCode) settings specific to your project.
- * @see https://code.visualstudio.com/docs/getstarted/settings
- *
- * *****************************************************************************
- */
 {
 	"files.autoSave": "onFocusChange",
+	"editor.defaultFormatter": "esbenp.prettier-vscode",
+	"editor.formatOnSave": true,
 	"editor.codeActionsOnSave": {
-		"source.fixAll": "explicit",
-		"source.fixAll.eslint": "explicit",
-		"source.fixAll.stylelint": "explicit"
+		"source.fixAll.oxc": "explicit"
 	},
-	"eslint.validate": [
-		"javascript",
-		"javascriptreact",
-		"typescript",
-		"typescriptreact",
-		"json",
-		"jsonc",
-		"json5",
-		"yaml",
-		"toml"
-	],
+	"oxc.enable": true,
 	"javascript.updateImportsOnFileMove.enabled": "always",
 	"[markdown]": {
 		"editor.formatOnSave": true,
@@ -34,8 +15,9 @@
 	"terminal.integrated.profiles.linux": {
 		"zsh": {
 			"path": "/bin/zsh"
-		},
+		}
 	},
 	"editor.tabSize": 4,
-	"typescript.tsdk": "node_modules/typescript/lib",
+	"editor.insertSpaces": false,
+	"typescript.tsdk": "node_modules/typescript/lib"
 }

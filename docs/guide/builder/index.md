@@ -1,30 +1,71 @@
-# @collectium/builder
+# `@collectium/builder`
 
-Create API app for your Collectium Project
+Generate JSON Schemas, OpenAPI definitions and standalone binaries from a Collectium configuration or API app.
 
-::: code-group
+## Installation
 
-```bash [npm]
-npm install @collectium/builder
+```bash
+pnpm add @collectium/builder
 ```
 
-```bash [pnpm]
-pnpm install @collectium/builder
+## Usage
+
+```ts
+import build from '@collectium/builder'
+import { createApp } from '@collectium/api/standard'
+import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+
+const collectium = new Collectium(
+	setGithubPreset({
+		user: 'pigeonposse',
+		userType: 'org',
+		repos: ['collectium'],
+	}),
+)
+
+const app = createApp({ collectium })
+
+await build({
+	output: './build',
+	schema: { input: collectium },
+	api: { input: app, opts: { dts: true, md: true } },
+	bin: { input: './build/server.mjs' },
+})
 ```
 
-```bash [yarn]
-yarn add @collectium/builder
-```
+## Build helpers
 
-```bash [bun]
-bun add @collectium/builder
-```
+### `buildSchema({ input, output? })`
 
-```bash [deno]
-deno add @collectium/builder
-```
+Converts every content schema defined in the GitHub collector to a JSON Schema file using `zod-to-json-schema`.
 
-:::
+- Default output: `build/schema`
+- Each schema key becomes `<key>.json` in a folder beside existing outputs.
+
+### `buildApi({ input, output?, opts? })`
+
+Builds OpenAPI artifacts from a Backan API instance.
+
+- `opts.schema` (default `true`): writes `openapi.json`.
+- `opts.dts` (default `true`): also generates TypeScript definitions.
+- `opts.md` (default `false`): builds Markdown documentation in `md/`.
+- Default output directory: `build/api`.
+
+### `buildBin({ input, output?, opts? })`
+
+Creates an executable binary from an entry file using Backan Builder (`binarium` / `@yao-pkg/pkg`).
+
+- Default output directory: `build`.
+- `opts` are forwarded to `@backan/builder`'s `build` function.
+
+## Notes
+
+- The binary builder relies on platform tooling downloaded by `@yao-pkg/pkg`. Run it in an environment with network access the first time.
+- Keep generated `build/` content out of version control.
+- Use `build()` to chain the three helpers with a shared output directory.
+
+See the generated [API reference](api.md) for full type signatures.
 
 ## ➕ More
 

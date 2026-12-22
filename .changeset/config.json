@@ -7,14 +7,8 @@
 		}
 	],
 	"commit": false,
-	"fixed": [
-		[
-			"@collectium/*",
-			"collectium"
-		]
-	],
-	"linked": [
-	],
+	"fixed": [["@collectium/*", "collectium"]],
+	"linked": [],
 	"access": "restricted",
 	"baseBranch": "main",
 	"updateInternalDependencies": "patch",
@@ -22,6 +16,5 @@
 		"version": true,
 		"tag": true
 	},
-	"ignore": [
-	]
+	"ignore": []
 }

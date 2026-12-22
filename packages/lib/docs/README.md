@@ -1,0 +1,56 @@
+Collect information from GitHub and other URLs in a completely customized way.
+
+## Packages
+
+- [`@collectium/core`](https://collectium.pigeonposse.com/guide/core)
+- [`@collectium/api`](https://collectium.pigeonposse.com/guide/api)
+- [`@collectium/builder`](https://collectium.pigeonposse.com/guide/builder)
+- [`@collectium/check`](https://collectium.pigeonposse.com/guide/check)
+- [`@collectium/cli`](https://collectium.pigeonposse.com/guide/cli)
+- [`collectium`](https://collectium.pigeonposse.com/guide/lib)
+- [`@collectium/preset-github`](https://collectium.pigeonposse.com/guide/preset/github)
+
+## Requirements
+
+- Node.js `>=20` (SQLite adapter requires Node `22+`).
+- pnpm `>=10`.
+
+## Quick start
+
+```bash
+pnpm add collectium @collectium/preset-github
+```
+
+```ts
+import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+
+const collectium = new Collectium(
+	setGithubPreset({
+		user: 'pigeonposse',
+		branch: 'main',
+		userType: 'org',
+		token: process.env.GITHUB_TOKEN,
+	}),
+)
+
+console.dir(await collectium.get(), { depth: Infinity })
+```
+
+Run it from the CLI:
+
+```bash
+pnpm collectium --config ./collectium.config.ts run --output ./data.json
+```
+
+## Documentation
+
+Full guides, API reference and examples are available at [collectium.pigeonposse.com](https://collectium.pigeonposse.com/guide).
+
+- [Development with Dovenv](https://collectium.pigeonposse.com/guide/development)
+- [Security and dependencies](https://collectium.pigeonposse.com/guide/security)
+- [Contributing](https://collectium.pigeonposse.com/guide/contributing)
+
+## Security
+
+Report vulnerabilities privately following [SECURITY.md](https://github.com/pigeonposse/collectium/blob/main/SECURITY.md). Dependencies are locked, patched through `pnpm audit --fix` overrides and monitored by Dependabot.

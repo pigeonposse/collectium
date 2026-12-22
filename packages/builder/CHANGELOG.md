@@ -1,5 +1,11 @@
 # @collectium/builder
 
+## 0.3.11
+
+### Patch Changes
+
+- Update dependencies with security overrides, add Dependabot and automated security workflows, expand Dovenv-generated documentation, migrate from ESLint to oxlint + Prettier, and improve development performance.
+
 ## 0.3.10
 
 ### Patch Changes

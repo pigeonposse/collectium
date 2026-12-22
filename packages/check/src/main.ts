@@ -1,20 +1,15 @@
-import { z }        from '@hono/zod-openapi'
-import { globby }   from 'globby'
+import { z } from '@hono/zod-openapi'
+import { globby } from 'globby'
 import { readFile } from 'node:fs/promises'
-import { join }     from 'node:path'
-import {
-	cwd,
-	exit,
-}  from 'node:process'
+import { join } from 'node:path'
+import { cwd, exit } from 'node:process'
 import { styleText } from 'node:util'
 import { fromError } from 'zod-validation-error'
 
-import { getConfig }  from './config'
+import { getConfig } from './config'
 import { getContent } from './content'
 
 import type { CollectiumOpts } from '@collectium/core'
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any
 type ZodAnyType = z.ZodType<Any, Any, Any>
 type Content = NonNullable<NonNullable<CollectiumOpts['github']>[number]['content']>
@@ -57,112 +52,82 @@ export type CheckOpts = CollectiumOpts | CollectiumOptsPath
  * checker.run("config-key", { cwd: "/path/to/dir" });
  */
 export class Checker {
-
 	#opts
 
-	constructor( opts: CheckOpts ) {
-
+	constructor(opts: CheckOpts) {
 		this.#opts = opts
-
 	}
 
-	async #validateSchema( schema: ZodAnyType, data: unknown, key: string, path?: string ) {
-
+	async #validateSchema(schema: ZodAnyType, data: unknown, key: string, path?: string) {
 		try {
+			schema.parse(data)
+			console.log(this.#style.successMsg(key, 'Successfully checked!'))
+		} catch (err) {
+			const e = fromError(err)
 
-			schema.parse( data )
-			console.log( this.#style.successMsg( key, 'Successfully checked!' ) )
+			console.error(this.#style.errorMsg(key, path ? `Error in path: ${path}\n${e.message}` : e.message))
 
+			exit(1)
 		}
-		catch ( err ) {
-
-			const e = fromError( err )
-
-			console.error( this.#style.errorMsg(
-				key,
-				path ? `Error in path: ${path}\n${e.message}` : e.message,
-			) )
-
-			exit( 1 )
-
-		}
-
 	}
 
 	#style = {
-		warn       : ( msg: string ) => styleText( 'yellow', styleText( 'bold', '⚠️' ) + ' ' + styleText( 'dim', msg ) ),
-		errorMsg   : ( k:string, msg: string ) => styleText( 'red', styleText( 'bold', '✦ ' + k ) + ' ' + msg ),
-		info       : ( t:string, msg: string ) => styleText( 'bold', t ) + ' ' + styleText( 'dim', msg ),
-		successMsg : ( k:string, msg: string ) => styleText( 'green', styleText( 'bold', '✦ ' + k ) + ' ' + msg ),
+		warn: (msg: string) => styleText('yellow', styleText('bold', '⚠️') + ' ' + styleText('dim', msg)),
+		errorMsg: (k: string, msg: string) => styleText('red', styleText('bold', '✦ ' + k) + ' ' + msg),
+		info: (t: string, msg: string) => styleText('bold', t) + ' ' + styleText('dim', msg),
+		successMsg: (k: string, msg: string) => styleText('green', styleText('bold', '✦ ' + k) + ' ' + msg),
 	}
 
-	async #execute( readeadFiles: Content, dir: string ) {
-
-		for ( const key of Object.keys( readeadFiles ) ) {
-
+	async #execute(readeadFiles: Content, dir: string) {
+		for (const key of Object.keys(readeadFiles)) {
 			const file = readeadFiles[key]
 
-			const isObj  = typeof file !== 'string' && !Array.isArray( file )
-			const input  = !isObj ? file : file.input
-			const paths  = typeof input === 'string' ? [ input ] : input
-			const schema = isObj ? await file.schema?.( z ) : undefined
+			const isObj = typeof file !== 'string' && !Array.isArray(file)
+			const input = !isObj ? file : file.input
+			const paths = typeof input === 'string' ? [input] : input
+			const schema = isObj ? await file.schema?.(z) : undefined
 
-			if ( !schema ) {
-
-				console.log( this.#style.successMsg( key, 'Any schema provided' ) )
+			if (!schema) {
+				console.log(this.#style.successMsg(key, 'Any schema provided'))
 				continue
-
 			}
 
-			const localPaths = await globby( paths, {
-				dot       : true,
-				onlyFiles : true,
-				cwd       : dir,
-			} )
+			const localPaths = await globby(paths, {
+				dot: true,
+				onlyFiles: true,
+				cwd: dir,
+			})
 
-			if ( localPaths.length === 0 ) {
-
-				await this.#validateSchema( schema, undefined, key )
+			if (localPaths.length === 0) {
+				await this.#validateSchema(schema, undefined, key)
 				continue
-
 			}
 
-			for ( const path of localPaths ) {
+			for (const path of localPaths) {
+				const content = await getContent(await readFile(join(dir, path), 'utf-8'))
 
-				const content = await getContent( await readFile( join( dir, path ), 'utf-8' ) )
-
-				await this.#validateSchema( schema, content, key, path )
+				await this.#validateSchema(schema, content, key, path)
 
 				break
-
 			}
-
 		}
-
 	}
 
-	async #getContent( id: string ) {
-
-		if ( typeof this.#opts === 'string' ) return ( await getConfig( this.#opts ) ).github?.[id].content as Content
+	async #getContent(id: string) {
+		if (typeof this.#opts === 'string') return (await getConfig(this.#opts)).github?.[id].content as Content
 		return this.#opts.github?.[id].content
-
 	}
 
-	async run( id: string, opts?: { cwd?: string } ) {
-
+	async run(id: string, opts?: { cwd?: string }) {
 		const dir = opts?.cwd || cwd()
-		console.log( this.#style.info( 'Path to check:', dir ), '\n' )
+		console.log(this.#style.info('Path to check:', dir), '\n')
 
-		const readeadFiles = await this.#getContent( id )
+		const readeadFiles = await this.#getContent(id)
 
-		if ( !readeadFiles ) {
-
-			console.warn( this.#style.warn( 'Nothing to check' ) )
+		if (!readeadFiles) {
+			console.warn(this.#style.warn('Nothing to check'))
 			return undefined
-
 		}
-		this.#execute( readeadFiles, dir )
-
+		this.#execute(readeadFiles, dir)
 	}
-
 }

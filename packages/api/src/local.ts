@@ -1,9 +1,5 @@
-
 import { createAppFn } from './core'
-import {
-	readJSON,
-	writeJSON,
-} from './utils'
+import { readJSON, writeJSON } from './utils'
 
 /**
  * Creates an application that periodically saves and retrieves JSON data.
@@ -22,62 +18,52 @@ export const createApp = createAppFn<{
 	/**
 	 * Path to file for store the data
 	 */
-	path  : string
+	path: string
 	/**
 	 * Time loop in miliseconds
 	 *
 	 * @default 600000 // 10 mins
 	 */
-	loop? : number
-}>( data => {
-
+	loop?: number
+}>(data => {
 	const path = data.opts.path
 	const loop = data.opts.loop || 600000
-	if ( !path ) throw Error( 'Path does not exist' )
+	if (!path) throw Error('Path does not exist')
 
 	const loadData = async () => {
+		const content = await data.collectium.get()
 
-		const content = await data.collectium.get( )
-
-		await writeJSON( path, content )
-		console.log( 'Data succesfully added to ' + path )
-
+		await writeJSON(path, content)
+		console.log('Data succesfully added to ' + path)
 	}
 
 	loadData()
-	setInterval( loadData, loop )
+	setInterval(loadData, loop)
 
 	return {
-		all : {
-			data : async () => {
-
-				return await readJSON( path )
-
+		all: {
+			data: async () => {
+				return await readJSON(path)
 			},
-			validate : undefined,
+			validate: undefined,
 		},
-		github : {
-			data : async () => {
-
-				const content = await readJSON( path )
+		github: {
+			data: async () => {
+				const content = await readJSON(path)
 				// @ts-ignore
 				return content.github
-
 			},
-			validate : () => data.collectium.github ? true : false,
+			validate: () => (data.collectium.github ? true : false),
 		},
-		custom : {
-			data : async () => {
-
-				const content = await readJSON( path )
+		custom: {
+			data: async () => {
+				const content = await readJSON(path)
 				// @ts-ignore
 				return content.custom
-
 			},
-			validate : () => data.collectium.custom ? true : false,
+			validate: () => (data.collectium.custom ? true : false),
 		},
 	}
-
-} )
+})
 
 export default createApp

@@ -13,26 +13,19 @@ export type ZodInfer<T extends ZodAnyType> = z.infer<T>
  * @param   {string}           url - The image URL to check.
  * @returns {Promise<boolean>}     - Returns a boolean indicating if the image exists.
  */
-export const existsImageURL = async ( url: string ): Promise<boolean> => {
-
+export const existsImageURL = async (url: string): Promise<boolean> => {
 	try {
+		const response = await fetch(url, { method: 'HEAD' })
+		if (!response.ok) return false
 
-		const response = await fetch( url, { method: 'HEAD' } )
-		if ( !response.ok ) return false
+		const contentType = response.headers.get('Content-Type')
+		const res = contentType && contentType.startsWith('image/')
 
-		const contentType = response.headers.get( 'Content-Type' )
-		const res         = contentType && contentType.startsWith( 'image/' )
-
-		if ( typeof res === 'boolean' ) return res
+		if (typeof res === 'boolean') return res
 		return false
-
-	}
-	catch ( _e ) {
-
+	} catch {
 		return false
-
 	}
-
 }
 
 /**
@@ -41,20 +34,13 @@ export const existsImageURL = async ( url: string ): Promise<boolean> => {
  * @param   {string}           url - The URL to check.
  * @returns {Promise<boolean>}     - Returns a boolean indicating if the URL is valid.
  */
-export const existsURL = async ( url: string ): Promise<boolean> => {
-
+export const existsURL = async (url: string): Promise<boolean> => {
 	try {
-
-		const response = await fetch( url, { method: 'HEAD' } )
+		const response = await fetch(url, { method: 'HEAD' })
 		return response.ok
-
-	}
-	catch ( _e ) {
-
+	} catch {
 		return false
-
 	}
-
 }
 
 /**
@@ -63,14 +49,10 @@ export const existsURL = async ( url: string ): Promise<boolean> => {
  * @param   {string}                      value - The URL to verify.
  * @returns {Promise<string | undefined>}       - Returns the URL with the 'https://' prefix or undefined if not valid.
  */
-export const validateURL = async ( value: string ): Promise<string | undefined> => {
-
-	const exists = await existsURL( value )
-	if ( !exists ) return undefined
-	return value && !( value.startsWith( 'https://' ) || value.startsWith( 'http://' ) )
-		? 'https://' + value
-		: value
-
+export const validateURL = async (value: string): Promise<string | undefined> => {
+	const exists = await existsURL(value)
+	if (!exists) return undefined
+	return value && !(value.startsWith('https://') || value.startsWith('http://')) ? 'https://' + value : value
 }
 
 /**
@@ -79,11 +61,8 @@ export const validateURL = async ( value: string ): Promise<string | undefined> 
  * @param   {string}                      value - The image URL to check.
  * @returns {Promise<string | undefined>}       - Returns the URL if the image exists or undefined if not.
  */
-export const validateImageURL = async ( value: string ): Promise<string | undefined> => {
-
-	const exists = await existsImageURL( value )
-	if ( !exists ) return undefined
+export const validateImageURL = async (value: string): Promise<string | undefined> => {
+	const exists = await existsImageURL(value)
+	if (!exists) return undefined
 	return value
-
 }
-

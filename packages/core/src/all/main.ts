@@ -1,40 +1,36 @@
-
-import { objectMap }      from '../_shared/obj'
-import { z }              from '../_shared/validate'
-import {
-	CollectiumSuperMininal,
-	type CollectiumConfig,
-} from '../_super/main'
-import { Custom }   from '../custom/main'
-import {
-	GitHub,
-	type GitHubOpts,
-} from '../gh/main'
+import { objectMap } from '../_shared/obj'
+import { z } from '../_shared/validate'
+import { CollectiumSuperMininal, type CollectiumConfig } from '../_super/main'
+import { Custom } from '../custom/main'
+import { GitHub, type GitHubOpts } from '../gh/main'
 
 import type { CustomOpts } from '../custom/main'
 
 type CollectiumOpts = {
 	/** Github options */
-	github? : GitHubOpts
+	github?: GitHubOpts
 	/** Custom options */
-	custom? : CustomOpts
+	custom?: CustomOpts
 	/** Global Configuration */
-	config? : CollectiumConfig
+	config?: CollectiumConfig
 }
 
 type CollectiumRes = {
-	github? : Awaited<ReturnType<GitHub['get']>>
-	custom? : Awaited<ReturnType<Custom['get']>>
+	github?: Awaited<ReturnType<GitHub['get']>>
+	custom?: Awaited<ReturnType<Custom['get']>>
 	/** Execution time in miliseconds */
-	timeout : number
+	timeout: number
 }
 
-export type {
-	CollectiumOpts,
-	CollectiumRes,
-}
+export type { CollectiumOpts, CollectiumRes }
 
-export const defineConfig = ( v: CollectiumOpts ): CollectiumOpts => v
+/**
+ * Identity helper that preserves the inferred type of Collectium options.
+ *
+ * @param   {CollectiumOpts} v - Collectium options.
+ * @returns {CollectiumOpts}     The same options with full type inference.
+ */
+export const defineConfig = (v: CollectiumOpts): CollectiumOpts => v
 
 /**
  * Create a Collectium instance
@@ -69,54 +65,54 @@ export const defineConfig = ( v: CollectiumOpts ): CollectiumOpts => v
  * console.dir(data, { depth: Infinity });
  */
 export class Collectium extends CollectiumSuperMininal {
-
 	github
 	custom
 	schema
 
-	constructor( public opts: CollectiumOpts ) {
+	constructor(public opts: CollectiumOpts) {
+		super({ config: opts.config })
 
-		super( { config: opts.config } )
+		this.github = new GitHub(this.opts.github || {}, this.opts.config)
+		this.custom = new Custom(this.opts.custom || {}, this.opts.config)
 
-		this.github = new GitHub( this.opts.github || {}, this.opts.config )
-		this.custom = new Custom( this.opts.custom || {}, this.opts.config )
+		this.schema = {
+			res: z.object({
+				github: this.github.schema.res.optional(),
+				custom: this.custom.schema.res.optional(),
+				timeout: z.number().describe('time in miliseconds'),
+			}),
+		}
 
-		this.schema = { res : z.object( {
-			github  : this.github.schema.res.optional(),
-			custom  : this.custom.schema.res.optional(),
-			timeout : z.number().describe( 'time in miliseconds' ),
-		} ) }
-
-		if ( this.config?.debug ) console.dir( {
-			github : objectMap( this.github.opts, d => ( {
-				...d,
-				token : !d.token || '***',
-			} ) ),
-			custom : this.custom.opts,
-			config : this.config,
-		}, { depth: Infinity } )
-
+		if (this.config?.debug)
+			console.dir(
+				{
+					github: objectMap(this.github.opts, d => ({
+						...d,
+						token: !d.token || '***',
+					})),
+					custom: this.custom.opts,
+					config: this.config,
+				},
+				{ depth: Infinity },
+			)
 	}
 
 	async get(): Promise<CollectiumRes> {
+		if (!this.opts) throw new Error(`Options not exist`)
 
-		if ( !this.opts ) throw new Error( `Options not exist` )
-
-		const startTime          = performance.now()
+		const startTime = performance.now()
 		const res: CollectiumRes = {
-			github  : undefined,
-			custom  : undefined,
-			timeout : 0,
+			github: undefined,
+			custom: undefined,
+			timeout: 0,
 		}
 
-		if ( this.github ) res.github = await this.github.get()
-		if ( this.custom ) res.custom = await this.custom.get()
+		if (this.github) res.github = await this.github.get()
+		if (this.custom) res.custom = await this.custom.get()
 
 		const endTime = performance.now()
-		res.timeout   = endTime - startTime
+		res.timeout = endTime - startTime
 
 		return res
-
 	}
-
 }

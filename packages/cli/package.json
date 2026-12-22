@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/cli",
-	"version": "0.3.10",
+	"version": "0.3.11",
 	"description": "Collectium CLI",
 	"keywords": [
 		"cli",
@@ -14,8 +14,8 @@
 		"email": "dev@pigeonposse.com"
 	},
 	"repository": {
-		"type": "git",
-		"url": "https://github.com/pigeonposse/collectium",
+		"type": "https",
+		"url": "https://github.com/pigeonposse/collectium/",
 		"directory": "packages/cli"
 	},
 	"funding": {
@@ -49,7 +49,7 @@
 		"dev": "tsx src/main.ts"
 	},
 	"dependencies": {
-		"@clippium/updater": "~1.0.2"
+		"@clippium/updater": "~1.0.5"
 	},
 	"peerDependencies": {
 		"@collectium/check": "workspace:*",

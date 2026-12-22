@@ -9,7 +9,7 @@ import { server } from '@backan/server'
 
 import app from './app'
 
-server( {
+server({
 	app,
-	port : 1312,
-} )
+	port: 1312,
+})
