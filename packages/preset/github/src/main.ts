@@ -1,4 +1,5 @@
 import { configSchema as defaultConfigSchema, configTags } from './config'
+import { isImagePath } from './images'
 import { GitHub } from './gh/main'
 import { GitHubRepo } from './gh/repo/main'
 import { GitHubUser } from './gh/user/main'
@@ -15,6 +16,7 @@ export type { RepoMeta, RepoRes } from './gh/repo/main'
 export type { UserRes } from './gh/user/main'
 export { configSchema, configTags } from './config'
 export { matchPatterns } from './matcher'
+export { isImagePath } from './images'
 
 const resolveConfigPaths = (configPath: string[] | undefined, user: string) => {
 	const sources = configPath?.length ? configPath : [`.${user}`]
@@ -196,7 +198,7 @@ export const setGithubPreset = (data: Data): PresetDefinition<GitHubPresetResult
 		hook: {
 			filterRepo: userHook?.filterRepo,
 			onContent: async params => {
-				const base = params.path.endsWith('.png') && params.content ? params.url : params.content
+				const base = isImagePath(params.path) && !params.content ? params.url : params.content
 				if (!userHook?.onContent) return base
 				const result = await userHook.onContent({ ...params, content: base })
 				return result === undefined ? base : result

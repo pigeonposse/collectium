@@ -301,7 +301,7 @@ importers:
   packages/api:
     dependencies:
       '@collectium/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
       backan:
         specifier: ~0.2.10
@@ -367,10 +367,10 @@ importers:
         specifier: ~1.0.5
         version: 1.0.5
       '@collectium/check':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../check
       '@collectium/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
       jiti:
         specifier: ~2.7.0

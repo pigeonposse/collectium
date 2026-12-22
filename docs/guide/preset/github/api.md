@@ -483,16 +483,7 @@ function configSchema(
         jsr: ...;
         npm: ...;
      }, $loose>>;
-     status: ZodDefault<ZodEnum<{
-        abandoned: ...;
-        active: ...;
-        alpha: ...;
-        archived: ...;
-        beta: ...;
-        "coming-soon": ...;
-        development: ...;
-        idea: ...;
-     }>>;
+     status: ZodDefault<ZodString>;
      type: ZodDefault<ZodUnion<readonly [..., ..., ..., ...]>>;
      version: ZodOptional<ZodString>;
    }, $loose>>>
@@ -638,16 +629,7 @@ function configSchema(
         `jsr`: ...;
         `npm`: ...;
      \}, `$loose`\>\>;
-     `status`: `ZodDefault`\<`ZodEnum`\<\{
-        `abandoned`: ...;
-        `active`: ...;
-        `alpha`: ...;
-        `archived`: ...;
-        `beta`: ...;
-        `"coming-soon"`: ...;
-        `development`: ...;
-        `idea`: ...;
-     \}\>\>;
+     `status`: `ZodDefault`\<`ZodString`\>;
      `type`: `ZodDefault`\<`ZodUnion`\<readonly \[..., ..., ..., ...\]\>\>;
      `version`: `ZodOptional`\<`ZodString`\>;
    \}, `$loose`\>\>\>
@@ -761,6 +743,28 @@ function deriveConfigFromPackage(data: any, opts: {
 #### Returns
 
 `any`
+
+***
+
+### isImagePath()
+
+```ts
+function isImagePath(path: string): boolean;
+```
+
+Check whether a path points to an image file.
+
+#### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `path` | `string` | File path or URL path. |
+
+#### Returns
+
+`boolean`
+
+True when the path has a supported image extension.
 
 ***
 
@@ -878,6 +882,7 @@ type GithubContentToggle = Partial<Record<GithubContentKey, boolean>>;
 type GitHubOpts = {
   branch?: string;
   branchMode?: GitHubBranchMode;
+  concurrency?: number;
   content?: Record<string, 
      | {
      input: Input;
@@ -953,6 +958,21 @@ Use a fixed branch (`branch`) or each repository's `default_branch`.
 
 ```ts
 'fixed'
+```
+
+##### concurrency?
+
+```ts
+concurrency?: number;
+```
+
+Maximum number of repositories processed in parallel.
+Use `1` to serialize all requests per repository and avoid secondary rate limits.
+
+###### Default
+
+```ts
+4
 ```
 
 ##### content?

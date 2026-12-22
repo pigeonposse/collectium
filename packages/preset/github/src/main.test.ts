@@ -188,4 +188,87 @@ describe('setGithubPreset', () => {
 		expect(fetchMock.mock.calls.some(([input]) => urlOf(input).includes('/graphql'))).toBe(false)
 		expect(fetchMock.mock.calls.some(([input]) => urlOf(input).includes('/rate_limit'))).toBe(false)
 	})
+
+	it('returns raw URLs for webp images and exposes them to custom onContent hooks', async () => {
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(urlOf(input))
+			if (url.pathname === '/user/repos')
+				return json([
+					{
+						name: 'demo',
+						full_name: 'acme/demo',
+						owner: { login: 'acme' },
+						html_url: 'https://github.com/acme/demo',
+						fork: false,
+						archived: false,
+						disabled: false,
+						private: false,
+						open_issues_count: 0,
+						forks_count: 0,
+						watchers: 0,
+						stargazers_count: 1,
+						default_branch: 'main',
+					},
+				])
+			if (url.pathname === '/repos/acme/demo/contents/docs/banner.webp')
+				return json({ content: Buffer.from('binary-image-bytes').toString('base64') })
+			return json({ message: 'not found' }, 404)
+		})
+		vi.stubGlobal('fetch', fetchMock)
+		const onContent = vi.fn(({ content }: { content: unknown }) => `${String(content)}#custom`)
+		const presetWithHook = setGithubPreset({
+			user: 'acme',
+			userType: 'org',
+			token: 'token',
+			repos: ['demo'],
+			includeUser: false,
+			includePinned: false,
+			includeRateLimit: false,
+			contentInputs: { banner: 'docs/banner.webp' },
+			content: {
+				config: false,
+				package: false,
+				readme: false,
+				composer: false,
+				security: false,
+				contributing: false,
+				support: false,
+				codeOfConduct: false,
+				logo: false,
+				banner: true,
+			},
+			hook: { onContent },
+		})
+		const result = await presetWithHook.get({ config: { skipError: true, skipWarn: true, retries: 0 } })
+		const rawUrl = 'https://raw.githubusercontent.com/acme/demo/main/docs/banner.webp'
+		expect(result.repos[0]?.content?.banner).toEqual({ url: rawUrl, content: `${rawUrl}#custom` })
+		expect(onContent).toHaveBeenCalledWith(
+			expect.objectContaining({ path: 'docs/banner.webp', url: rawUrl, content: rawUrl }),
+		)
+
+		const preset = setGithubPreset({
+			user: 'acme',
+			userType: 'org',
+			token: 'token',
+			repos: ['demo'],
+			includeUser: false,
+			includePinned: false,
+			includeRateLimit: false,
+			contentInputs: { banner: 'docs/banner.webp' },
+			content: {
+				config: false,
+				package: false,
+				readme: false,
+				composer: false,
+				security: false,
+				contributing: false,
+				support: false,
+				codeOfConduct: false,
+				logo: false,
+				banner: true,
+			},
+		})
+		const resultWithoutHook = await preset.get({ config: { skipError: true, skipWarn: true, retries: 0 } })
+		expect(resultWithoutHook.repos[0]?.content?.banner).toEqual({ url: rawUrl, content: rawUrl })
+	})
 })

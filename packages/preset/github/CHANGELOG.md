@@ -1,5 +1,11 @@
 # @collectium/preset-github
 
+## 1.1.0
+
+### Minor Changes
+
+- Improve GitHub preset robustness: bounded repository concurrency (default `4`, serializable with `concurrency: 1`), any `status` string accepted in `configMode: 'loose'`, image detection by extension returning raw URLs without parsing, per-repository owner usage for content/releases requests and raw URLs, and retry of `403` secondary rate limit responses with `Retry-After`.
+
 ## 1.0.0
 
 ### Major Changes

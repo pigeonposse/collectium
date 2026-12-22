@@ -1,5 +1,6 @@
 import { existsURL, objectMap, z } from '@collectium/core'
 
+import { isImagePath } from '../../images'
 import { matchPatterns } from '../../matcher'
 import { parseContent } from '../../parse-content'
 import { GitHubSuper } from '../_super/main'
@@ -68,6 +69,24 @@ export type RepoRes = {
 }[]
 
 export type RepoMeta = Omit<RepoRes[number], 'content' | 'releases'>
+
+const mapWithConcurrency = async <T, R>(
+	items: T[],
+	limit: number,
+	fn: (item: T, index: number) => Promise<R>,
+): Promise<R[]> => {
+	const results: R[] = []
+	let nextIndex = 0
+	const workers = Array.from({ length: Math.min(Math.max(1, Math.floor(limit)), items.length) }, async () => {
+		while (true) {
+			const current = nextIndex++
+			if (current >= items.length) return
+			results[current] = await fn(items[current], current)
+		}
+	})
+	await Promise.all(workers)
+	return results
+}
 
 const schema = (zod: Zod, opts: GitHubOpts) => {
 	const getFile = <T extends ZodAnyType>(content?: T) =>
@@ -249,11 +268,11 @@ export class GitHubRepo extends GitHubSuper {
 		}
 	}
 
-	async getReleases(repo: string): Promise<RepoReleases> {
+	async getReleases(repo: string, owner: string = this.opts.user): Promise<RepoReleases> {
 		if (!this.opts.releases) return
 
 		const response = await this.gh.request<Any[]>('GET /repos/{owner}/{repo}/releases', {
-			owner: this.opts.user,
+			owner,
 			repo,
 			headers: this.opts.requestHeaders,
 		})
@@ -279,7 +298,7 @@ export class GitHubRepo extends GitHubSuper {
 		}))
 	}
 
-	async getContent(repo: string, branch: string): Promise<RepoContentRes> {
+	async getContent(repo: string, branch: string, owner: string = this.opts.user): Promise<RepoContentRes> {
 		const res: RepoContentRes = {}
 
 		try {
@@ -296,7 +315,7 @@ export class GitHubRepo extends GitHubSuper {
 				for (const path of paths) {
 					if (res[key]) continue
 
-					const data = await this.geFileContent(repo, path, branch)
+					const data = await this.geFileContent(repo, path, branch, owner)
 					if (!data) continue
 
 					const resOn = await this.opts?.hook?.onContent?.({
@@ -412,85 +431,83 @@ export class GitHubRepo extends GitHubSuper {
 			const reposMatch = matchPatterns(repoIDs, this.opts.repos)
 			const excluded = new Set((this.opts.excludeRepos || []).map(name => name.toLowerCase()))
 
-			const repos = await Promise.all(
-				repoData.map(async repo => {
-					if (!reposMatch.includes(repo.name)) return undefined
-					const owner = repo.owner?.login || this.opts.user
-					if (owner.toLowerCase() !== this.opts.user.toLowerCase() && this.opts.userType === 'org')
-						return undefined
-					if (this.opts.visibility === 'public' && repo.private) return undefined
-					if (!this.opts.includeForks && repo.fork) return undefined
-					if (!this.opts.includeArchived && repo.archived) return undefined
-					if (!this.opts.includeDisabled && repo.disabled) return undefined
+			const repos = await mapWithConcurrency(repoData, this.opts.concurrency, async repo => {
+				if (!reposMatch.includes(repo.name)) return undefined
+				const owner = repo.owner?.login || this.opts.user
+				if (owner.toLowerCase() !== this.opts.user.toLowerCase() && this.opts.userType === 'org')
+					return undefined
+				if (this.opts.visibility === 'public' && repo.private) return undefined
+				if (!this.opts.includeForks && repo.fork) return undefined
+				if (!this.opts.includeArchived && repo.archived) return undefined
+				if (!this.opts.includeDisabled && repo.disabled) return undefined
 
-					const fullName = repo.full_name || `${owner}/${repo.name}`
-					if (excluded.has(fullName.toLowerCase())) return undefined
-					if (!(await this.#isContributor(owner, repo.name))) return undefined
+				const fullName = repo.full_name || `${owner}/${repo.name}`
+				if (excluded.has(fullName.toLowerCase())) return undefined
+				if (!(await this.#isContributor(owner, repo.name))) return undefined
 
-					const license = repo.license
-						? {
-								key: repo.license.key,
-								name: repo.license.name,
-								url:
-									repo.license.html_url ||
-									(await this.#existGHLicense(repo.license.key)) ||
-									repo.license.url ||
-									undefined,
-							}
-						: undefined
+				const license = repo.license
+					? {
+							key: repo.license.key,
+							name: repo.license.name,
+							url:
+								repo.license.html_url ||
+								(await this.#existGHLicense(repo.license.key)) ||
+								repo.license.url ||
+								undefined,
+						}
+					: undefined
 
-					const meta: RepoMeta = {
-						id: repo.name,
-						fullName,
-						owner,
-						url: repo.html_url,
-						desc: repo.description || undefined,
-						homepage: repo.homepage || undefined,
-						isFork: repo.fork || false,
-						isTemplate: repo.is_template || false,
-						isArchived: repo.archived || false,
-						isDisabled: repo.disabled || false,
-						isPrivate: repo.private || false,
-						isPinned: pinnedRepos.includes(repo.name),
-						size: repo.size,
-						issues: repo.open_issues_count || 0,
-						forks: repo.forks_count || 0,
-						watchers: repo.watchers || 0,
-						stargazers: repo.stargazers_count || 0,
-						tags: repo.topics,
-						language: repo.language || undefined,
-						createdAt: repo.created_at || undefined,
-						updatedAt: repo.updated_at || undefined,
-						pushedAt: repo.pushed_at || undefined,
-						defaultBranch: repo.default_branch,
-						license,
-					}
+				const meta: RepoMeta = {
+					id: repo.name,
+					fullName,
+					owner,
+					url: repo.html_url,
+					desc: repo.description || undefined,
+					homepage: repo.homepage || undefined,
+					isFork: repo.fork || false,
+					isTemplate: repo.is_template || false,
+					isArchived: repo.archived || false,
+					isDisabled: repo.disabled || false,
+					isPrivate: repo.private || false,
+					isPinned: pinnedRepos.includes(repo.name),
+					size: repo.size,
+					issues: repo.open_issues_count || 0,
+					forks: repo.forks_count || 0,
+					watchers: repo.watchers || 0,
+					stargazers: repo.stargazers_count || 0,
+					tags: repo.topics,
+					language: repo.language || undefined,
+					createdAt: repo.created_at || undefined,
+					updatedAt: repo.updated_at || undefined,
+					pushedAt: repo.pushed_at || undefined,
+					defaultBranch: repo.default_branch,
+					license,
+				}
 
-					const keep = await this.opts?.hook?.filterRepo?.({
-						repo: meta,
-						opts: this.opts,
-					})
-					if (keep === false) return undefined
+				const keep = await this.opts?.hook?.filterRepo?.({
+					repo: meta,
+					opts: this.opts,
+				})
+				if (keep === false) return undefined
 
-					const branch =
-						this.opts.branchMode === 'repository'
-							? repo.default_branch || this.opts.branch || 'main'
-							: this.opts.branch || 'main'
+				const branch =
+					this.opts.branchMode === 'repository'
+						? repo.default_branch || this.opts.branch || 'main'
+						: this.opts.branch || 'main'
 
-					const res: RepoRes[number] = {
-						...meta,
-						content: await this.getContent(repo.name, branch),
-						releases: await this.getReleases(repo.name),
-					}
+				const res: RepoRes[number] = {
+					...meta,
+					content: await this.getContent(repo.name, branch, owner),
+					releases: await this.getReleases(repo.name, owner),
+				}
 
-					const resHooked = await this.opts?.hook?.afterRepo?.({
-						data: res,
-						opts: this.opts,
-					})
-					if (resHooked === false) return undefined
-					return resHooked || res
-				}),
-			)
+				const resHooked = await this.opts?.hook?.afterRepo?.({
+					data: res,
+					opts: this.opts,
+				})
+				if (resHooked === false) return undefined
+				return resHooked || res
+			})
 
 			return repos.filter(d => d !== undefined)
 		} catch (e) {
@@ -502,12 +519,17 @@ export class GitHubRepo extends GitHubSuper {
 		}
 	}
 
-	async geFileContent(repo: string, path: string, branch: string): Promise<RepoFileContentRes> {
+	async geFileContent(
+		repo: string,
+		path: string,
+		branch: string,
+		owner: string = this.opts.user,
+	): Promise<RepoFileContentRes> {
 		try {
 			const res = await this.gh.request<{ content?: string; download_url?: string }>(
 				'GET /repos/{owner}/{repo}/contents/{path}',
 				{
-					owner: this.opts.user,
+					owner,
 					repo,
 					path,
 					ref: branch,
@@ -517,9 +539,15 @@ export class GitHubRepo extends GitHubSuper {
 
 			if (!res?.data || !res.data.content) return undefined
 
+			const encodedPath = path
+				.split('/')
+				.map(segment => encodeURIComponent(segment))
+				.join('/')
+			const url = `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${encodedPath}`
+			if (isImagePath(path)) return { url, content: url }
+
 			const text = Buffer.from(res.data.content, 'base64').toString('utf-8')
 			const content = await parseContent(text)
-			const url = `https://raw.githubusercontent.com/${this.opts.user}/${repo}/${branch}/${path}`
 
 			if (content) return { url, content }
 			return undefined

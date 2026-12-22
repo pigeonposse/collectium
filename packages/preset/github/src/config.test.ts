@@ -62,6 +62,7 @@ describe('GitHub preset config schema', () => {
 		const schema = configSchema(z)
 		expect(() => schema.parse({ web: { demo: { name: 'Demo', type: ['not-a-type'] } } })).toThrow()
 		expect(() => schema.parse({ web: { demo: { name: 'Demo', homepage: 'not-a-url' } } })).toThrow()
+		expect(() => schema.parse({ web: { demo: { name: 'Demo', status: 'wip' } } })).toThrow()
 	})
 
 	it('supports loose mode: web arrays, string types, extra fields, licenses and paths', () => {
@@ -109,5 +110,18 @@ describe('GitHub preset config schema', () => {
 			type: ['anything', 'goes'],
 			license: { name: 'MIT', url: 'https://license.test' },
 		})
+	})
+
+	it('accepts arbitrary status strings in loose mode and keeps the active default', () => {
+		const schema = configSchema(z, [], 'loose')
+		const custom = schema.parse({
+			web: { custom: { name: 'Custom', status: 'wip' }, maintained: { name: 'M', status: 'maintained' } },
+		}) as { web?: Record<string, Record<string, unknown>> }
+		expect(custom.web?.custom?.status).toBe('wip')
+		expect(custom.web?.maintained?.status).toBe('maintained')
+		const defaulted = schema.parse({ web: { demo: { name: 'Demo' } } }) as {
+			web?: Record<string, Record<string, unknown>>
+		}
+		expect(defaulted.web?.demo?.status).toBe('active')
 	})
 })

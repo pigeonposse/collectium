@@ -29,6 +29,9 @@ const DEFAULT_RETRY_DELAY = 300
 const MAX_RETRY_DELAY = 30000
 const RETRY_STATUS = new Set([408, 425, 429, 500, 502, 503, 504])
 
+const isRetryableResponse = (response: Response) =>
+	RETRY_STATUS.has(response.status) || (response.status === 403 && response.headers.has('retry-after'))
+
 const sleep = (ms: number, signal?: AbortSignal | null) =>
 	new Promise<void>((resolve, reject) => {
 		if (signal?.aborted) {
@@ -59,7 +62,7 @@ const getRetryDelay = (response: Response, attempt: number, baseDelay: number) =
 
 /**
  * `fetch` wrapper with per-attempt timeout, exponential backoff and retries for
- * network errors and transient HTTP statuses (`408`, `425`, `429`, `5xx`).
+ * network errors and transient HTTP statuses (`403` with `retry-after`, `408`, `425`, `429`, `5xx`).
  *
  * @param   {RequestInfo | URL}               input - Fetch input.
  * @param   {RequestInit}                     init  - Fetch options.
@@ -91,7 +94,7 @@ export const fetchWithRetry = async (
 
 		try {
 			const response = await fetchImpl(input, { ...init, signal })
-			if (RETRY_STATUS.has(response.status) && attempt < maxAttempts - 1) {
+			if (isRetryableResponse(response) && attempt < maxAttempts - 1) {
 				await response.body?.cancel().catch(() => undefined)
 				await sleep(getRetryDelay(response, attempt, retryDelay), init.signal)
 				continue

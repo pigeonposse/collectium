@@ -23,6 +23,7 @@ type GitHubOptsWithDefaults = RequiredTypes<
 	| 'requestHeaders'
 	| 'repos'
 	| 'maxPages'
+	| 'concurrency'
 >
 
 const ERROR_ID = {
@@ -41,6 +42,12 @@ type RequestResponse<T = unknown> = {
 	data: T
 	status: number
 	headers: Headers
+}
+
+const normalizeConcurrency = (value?: number): number => {
+	if (value === undefined) return 4
+	if (!Number.isFinite(value)) return 4
+	return Math.max(1, Math.floor(value))
 }
 
 const encodePathParam = (value: unknown) =>
@@ -182,6 +189,7 @@ export class GitHubSuper extends CollectiumSuper<GitHubOptsWithDefaults, (typeof
 			repos: opts.repos || ['*'],
 			content: opts.content || { package: 'package.json' },
 			maxPages: opts.maxPages || 10,
+			concurrency: normalizeConcurrency(opts.concurrency),
 			repoSource: opts.repoSource || 'auto',
 			visibility: opts.visibility || 'all',
 			includeForks: opts.includeForks ?? true,

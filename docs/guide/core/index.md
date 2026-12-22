@@ -85,15 +85,15 @@ console.dir(result.custom, { depth: 6 })
 
 ### `CollectiumConfig`
 
-| Option       | Default | Description                                                                           |
-| ------------ | ------- | ------------------------------------------------------------------------------------- |
-| `debug`      | `false` | Print the resolved presets/custom/config (tokens are masked).                         |
-| `skipError`  | `false` | Skip collector errors instead of rejecting.                                           |
-| `skipWarn`   | `false` | Suppress collector warnings.                                                          |
-| `timeout`    | `15000` | Per-request timeout in ms (`0` disables it).                                          |
-| `retries`    | `2`     | Retries for network errors and transient statuses (`408`, `425`, `429`, `5xx`).       |
-| `retryDelay` | `300`   | Base delay for exponential backoff in ms. `Retry-After` is honored and capped at 30s. |
-| `cacheTtl`   | `0`     | In-memory TTL cache in ms used by presets that support caching.                       |
+| Option       | Default | Description                                                                                                             |
+| ------------ | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `debug`      | `false` | Print the resolved presets/custom/config (tokens are masked).                                                           |
+| `skipError`  | `false` | Skip collector errors instead of rejecting.                                                                             |
+| `skipWarn`   | `false` | Suppress collector warnings.                                                                                            |
+| `timeout`    | `15000` | Per-request timeout in ms (`0` disables it).                                                                            |
+| `retries`    | `2`     | Retries for network errors and transient statuses (`408`, `425`, `429`, `5xx`, and `403` responses with `Retry-After`). |
+| `retryDelay` | `300`   | Base delay for exponential backoff in ms. `Retry-After` is honored and capped at 30s.                                   |
+| `cacheTtl`   | `0`     | In-memory TTL cache in ms used by presets that support caching.                                                         |
 
 ### `defineConfig(opts)`
 

@@ -77,11 +77,14 @@ export const configTags = (customType?: string[]) =>
 		...(customType ? customType : []),
 	] as const
 
-const statusSchema = (z: Zod) =>
+const strictStatusSchema = (z: Zod) =>
 	z
 		.enum(['idea', 'development', 'coming-soon', 'alpha', 'beta', 'active', 'archived', 'abandoned'])
 		.default('active')
 		.describe('Current project status')
+
+const looseStatusSchema = (z: Zod) =>
+	z.string().default('active').describe('Current project status (any string is accepted in loose mode)')
 
 const strictProjectSchema = (z: Zod, customType?: string[]) =>
 	z
@@ -91,7 +94,7 @@ const strictProjectSchema = (z: Zod, customType?: string[]) =>
 				.array(z.enum(configTags(customType)))
 				.default(['library'])
 				.describe('Type of project'),
-			status: statusSchema(z),
+			status: strictStatusSchema(z),
 			version: z.string().optional().describe('Project version'),
 			desc: z.string().optional().describe('Project description'),
 			homepage: z.string().url().optional().describe('Homepage URL'),
@@ -140,7 +143,7 @@ const looseProjectSchema = (z: Zod, customType?: string[]) =>
 				])
 				.default(['library'])
 				.describe('Type of project (string or string array)'),
-			status: statusSchema(z),
+			status: looseStatusSchema(z),
 			version: z.string().optional().describe('Project version'),
 			desc: z.string().optional().describe('Project description'),
 			homepage: z.string().optional().describe('Homepage URL or path'),

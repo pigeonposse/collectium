@@ -29,6 +29,7 @@ const collectium = new Collectium({
 			includeRateLimit: false,
 			token: process.env.GITHUB_TOKEN,
 			releases: 'no-assets',
+			concurrency: 1,
 			configPath: ['.pigeonposse.yml', '.dovenv/pigeonposse.yml'],
 			configMode: 'loose',
 		}),
@@ -107,6 +108,7 @@ Profile fields (`id`, `avatar`, `publicRepos`, `followers`, `blog`, `email`, `na
 | `visibility`      | `'all'`     | `'public'` requests public repos and defensively filters private ones.                                                                                                               |
 | `repos`           | `['*']`     | Glob patterns for repository names. Supports exclusions with `!`.                                                                                                                    |
 | `maxPages`        | `10`        | Max pages of 100 repositories fetched.                                                                                                                                               |
+| `concurrency`     | `4`         | Max repositories processed in parallel. Use `1` to serialize all per-repository requests and avoid GitHub secondary rate limits.                                                     |
 | `includeForks`    | `true`      | Include fork repositories.                                                                                                                                                           |
 | `includeArchived` | `true`      | Include archived repositories.                                                                                                                                                       |
 | `includeDisabled` | `true`      | Include disabled repositories.                                                                                                                                                       |
@@ -115,23 +117,26 @@ Profile fields (`id`, `avatar`, `publicRepos`, `followers`, `blog`, `email`, `na
 
 ### Branches and content
 
-| Option          | Default                           | Description                                                                                                                                                    |
-| --------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `branch`        | `'main'`                          | Fixed branch used when `branchMode: 'fixed'`.                                                                                                                  |
-| `branchMode`    | `'fixed'`                         | `'fixed'` uses `branch`; `'repository'` uses each repository's `default_branch`.                                                                               |
-| `releases`      | `false`                           | `true`, `false` or `'no-assets'`.                                                                                                                              |
-| `content`       | all enabled                       | Toggle files fetched from each repository.                                                                                                                     |
-| `contentInputs` | defaults                          | Override candidate paths for a content key.                                                                                                                    |
-| `configPath`    | `['.<user>.yml', '.<user>.yaml']` | Config file paths. Exact paths with `.yml`/`.yaml` are respected; extensionless paths try both.                                                                |
-| `customType`    | `[]`                              | Extra allowed project types for the config schema.                                                                                                             |
-| `configMode`    | `'strict'`                        | `'strict'` rejects unknown fields; `'loose'` accepts extra fields, `web` arrays, string `type`, string `license`, relative logo/banner paths and extra fields. |
-| `configSchema`  | default                           | Completely custom Zod schema function for repository config files.                                                                                             |
+| Option          | Default                           | Description                                                                                                                                                                                                                          |
+| --------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `branch`        | `'main'`                          | Fixed branch used when `branchMode: 'fixed'`.                                                                                                                                                                                        |
+| `branchMode`    | `'fixed'`                         | `'fixed'` uses `branch`; `'repository'` uses each repository's `default_branch`.                                                                                                                                                     |
+| `releases`      | `false`                           | `true`, `false` or `'no-assets'`.                                                                                                                                                                                                    |
+| `content`       | all enabled                       | Toggle files fetched from each repository.                                                                                                                                                                                           |
+| `contentInputs` | defaults                          | Override candidate paths for a content key.                                                                                                                                                                                          |
+| `configPath`    | `['.<user>.yml', '.<user>.yaml']` | Config file paths. Exact paths with `.yml`/`.yaml` are respected; extensionless paths try both.                                                                                                                                      |
+| `customType`    | `[]`                              | Extra allowed project types for the config schema.                                                                                                                                                                                   |
+| `configMode`    | `'strict'`                        | `'strict'` rejects unknown fields and unknown `status` values; `'loose'` accepts extra fields, `web` arrays, string `type`, string `license`, any `status` string (default `'active'`), relative logo/banner paths and extra fields. |
+| `configSchema`  | default                           | Completely custom Zod schema function for repository config files.                                                                                                                                                                   |
 
 Content keys: `config`, `package`, `readme`, `composer`, `security`, `contributing`, `support`, `codeOfConduct`, `logo`, `banner`.
+
+Image files (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.avif`, `.svg`, `.ico`, `.bmp`, case-insensitive) are not parsed as JSON/YAML/TOML. They return the raw GitHub URL in both `content` and `url`, and custom `onContent` hooks can transform that URL.
 
 ```ts
 setGithubPreset({
 	user: 'acme',
+	concurrency: 1, // serialize repository requests to avoid secondary rate limits
 	content: {
 		readme: false,
 		logo: false,

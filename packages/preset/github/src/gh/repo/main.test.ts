@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { GitHub } from '../main'
+import { GitHubRepo } from './main'
 
 const json = (data: unknown, status = 200) =>
 	new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
@@ -396,5 +397,170 @@ describe('GitHub repository collector', () => {
 		const failingFetch = vi.fn(async () => json({ message: 'fail' }, 404))
 		vi.stubGlobal('fetch', failingFetch)
 		await expect(github.getRateLimit()).rejects.toThrow('404')
+	})
+
+	it('normalizes concurrency defaults and invalid values', () => {
+		const make = (concurrency?: number) =>
+			new GitHubRepo({
+				user: 'acme',
+				content: {},
+				...(concurrency === undefined ? {} : { concurrency }),
+			})
+		expect(make().opts.concurrency).toBe(4)
+		expect(make(0).opts.concurrency).toBe(1)
+		expect(make(-3).opts.concurrency).toBe(1)
+		expect(make(Number.NaN).opts.concurrency).toBe(4)
+		expect(make(Number.POSITIVE_INFINITY).opts.concurrency).toBe(4)
+		expect(make(2.9).opts.concurrency).toBe(2)
+	})
+
+	it('processes repositories with bounded concurrency and preserves input order', async () => {
+		const names = ['a', 'b', 'c', 'd', 'e']
+		const delays: Record<string, number> = { a: 35, b: 1, c: 25, d: 1, e: 10 }
+		let active = 0
+		let maxActive = 0
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(urlOf(input))
+			if (url.pathname === '/users/someone/repos')
+				return json(names.map(name => repo(name, { owner: { login: 'someone' } })))
+			if (url.pathname.includes('/contents/package.json')) {
+				const name = url.pathname.split('/')[3] ?? ''
+				active++
+				maxActive = Math.max(maxActive, active)
+				await new Promise(resolve => setTimeout(resolve, delays[name] ?? 1))
+				active--
+				return contentFile('{}')
+			}
+			return json({ message: 'not found' }, 404)
+		})
+		vi.stubGlobal('fetch', fetchMock)
+		const github = new GitHub(
+			{
+				test: {
+					user: 'someone',
+					repoSource: 'user',
+					concurrency: 2,
+					content: { package: 'package.json' },
+					includePinned: false,
+					includeRateLimit: false,
+					includeUser: false,
+				},
+			},
+			{ skipError: true, skipWarn: true },
+		)
+		const result = await github.get()
+		expect(maxActive).toBeLessThanOrEqual(2)
+		expect(maxActive).toBe(2)
+		expect(result.data.test?.repo?.map(item => item.id)).toEqual(names)
+	})
+
+	it('serializes repository processing when concurrency is 1', async () => {
+		const names = ['a', 'b', 'c']
+		let active = 0
+		let maxActive = 0
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(urlOf(input))
+			if (url.pathname === '/users/someone/repos')
+				return json(names.map(name => repo(name, { owner: { login: 'someone' } })))
+			if (url.pathname.includes('/contents/package.json')) {
+				active++
+				maxActive = Math.max(maxActive, active)
+				await new Promise(resolve => setTimeout(resolve, 5))
+				active--
+				return contentFile('{}')
+			}
+			return json({ message: 'not found' }, 404)
+		})
+		vi.stubGlobal('fetch', fetchMock)
+		const github = new GitHub(
+			{
+				test: {
+					user: 'someone',
+					repoSource: 'user',
+					concurrency: 1,
+					content: { package: 'package.json' },
+					includePinned: false,
+					includeRateLimit: false,
+					includeUser: false,
+				},
+			},
+			{ skipError: true, skipWarn: true },
+		)
+		const result = await github.get()
+		expect(maxActive).toBe(1)
+		expect(result.data.test?.repo?.map(item => item.id)).toEqual(names)
+	})
+
+	it('uses the repository owner for contents, releases and raw URLs', async () => {
+		const paths: string[] = []
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(urlOf(input))
+			paths.push(url.pathname)
+			if (url.pathname === '/user/repos')
+				return json([repo('demo', { full_name: 'other/demo', owner: { login: 'other' } })])
+			if (url.pathname === '/repos/other/demo/contents/package.json') return contentFile('{}')
+			if (url.pathname === '/repos/other/demo/releases')
+				return json([
+					{
+						html_url: 'https://github.com/other/demo/releases/tag/v1',
+						tag_name: 'v1',
+						name: 'v1',
+						created_at: '2024-01-01T00:00:00Z',
+						assets: [],
+					},
+				])
+			return json({ message: 'not found' }, 404)
+		})
+		vi.stubGlobal('fetch', fetchMock)
+		const github = new GitHub(
+			{
+				test: {
+					user: 'me',
+					userType: 'user',
+					token: 'token',
+					repoSource: 'authenticated',
+					releases: true,
+					content: { package: 'package.json' },
+					includePinned: false,
+					includeRateLimit: false,
+					includeUser: false,
+				},
+			},
+			{ skipError: true, skipWarn: true },
+		)
+		const result = await github.get()
+		expect(result.data.test?.repo?.[0]?.owner).toBe('other')
+		expect(result.data.test?.repo?.[0]?.content?.package?.url).toBe(
+			'https://raw.githubusercontent.com/other/demo/main/package.json',
+		)
+		expect(paths).toContain('/repos/other/demo/contents/package.json')
+		expect(paths).toContain('/repos/other/demo/releases')
+	})
+
+	it('returns image URLs without parsing image content', async () => {
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(urlOf(input))
+			if (url.pathname === '/users/someone/repos') return json([repo('demo', { owner: { login: 'someone' } })])
+			if (url.pathname === '/repos/someone/demo/contents/docs/banner.webp')
+				return json({ content: Buffer.from('binary-image-bytes').toString('base64') })
+			return json({ message: 'not found' }, 404)
+		})
+		vi.stubGlobal('fetch', fetchMock)
+		const github = new GitHub(
+			{
+				test: {
+					user: 'someone',
+					repoSource: 'user',
+					content: { banner: 'docs/banner.webp' },
+					includePinned: false,
+					includeRateLimit: false,
+					includeUser: false,
+				},
+			},
+			{ skipError: true, skipWarn: true },
+		)
+		const result = await github.get()
+		const rawUrl = 'https://raw.githubusercontent.com/someone/demo/main/docs/banner.webp'
+		expect(result.data.test?.repo?.[0]?.content?.banner).toEqual({ url: rawUrl, content: rawUrl })
 	})
 })

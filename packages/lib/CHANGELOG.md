@@ -1,5 +1,14 @@
 # collectium
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies []:
+    - @collectium/core@1.1.0
+    - @collectium/check@1.1.0
+    - @collectium/cli@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

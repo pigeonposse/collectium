@@ -99,6 +99,13 @@ export type GitHubOpts = {
 	 */
 	maxPages?: number
 	/**
+	 * Maximum number of repositories processed in parallel.
+	 * Use `1` to serialize all requests per repository and avoid secondary rate limits.
+	 *
+	 * @default 4
+	 */
+	concurrency?: number
+	/**
 	 * Get repository content data.
 	 *
 	 * @default { package: 'package.json' }

@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/preset-dockerhub",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "DockerHub Preset for Collectium",
 	"keywords": [
 		"collectium",
@@ -45,7 +45,7 @@
 		"dev:watch": "tsx watch examples/main.ts"
 	},
 	"peerDependencies": {
-		"@collectium/core": "workspace:*"
+		"@collectium/core": "workspace:^"
 	},
 	"devDependencies": {
 		"@collectium/core": "workspace:*"

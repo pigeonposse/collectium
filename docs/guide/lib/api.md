@@ -1391,7 +1391,7 @@ const fetchWithRetry: (input: RequestInfo | URL, init?: RequestInit, opts?: Fetc
 ```
 
 `fetch` wrapper with per-attempt timeout, exponential backoff and retries for
-network errors and transient HTTP statuses (`408`, `425`, `429`, `5xx`).
+network errors and transient HTTP statuses (`403` with `retry-after`, `408`, `425`, `429`, `5xx`).
 
 #### Parameters
 

@@ -106,7 +106,7 @@ jobs:
                   version: pnpm exec dovenv pkg version --silent
                   publish: pnpm exec dovenv pkg publish --silent
                   commit: 'chore(release): version packages 🦋 [skip ci]'
-                  createGithubReleases: true
+                  createGithubReleases: false
               env:
                   GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
                   NPM_TOKEN: ${{ env.NPM_TOKEN }}
@@ -133,6 +133,16 @@ jobs:
                   tag_name: ${{steps.updated.outputs.core_version}}
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+            #########################################################################
+            # ADD UNIFIED RELEASE
+            #########################################################################
+            - name: 📦 Create unified GitHub release
+              if: steps.changesets.outputs.published == 'true' && steps.updated.outputs.core_version != ''
+              env:
+                  RELEASE_VERSION: ${{ steps.updated.outputs.core_version }}
+                  RELEASE_TARGET: ${{ github.sha }}
+              run: node .dovenv/scripts/create-release.mjs
 
             #########################################################################
             # UPDATE REPO INFO

@@ -72,6 +72,49 @@ describe('fetchWithRetry', () => {
 		expect(fetchImpl).toHaveBeenCalledTimes(1)
 	})
 
+	it('retries 403 responses with retry-after header', async () => {
+		vi.useFakeTimers()
+		const fetchImpl = vi
+			.fn()
+			.mockResolvedValueOnce(jsonResponse({ message: 'secondary rate limit' }, 403, { 'retry-after': '2' }))
+			.mockResolvedValue(jsonResponse({ ok: true }))
+		const pending = fetchWithRetry('https://example.test', {}, { fetchImpl, timeout: 0, retries: 1, retryDelay: 0 })
+		await vi.advanceTimersByTimeAsync(1999)
+		expect(fetchImpl).toHaveBeenCalledTimes(1)
+		await vi.advanceTimersByTimeAsync(1)
+		const res = await pending
+		expect(res.status).toBe(200)
+		expect(fetchImpl).toHaveBeenCalledTimes(2)
+	})
+
+	it('uses HTTP-date retry-after delays for 403 responses', async () => {
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'))
+		const retryAt = new Date(Date.now() + 3000).toUTCString()
+		const fetchImpl = vi
+			.fn()
+			.mockResolvedValueOnce(jsonResponse({ message: 'secondary rate limit' }, 403, { 'retry-after': retryAt }))
+			.mockResolvedValue(jsonResponse({ ok: true }))
+		const pending = fetchWithRetry('https://example.test', {}, { fetchImpl, timeout: 0, retries: 1, retryDelay: 0 })
+		await vi.advanceTimersByTimeAsync(2999)
+		expect(fetchImpl).toHaveBeenCalledTimes(1)
+		await vi.advanceTimersByTimeAsync(1)
+		const res = await pending
+		expect(res.status).toBe(200)
+		expect(fetchImpl).toHaveBeenCalledTimes(2)
+	})
+
+	it('does not retry 403 responses without retry-after', async () => {
+		const fetchImpl = vi.fn(async () => jsonResponse({ message: 'forbidden' }, 403))
+		const res = await fetchWithRetry(
+			'https://example.test',
+			{},
+			{ fetchImpl, timeout: 0, retries: 2, retryDelay: 0 },
+		)
+		expect(res.status).toBe(403)
+		expect(fetchImpl).toHaveBeenCalledTimes(1)
+	})
+
 	it('uses global fetch when no implementation is provided', async () => {
 		const stubbed = vi.fn(async () => jsonResponse({ ok: true }))
 		vi.stubGlobal('fetch', stubbed)

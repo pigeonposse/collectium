@@ -1,5 +1,21 @@
 # @collectium/mcp
 
+## 1.1.0
+
+### Patch Changes
+
+- Updated dependencies []:
+    - @collectium/core@1.1.0
+    - @collectium/preset-github@1.1.0
+    - @collectium/check@1.1.0
+    - @collectium/preset-crates@1.1.0
+    - @collectium/preset-dockerhub@1.1.0
+    - @collectium/preset-gitea@1.1.0
+    - @collectium/preset-npm@1.1.0
+    - @collectium/preset-packagist@1.1.0
+    - @collectium/preset-pypi@1.1.0
+    - @collectium/preset-wordpress@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

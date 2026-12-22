@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/cli",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Collectium CLI",
 	"keywords": [
 		"cli",
@@ -57,8 +57,8 @@
 		"jiti": "~2.7.0"
 	},
 	"peerDependencies": {
-		"@collectium/check": "workspace:*",
-		"@collectium/core": "workspace:*"
+		"@collectium/check": "workspace:^",
+		"@collectium/core": "workspace:^"
 	},
 	"publishConfig": {
 		"access": "public",

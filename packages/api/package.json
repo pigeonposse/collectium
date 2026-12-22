@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/api",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Create API app for your Collectium Project",
 	"keywords": [
 		"api-rest",
@@ -74,7 +74,7 @@
 		"@hono/vite-dev-server": "~0.26.1"
 	},
 	"peerDependencies": {
-		"@collectium/core": "workspace:*"
+		"@collectium/core": "workspace:^"
 	},
 	"publishConfig": {
 		"access": "public",
