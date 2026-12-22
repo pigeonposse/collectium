@@ -71,7 +71,7 @@ If there are no fixes, the job exits cleanly without creating a branch. If `mini
 - **Quality matrix (Node 20, 22, 24):** frozen install, typecheck, build, `pnpm test:coverage` with per-package minimum thresholds, and coverage artifact upload.
 - **Static job (Node 24):** oxlint, Prettier check, Dovenv workspace checks, documentation build, documentation link validation and `pnpm security:audit`.
 
-The release workflow (`.github/workflows/release.yml`) also builds and tests on pull requests on macOS. All workflows pin third-party actions by commit SHA.
+The release workflow (`.github/workflows/release.yml`) builds, tests, versions and publishes packages. A manual `.github/workflows/publish-npm.yml` workflow packs and publishes any unpublished version with the npm CLI (with provenance enabled). All workflows pin third-party actions by commit SHA.
 
 ## Dependency review and OSV-Scanner
 
@@ -84,7 +84,7 @@ The release workflow (`.github/workflows/release.yml`) also builds and tests on 
 
 ## Secrets and tokens
 
-- `NPM_ACCESS_TOKEN` is required by the release workflow only.
+- `NPM_ACCESS_TOKEN` is required by the release workflow and the manual `Publish npm packages` workflow (façade for republishing or recovering a failed release).
 - `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are required only by the documentation deployment workflow (Wrangler is pinned to `4.176.2` by the action input; no global install is performed).
 - `GITHUB_TOKEN` is provided automatically by GitHub Actions; each workflow declares the minimal `permissions` it needs. `COLLECTIUM_GH_TOKEN` (or any custom token) can be used by consumers' own workflows for private repositories.
 - Application code should receive tokens via environment variables (for example `process.env.GITHUB_TOKEN`). Tokens are masked in `debug` output by Collectium.

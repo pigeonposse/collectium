@@ -156,6 +156,7 @@ Run `pnpm install` after changing any patch. Patches are part of the lockfile (`
 - `.github/workflows/dependency-review.yml`: blocks high-severity dependency changes in pull requests.
 - `.github/workflows/security-updates.yml`: weekly `pnpm audit --fix` pull requests.
 - `.github/workflows/release.yml` and `release-docs.yml`: Changesets publishing and documentation deployment.
+- `.github/workflows/publish-npm.yml`: manual recovery/republish workflow that packs packages and publishes unpublished versions with the npm CLI.
 - All third-party GitHub Actions are pinned to commit SHAs; Dependabot updates them weekly.
 - Repository settings enabled in GitHub: Dependabot alerts, Dependabot security updates, allowed auto-merge and branch protection for `main` (see the Security guide).
 
