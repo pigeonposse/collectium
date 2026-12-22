@@ -476,7 +476,12 @@ describe('Collectium MCP server', () => {
 			}),
 		)
 		const options = await serverOptions()
-		const { server, client } = await connectClient({ ...options, giteaUrl: 'https://gitea.test' })
+		const { server, client } = await connectClient({
+			...options,
+			giteaUrl: 'https://gitea.test',
+			githubToken: '',
+			giteaToken: '',
+		})
 		const github = parseTool(
 			(await client.callTool({
 				name: 'get_repository_info',
