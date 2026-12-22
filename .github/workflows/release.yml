@@ -36,13 +36,13 @@ jobs:
             #########################################################################
 
             - name: ⬇️🛑 Cancel Previous Runs
-              uses: styfle/cancel-workflow-action@85880fa0301c86cca9da44039ee3bb12d3bedbfa # 0.12.1
+              uses: styfle/cancel-workflow-action@d07a454dad7609a92316b57b23c9ccfd4f59af66 # 0.13.1
             - name: ⬇️🛎 Checkout
-              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - name: ⬇️🥡 Install pnpm
-              uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+              uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
             - name: ⬇️🟢 Setup node
-              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -100,7 +100,7 @@ jobs:
 
             - name: 📣 Create Release Pull Request or Publish to npm
               id: changesets
-              uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1
+              uses: changesets/action@8e7ff653316c02f4d48119ea3c54515d9625d65a # v1
               with:
                   title: 'chore(release): version packages 🦋'
                   version: pnpm exec dovenv pkg version --silent
@@ -128,7 +128,7 @@ jobs:
             #########################################################################
             - name: Add core version TAG to Github
               if: steps.updated.outputs.core_version != ''
-              uses: richardsimko/update-tag@aab2434e9a5040687874aa39d1c6377ec0cb0d94 # v1
+              uses: richardsimko/update-tag@24fe62c216198eb57283429200e63a06f62afe5b # v3.0.0
               with:
                   tag_name: ${{steps.updated.outputs.core_version}}
               env:
