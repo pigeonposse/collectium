@@ -1,7 +1,13 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { z } from '@collectium/core'
+
+import { Checker } from './main'
+
+import type { CollectiumOpts } from '@collectium/core'
+import type { ContentSchemaMap } from '@collectium/core'
+
+let dir = ''
 
 const { exitMock } = vi.hoisted(() => ({ exitMock: vi.fn() }))
 vi.mock('node:process', async importOriginal => {
@@ -9,11 +15,26 @@ vi.mock('node:process', async importOriginal => {
 	return { ...actual, exit: exitMock }
 })
 
-import { Checker } from './main'
-
-let dir = ''
+const makePresetConfig = (
+	content: ContentSchemaMap | undefined = {
+		package: {
+			input: 'package.json',
+			schema: zod => zod.object({ name: zod.string(), version: zod.string() }),
+		},
+	},
+): CollectiumOpts => ({
+	preset: {
+		demo: {
+			get: async () => ({}),
+			content: () => content,
+		},
+	},
+})
 
 beforeEach(async () => {
+	const { mkdtemp } = await import('node:fs/promises')
+	const { tmpdir } = await import('node:os')
+	const { join } = await import('node:path')
 	dir = await mkdtemp(join(tmpdir(), 'collectium-check-'))
 	exitMock.mockReset()
 	vi.spyOn(console, 'log').mockImplementation(() => undefined)
@@ -22,89 +43,100 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+	const { rm } = await import('node:fs/promises')
 	await rm(dir, { recursive: true, force: true })
 	vi.restoreAllMocks()
 })
 
 describe('Checker', () => {
 	it('validates matching files against the provided schema', async () => {
+		const { writeFile } = await import('node:fs/promises')
+		const { join } = await import('node:path')
 		await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.0.0' }))
-		const checker = new Checker({
-			github: {
-				demo: {
-					user: 'demo',
-					content: {
-						package: {
-							input: 'package.json',
-							schema: z => z.object({ name: z.string(), version: z.string() }),
-						},
-					},
-				},
-			},
-		})
+		const checker = new Checker(makePresetConfig())
 		await checker.run('demo', { cwd: dir })
 		expect(exitMock).not.toHaveBeenCalled()
 		expect(console.log).toHaveBeenCalledWith(expect.stringContaining('Successfully checked'))
 	})
 
 	it('reports validation errors and exits with code 1', async () => {
+		const { writeFile } = await import('node:fs/promises')
+		const { join } = await import('node:path')
 		await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 123 }))
-		const checker = new Checker({
-			github: {
-				demo: {
-					user: 'demo',
-					content: {
-						package: {
-							input: 'package.json',
-							schema: z => z.object({ name: z.string() }),
-						},
-					},
-				},
-			},
-		})
+		const checker = new Checker(makePresetConfig())
 		await checker.run('demo', { cwd: dir })
 		expect(exitMock).toHaveBeenCalledWith(1)
 		expect(console.error).toHaveBeenCalled()
 	})
 
 	it('reports missing required files through schema validation', async () => {
-		const checker = new Checker({
-			github: {
-				demo: {
-					user: 'demo',
-					content: {
-						package: {
-							input: 'missing.json',
-							schema: z => z.object({ name: z.string() }),
-						},
-					},
-				},
-			},
-		})
+		const checker = new Checker(makePresetConfig())
 		await checker.run('demo', { cwd: dir })
 		expect(exitMock).toHaveBeenCalledWith(1)
 	})
 
-	it('accepts files without a schema and missing collector ids', async () => {
+	it('accepts files without a schema and missing preset ids', async () => {
+		const { writeFile } = await import('node:fs/promises')
+		const { join } = await import('node:path')
 		await writeFile(join(dir, 'package.json'), '{}')
-		const checker = new Checker({
-			github: { demo: { user: 'demo', content: { package: { input: 'package.json' } } } },
-		})
+		const checker = new Checker(
+			makePresetConfig({
+				package: { input: 'package.json' },
+				readme: 'README.md',
+			}),
+		)
 		await checker.run('demo', { cwd: dir })
 		expect(console.log).toHaveBeenCalledWith(expect.stringContaining('Any schema provided'))
 		await checker.run('unknown', { cwd: dir })
 		expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Nothing to check'))
 	})
 
+	it('handles preset content factories returning undefined', async () => {
+		const checker = new Checker({
+			preset: { demo: { get: async () => ({}), content: () => undefined } },
+		})
+		await checker.run('demo', { cwd: dir })
+		expect(console.warn).toHaveBeenCalledWith(expect.stringContaining('Nothing to check'))
+	})
+
 	it('loads options from a configuration file path', async () => {
+		const { writeFile } = await import('node:fs/promises')
+		const { join } = await import('node:path')
 		await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'demo' }))
 		const configPath = join(dir, 'config.ts')
 		await writeFile(
 			configPath,
-			`export default { github: { demo: { user: 'demo', content: { package: { input: 'package.json', schema: (z: any) => z.object({ name: z.string() }) } } } } }`,
+			`export default {
+				preset: {
+					demo: {
+						get: async () => ({}),
+						content: () => ({
+							package: {
+								input: 'package.json',
+								schema: (z: any) => z.object({ name: z.string() }),
+							},
+						}),
+					},
+				},
+			}`,
 		)
 		const checker = new Checker(configPath)
 		await checker.run('demo', { cwd: dir })
 		expect(exitMock).not.toHaveBeenCalled()
+	})
+
+	it('surfaces non-JSON content as validation failures', async () => {
+		const { writeFile } = await import('node:fs/promises')
+		const { join } = await import('node:path')
+		await writeFile(join(dir, 'broken.json'), '{ invalid json')
+		const checker = new Checker(
+			makePresetConfig({
+				broken: { input: 'broken.json', schema: zod => zod.object({ name: zod.string() }) },
+			}),
+		)
+		await checker.run('demo', { cwd: dir })
+		expect(exitMock).toHaveBeenCalledWith(1)
+		expect(console.error).toHaveBeenCalled()
+		expect(z).toBeDefined()
 	})
 })

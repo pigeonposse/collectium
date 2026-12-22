@@ -338,9 +338,6 @@ importers:
 
   packages/check:
     dependencies:
-      '@hono/zod-openapi':
-        specifier: ~1.6.4
-        version: 1.6.4(hono@4.13.27)(zod@4.6.7)
       '@structium/toml':
         specifier: ~0.0.7
         version: 0.0.7
@@ -353,6 +350,9 @@ importers:
       jiti:
         specifier: ~2.7.0
         version: 2.7.0
+      zod:
+        specifier: ~4.6.7
+        version: 4.6.7
       zod-validation-error:
         specifier: ~5.0.1
         version: 5.0.1(zod@4.6.7)
@@ -378,21 +378,9 @@ importers:
 
   packages/core:
     dependencies:
-      '@hono/zod-openapi':
-        specifier: ~1.6.4
-        version: 1.6.4(hono@4.13.27)(zod@4.6.7)
-      '@octokit/core':
-        specifier: ~7.0.8
-        version: 7.0.8
-      '@structium/toml':
-        specifier: ~0.0.7
-        version: 0.0.7
-      '@structium/yaml':
-        specifier: ~0.0.7
-        version: 0.0.7
-      matcher:
-        specifier: ~7.0.0
-        version: 7.0.0
+      zod:
+        specifier: ~4.6.7
+        version: 4.6.7
 
   packages/lib:
     dependencies:
@@ -406,13 +394,53 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/preset/crates:
+    devDependencies:
+      '@collectium/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/preset/dockerhub:
+    devDependencies:
+      '@collectium/core':
+        specifier: workspace:*
+        version: link:../../core
+
   packages/preset/github:
     dependencies:
+      '@structium/toml':
+        specifier: ~0.0.7
+        version: 0.0.7
+      '@structium/yaml':
+        specifier: ~0.0.7
+        version: 0.0.7
+      zod:
+        specifier: ~4.6.7
+        version: 4.6.7
+    devDependencies:
       '@collectium/core':
         specifier: workspace:*
         version: link:../../core
 
   packages/preset/npm:
+    devDependencies:
+      '@collectium/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/preset/packagist:
+    devDependencies:
+      '@collectium/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/preset/pypi:
+    devDependencies:
+      '@collectium/core':
+        specifier: workspace:*
+        version: link:../../core
+
+  packages/preset/wordpress:
     devDependencies:
       '@collectium/core':
         specifier: workspace:*
@@ -2093,36 +2121,6 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@octokit/auth-token@6.0.0':
-    resolution: {integrity: sha512-P4YJBPdPSpWTQ1NU4XYdvHvXJJDxM6YwpS0FZHRgP7YFkdVxsWcpWGy/NVqlAA7PcPCnMacXlRm1y2PFZRWL/w==}
-    engines: {node: '>= 20'}
-
-  '@octokit/core@7.0.8':
-    resolution: {integrity: sha512-L7y8eYc+AwxGr2PWI4WFt1VG4TiJ66c26BD16mXpYIlXxG0SMigM1+m4aTSlYyBr5BlQsGAlz8uDCoZN4SEMcg==}
-    engines: {node: '>= 20'}
-
-  '@octokit/endpoint@11.0.6':
-    resolution: {integrity: sha512-H52ocs+dXsxmLtMPqabXz0p+mNWfe5RacpUHq8sB6mJLiMPU6PF/7O0Bl/U8a8WrV1NzWNYpXwZW0zo0BeoT2A==}
-    engines: {node: '>= 20'}
-
-  '@octokit/graphql@9.0.6':
-    resolution: {integrity: sha512-NZuqjuSGn8DEMq4fq/QWhg6DoqGdNOkKPi5R1kZ8Y3k+MqeRopYRSa3hccdHhGP4ISfV8BHv9+YURO4TEkbRWQ==}
-    engines: {node: '>= 20'}
-
-  '@octokit/openapi-types@29.0.1':
-    resolution: {integrity: sha512-9qWOMFNxxLokERcms42rU0PTLqQmVs7g5E41TI4mCOxmpFayD1rfC7XxOL55cG9MBZLFlC31BrR37myMKardwg==}
-
-  '@octokit/request-error@7.1.2':
-    resolution: {integrity: sha512-XZRuT3xZ84D3gYErI1DZvhJ33dCWVV6uzBtWkaBB4TvA/L6eOeTZodxLFVB44bBEEo3vEx7y00UfX1tBLrtLRg==}
-    engines: {node: '>= 20'}
-
-  '@octokit/request@10.0.19':
-    resolution: {integrity: sha512-FgcDrtnG33ZF4STrBzO6DLfoy5RhqZAiWdfpZRojiEd8O8UU+FqCWQ/7ucUDEXYnKsBk/70R3D8hFkqR2x6lRg==}
-    engines: {node: '>= 20'}
-
-  '@octokit/types@18.0.0':
-    resolution: {integrity: sha512-l6bAF43PNxkJp6g+W4PjoUSSkxHomXw2nOum5CTftJz1NlV3vu93NImgOYtLf6CbBUb5j+fiuzW0PPQ5JTSvZA==}
-
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
 
@@ -3403,9 +3401,6 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
-  before-after-hook@4.0.0:
-    resolution: {integrity: sha512-q6tR3RPqIB1pMiTRMFcZwuG5T8vwp+vUvEG0vuI6B+Rikh5BfPp2fQ82c925FOs+b0lcFQ8CFrL+KbilfZFhOQ==}
-
   better-path-resolve@1.0.0:
     resolution: {integrity: sha512-pbnl5XzGBdrFU/wT4jqmJVPn2B6UHPBOhzMQkY/SPUPB6QtUXtmBHBIwCbXJol93mOpGMnQyP/+BB19q04xj7g==}
     engines: {node: '>=4'}
@@ -3691,10 +3686,6 @@ packages:
   consola@3.4.2:
     resolution: {integrity: sha512-5IKcdX0nnYavi6G7TtOhwkYzyjfJlatbjMjuLSfE2kYT5pMDOilZ4OvMhi637CcDICTmz3wARPoyhqyX1Y+XvA==}
     engines: {node: ^14.18.0 || >=16.10.0}
-
-  content-type@3.1.1:
-    resolution: {integrity: sha512-GW4qUsfFo59d0HbUibDlWv5wPz+vAAcaTWbKIuKCf0JkC7wWkSyf8f13IpXn5JkeMlB2P8iTSSIjwXljorg2vA==}
-    engines: {node: '>=22'}
 
   conventional-changelog-angular@9.4.3:
     resolution: {integrity: sha512-yaKEMA+mPsJRqR4qGz6gO8ZrmZkImmxe84S005XhDuQT1Y8laa6eFM8rpV0KnFSXRwleXVHGFVLeW6EL3MT8FA==}
@@ -4844,9 +4835,6 @@ packages:
   json-schema-traverse@1.0.0:
     resolution: {integrity: sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug==}
 
-  json-with-bigint@3.5.14:
-    resolution: {integrity: sha512-YHTBLquz1HDrXAtwArbu3f7WYHrjFfvOzGUppIyOEBIK1hwku+GrCIqHMY42KYZhaJefCPvmSSRLG13/544V/w==}
-
   json5@2.2.3:
     resolution: {integrity: sha512-XmOWe7eyHYH14cLdVPoyg+GOH3rYX++KpzrylJwSW98t3Nk+U8XOl8FWKOgwtzdb8lXGf6zYwDUzeHMWfxasyg==}
     engines: {node: '>=6'}
@@ -5090,10 +5078,6 @@ packages:
   matcher@6.0.0:
     resolution: {integrity: sha512-TzDerdcNtI79w7Av4GT57bLdElPA/VAkjqdMZv8yhuc8geU2z0ljW9anXbX/55aHEMTpYypZb1lxsA/46r9oOQ==}
     engines: {node: '>=20'}
-
-  matcher@7.0.0:
-    resolution: {integrity: sha512-ygfIhMQiuhHCxssmtMDdKypUAXIiKn1JtVwdUD5Nb30t7wFFIyctviPvOraA/2d3vFApzLKFm2c64x/KwuxsgA==}
-    engines: {node: '>=22'}
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -6643,9 +6627,6 @@ packages:
 
   unist-util-visit@5.2.0:
     resolution: {integrity: sha512-fpsYs/VVoZxfGY9/j3FQpZmN8wdLJaV1Pt38AaJNZu9uKIHcFU3halCdBveEq1HGKO1OEfJY65w1zvoFV1b3qQ==}
-
-  universal-user-agent@7.0.3:
-    resolution: {integrity: sha512-TmnEAEAsBJVZM/AADELsK76llnwcf9vMKuPz8JflO1frO8Lchitr0fNaN9d+Ap0BjKtqWqd/J17qeDnXh8CL2A==}
 
   universalify@0.1.2:
     resolution: {integrity: sha512-rBJeI5CXAlmy1pV+617WB9J63U6XcazHHF2f2dbJix4XzpUF0RS3Zbj0FGIOCAva5P/d/GBOYaACQ1w+0azUkg==}
@@ -8876,25 +8857,12 @@ snapshots:
       hono: 4.13.27
       minimatch: 11.0.19
 
-  '@hono/zod-openapi@1.6.4(hono@4.13.27)(zod@4.6.7)':
-    dependencies:
-      '@asteasolutions/zod-to-openapi': 9.3.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@4.13.27)(zod@4.6.7)
-      hono: 4.13.27
-      openapi3-ts: 4.6.3
-      zod: 4.6.7
-
   '@hono/zod-openapi@1.6.4(hono@5.0.3)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.3.0(zod@4.6.7)
       '@hono/zod-validator': 0.9.1(hono@5.0.3)(zod@4.6.7)
       hono: 5.0.3
       openapi3-ts: 4.6.3
-      zod: 4.6.7
-
-  '@hono/zod-validator@0.9.1(hono@4.13.27)(zod@4.6.7)':
-    dependencies:
-      hono: 4.13.27
       zod: 4.6.7
 
   '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
@@ -9100,48 +9068,6 @@ snapshots:
     dependencies:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.5
-
-  '@octokit/auth-token@6.0.0': {}
-
-  '@octokit/core@7.0.8':
-    dependencies:
-      '@octokit/auth-token': 6.0.0
-      '@octokit/graphql': 9.0.6
-      '@octokit/request': 10.0.19
-      '@octokit/request-error': 7.1.2
-      '@octokit/types': 18.0.0
-      before-after-hook: 4.0.0
-      universal-user-agent: 7.0.3
-
-  '@octokit/endpoint@11.0.6':
-    dependencies:
-      '@octokit/types': 18.0.0
-      universal-user-agent: 7.0.3
-
-  '@octokit/graphql@9.0.6':
-    dependencies:
-      '@octokit/request': 10.0.19
-      '@octokit/types': 18.0.0
-      universal-user-agent: 7.0.3
-
-  '@octokit/openapi-types@29.0.1': {}
-
-  '@octokit/request-error@7.1.2':
-    dependencies:
-      '@octokit/types': 18.0.0
-
-  '@octokit/request@10.0.19':
-    dependencies:
-      '@octokit/endpoint': 11.0.6
-      '@octokit/request-error': 7.1.2
-      '@octokit/types': 18.0.0
-      content-type: 3.1.1
-      json-with-bigint: 3.5.14
-      universal-user-agent: 7.0.3
-
-  '@octokit/types@18.0.0':
-    dependencies:
-      '@octokit/openapi-types': 29.0.1
 
   '@oxc-project/types@0.163.0': {}
 
@@ -10208,8 +10134,6 @@ snapshots:
 
   baseline-browser-mapping@2.11.46: {}
 
-  before-after-hook@4.0.0: {}
-
   better-path-resolve@1.0.0:
     dependencies:
       is-windows: 1.0.2
@@ -10517,8 +10441,6 @@ snapshots:
       walk-back: 2.0.1
 
   consola@3.4.2: {}
-
-  content-type@3.1.1: {}
 
   conventional-changelog-angular@9.4.3:
     dependencies:
@@ -11784,8 +11706,6 @@ snapshots:
 
   json-schema-traverse@1.0.0: {}
 
-  json-with-bigint@3.5.14: {}
-
   json5@2.2.3: {}
 
   jsonfile@4.0.0:
@@ -12005,8 +11925,6 @@ snapshots:
   matcher@6.0.0:
     dependencies:
       escape-string-regexp: 5.0.0
-
-  matcher@7.0.0: {}
 
   math-intrinsics@1.1.0: {}
 
@@ -13991,8 +13909,6 @@ snapshots:
       '@types/unist': 3.0.3
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.1.0
-
-  universal-user-agent@7.0.3: {}
 
   universalify@0.1.2: {}
 

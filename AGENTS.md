@@ -4,14 +4,19 @@ Este repositorio es un monorepo pnpm de herramientas para recolectar informació
 
 ## 1. Estructura
 
-- `packages/core`: `@collectium/core` (colección GitHub/custom, schemas Zod, hooks, tipos).
-- `packages/check`: `@collectium/check` (valida ficheros locales contra schemas).
+- `packages/core`: `@collectium/core` (motor agnóstico de presets, `custom`, schemas Zod, hooks, tipos; solo depende de `zod`).
+- `packages/check`: `@collectium/check` (valida ficheros locales contra schemas de contenido de presets).
 - `packages/cli`: `@collectium/cli` (binario `collectium`).
 - `packages/lib`: `collectium` (paraguas: reexporta core/check y expone el binario).
-- `packages/api`: `@collectium/api` (apps REST standart/local/sqlite con Backan).
+- `packages/api`: `@collectium/api` (apps REST standard/local/sqlite con Backan; rutas `/all`, `/preset/:id`, `/custom`).
 - `packages/builder`: `@collectium/builder` (JSON Schema, OpenAPI, binarios).
-- `packages/preset/github`: `@collectium/preset-github` (preset GitHub).
+- `packages/preset/github`: `@collectium/preset-github` (colector GitHub propio con fetch nativo, filtros, hooks y schema de configuración).
 - `packages/preset/npm`: `@collectium/preset-npm` (preset NPM: metadatos, descargas, series y agregados).
+- `packages/preset/dockerhub`: `@collectium/preset-dockerhub` (repositorios, tags, pulls y estrellas de Docker Hub).
+- `packages/preset/packagist`: `@collectium/preset-packagist` (metadatos y descargas de Packagist/Composer).
+- `packages/preset/pypi`: `@collectium/preset-pypi` (metadatos y descargas de PyPI/pypistats).
+- `packages/preset/crates`: `@collectium/preset-crates` (metadatos y descargas de crates.io).
+- `packages/preset/wordpress`: `@collectium/preset-wordpress` (plugins, temas y autores de WordPress.org).
 
 Configuración del workspace: `.dovenv/core.js`, `.dovenv/main.js`, `.dovenv/pigeonposse.yml`, `pnpm-workspace.yaml`.
 

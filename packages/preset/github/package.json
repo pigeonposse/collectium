@@ -46,6 +46,14 @@
 	"peerDependencies": {
 		"@collectium/core": "workspace:*"
 	},
+	"devDependencies": {
+		"@collectium/core": "workspace:*"
+	},
+	"dependencies": {
+		"@structium/toml": "~0.0.7",
+		"@structium/yaml": "~0.0.7",
+		"zod": "~4.6.7"
+	},
 	"publishConfig": {
 		"access": "public",
 		"registry": "https://registry.npmjs.org/"

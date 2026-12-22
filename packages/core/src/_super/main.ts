@@ -1,6 +1,6 @@
 import { catchError, TypedError } from '../_shared/error'
 
-import type { CreateUppercaseKeyValueObject, ResponseVoid } from '../_shared/types'
+import type { CreateUppercaseKeyValueObject, Response, ResponseVoid } from '../_shared/types'
 import type { ZodAnyType, Zod } from '../_shared/validate'
 
 export type CollectiumConfig = {
@@ -11,14 +11,14 @@ export type CollectiumConfig = {
 	 */
 	debug?: boolean
 	/**
-	 * Skip method Errors
-	 * If true, the error when getting data from the method is ignored and undefined is returned
+	 * Skip method errors.
+	 * If true, the error when getting data from a method is ignored and undefined is returned.
 	 *
 	 * @default false
 	 */
 	skipError?: boolean
 	/**
-	 * Skip warnings from methods
+	 * Skip warnings from methods.
 	 *
 	 * @default false
 	 */
@@ -51,18 +51,65 @@ export type CollectiumConfig = {
 
 export type SchemaFn = (zod: Zod) => ZodAnyType | ResponseVoid
 
+/**
+ * Local content file definition used by checkers, builders and presets.
+ */
+export type ContentEntry =
+	| string
+	| string[]
+	| {
+			/**
+			 * Input path or list of candidate paths.
+			 */
+			input: string | string[]
+			/**
+			 * Optional Zod schema for the parsed content.
+			 */
+			schema?: SchemaFn
+	  }
+
+export type ContentSchemaMap = Record<string, ContentEntry>
+
+/**
+ * A provider-agnostic collector registered in `Collectium` under `preset.<id>`.
+ *
+ * Presets own their API client, collector, normalization and optional local
+ * content schemas. Core only orchestrates configuration, timing and results.
+ */
+export type PresetDefinition<Data = unknown> = {
+	/**
+	 * Run the collector and return normalized data.
+	 */
+	get: (params: { config: CollectiumConfig }) => Response<Data>
+	/**
+	 * Optional Zod schema describing the result.
+	 */
+	schema?: SchemaFn
+	/**
+	 * Optional local file schemas exposed to `@collectium/check` and `@collectium/builder`.
+	 */
+	content?: (params: { config: CollectiumConfig }) => ContentSchemaMap | undefined
+	/**
+	 * Optional preset options (useful for introspection/debugging).
+	 */
+	options?: unknown
+}
+
+export type PresetMap = Record<string, PresetDefinition<any>>
+
+export type PresetResults<P extends PresetMap> = {
+	[K in keyof P]: P[K] extends PresetDefinition<infer Data> ? Awaited<Data> : unknown
+}
+
 const ERROR_ID = { SCHEMA_VALIDATION: 'SCHEMA_VALIDATION' } as const
 
 export class CollectiumSuperMininal {
 	/**
-	 * Confugration
+	 * Configuration
 	 */
 	config
 
 	constructor(value: { config?: CollectiumConfig }) {
-		if (!value.config?.debug) console.debug = () => {}
-		if (value.config?.skipWarn) console.warn = () => {}
-
 		this.config = value.config || {}
 	}
 }
@@ -113,8 +160,9 @@ export class CollectiumSuper<Opts, ErrorID extends string> extends CollectiumSup
 		const [error, res] = await catchError((async () => schema.parse(data))())
 
 		if (error) {
-			if (this.config.skipError) console.warn(this.ERROR_ID.SCHEMA_VALIDATION, error.message)
-			else throw new this.Error(this.ERROR_ID.SCHEMA_VALIDATION as ErrorID, { e: error })
+			if (this.config.skipError) {
+				if (!this.config.skipWarn) console.warn(this.ERROR_ID.SCHEMA_VALIDATION, error.message)
+			} else throw new this.Error(this.ERROR_ID.SCHEMA_VALIDATION as ErrorID, { e: error })
 		}
 		return res
 	}
@@ -127,7 +175,8 @@ export class CollectiumSuper<Opts, ErrorID extends string> extends CollectiumSup
 		}
 	}) {
 		// this.controller.abort() // no abort
-		if (this.config?.skipError) console.warn(value)
-		else throw new this.Error(value.id, value.data)
+		if (this.config?.skipError) {
+			if (!this.config?.skipWarn) console.warn(value)
+		} else throw new this.Error(value.id, value.data)
 	}
 }

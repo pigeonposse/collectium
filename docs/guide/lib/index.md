@@ -17,20 +17,41 @@ pnpm add collectium
 ## Programmatic usage
 
 ```ts
-import { Collectium, Checker } from 'collectium'
+import { Collectium } from '@collectium/core'
 import setGithubPreset from '@collectium/preset-github'
+import setNpmPreset from '@collectium/preset-npm'
 
-const options = setGithubPreset({
-	user: 'pigeonposse',
-	userType: 'org',
-	repos: ['collectium'],
-})
+const options = {
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
+			userType: 'org',
+			repos: ['collectium'],
+		}),
+		npm: setNpmPreset({
+			packages: ['collectium'],
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+	},
+}
 
 const collectium = new Collectium(options)
 const data = await collectium.get()
 
+console.dir(data.preset.github, { depth: 6 })
+console.dir(data.preset.npm, { depth: 6 })
+```
+
+Use `Checker` with the same configuration to validate local files:
+
+```ts
+import { Checker } from '@collectium/check'
+
 const checker = new Checker(options)
-await checker.run('pigeonposse', { cwd: process.cwd() })
+await checker.run('github', { cwd: process.cwd() })
 ```
 
 ## CLI usage
@@ -38,10 +59,21 @@ await checker.run('pigeonposse', { cwd: process.cwd() })
 ```bash
 pnpm collectium --help
 pnpm collectium --config ./collectium.config.ts run --output data.json
-pnpm collectium --config ./collectium.config.ts check pigeonposse --cwd .
+pnpm collectium --config ./collectium.config.ts check github --cwd .
 ```
 
-The configuration file must export the Collectium options as default. The recommended starting point is `@collectium/preset-github`.
+The configuration file must export the Collectium options as default. A recommended starting point is combining presets inside `preset`:
+
+```ts
+import { defineConfig } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+
+export default defineConfig({
+	preset: {
+		github: setGithubPreset({ user: 'pigeonposse', userType: 'org' }),
+	},
+})
+```
 
 ## Related packages
 
@@ -49,6 +81,12 @@ The configuration file must export the Collectium options as default. The recomm
 - [`@collectium/check`](/guide/check)
 - [`@collectium/cli`](/guide/cli)
 - [`@collectium/preset-github`](/guide/preset/github)
+- [`@collectium/preset-npm`](/guide/preset/npm)
+- [`@collectium/preset-dockerhub`](/guide/preset/dockerhub)
+- [`@collectium/preset-packagist`](/guide/preset/packagist)
+- [`@collectium/preset-pypi`](/guide/preset/pypi)
+- [`@collectium/preset-crates`](/guide/preset/crates)
+- [`@collectium/preset-wordpress`](/guide/preset/wordpress)
 
 See the generated [API reference](api.md).
 

@@ -33,7 +33,7 @@ const waitFor = async (check: () => Promise<boolean>) => {
 }
 
 describe('local JSON API adapter', () => {
-	it('persists collected data and serves it', async () => {
+	it('persists collected data and serves presets and custom data', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(
@@ -46,6 +46,11 @@ describe('local JSON API adapter', () => {
 		)
 		const collectium = new Collectium(
 			{
+				preset: {
+					demo: {
+						get: async () => ({ preset: true }),
+					},
+				},
 				custom: { status: { url: 'https://example.test/status' } },
 			},
 			{ skipError: true, skipWarn: true },
@@ -54,8 +59,8 @@ describe('local JSON API adapter', () => {
 		const app = createApp({ collectium, opts: { path, loop: 60_000 } })
 		await waitFor(async () => {
 			try {
-				await readFile(path)
-				return true
+				const content = JSON.parse(await readFile(path, 'utf8'))
+				return Boolean(content.preset)
 			} catch {
 				return false
 			}
@@ -63,7 +68,10 @@ describe('local JSON API adapter', () => {
 		const res = await app.fetch(new Request('http://localhost/all'))
 		expect(res.status).toBe(200)
 		const body = await res.json()
+		expect(body.preset.demo).toEqual({ preset: true })
 		expect(body.custom).toEqual({ status: { ok: true } })
+		const preset = await app.fetch(new Request('http://localhost/preset/demo'))
+		expect(await preset.json()).toEqual({ preset: true })
 		const custom = await app.fetch(new Request('http://localhost/custom'))
 		expect(await custom.json()).toEqual({ status: { ok: true } })
 	})

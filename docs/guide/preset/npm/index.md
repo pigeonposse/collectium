@@ -5,21 +5,48 @@ Collect NPM package metadata, download statistics, historical series and aggrega
 ## Installation
 
 ```bash
-pnpm add @collectium/preset-npm
+pnpm add @collectium/core @collectium/preset-npm
 ```
 
 ## Usage
 
 ```ts
 // collectium.config.ts
+import { Collectium } from '@collectium/core'
 import setNpmPreset from '@collectium/preset-npm'
 
-export default setNpmPreset({
-	users: ['pigeonposse', 'angelespejo'],
-	scopes: ['collectium'],
-	packages: ['collectium'],
-	period: 'last-month',
-	includeSeries: true,
+const collectium = new Collectium({
+	preset: {
+		npm: setNpmPreset({
+			users: ['pigeonposse', 'angelespejo'],
+			scopes: ['collectium'],
+			packages: ['collectium'],
+			period: 'last-month',
+			includeSeries: true,
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+	},
+})
+
+const data = await collectium.get()
+console.dir(data.preset.npm, { depth: 6 })
+```
+
+Or export the options object for the CLI:
+
+```ts
+import { defineConfig } from '@collectium/core'
+
+export default defineConfig({
+	preset: {
+		npm: setNpmPreset({
+			packages: ['collectium'],
+			period: 'last-month',
+		}),
+	},
 })
 ```
 
@@ -27,13 +54,12 @@ export default setNpmPreset({
 pnpm collectium --config ./collectium.config.ts run --output ./npm-data.json
 ```
 
-The preset registers a custom collector (ID `npm` by default, or `data.id`) that returns normalized data under `custom.npm` in the Collectium result.
+The key inside `preset` (`npm`) is the output key: the result is available at `result.preset.npm`. Use different keys to run multiple npm presets.
 
 ## Options
 
 | Option           | Type                                        | Default                                | Description                                                                                                |
 | ---------------- | ------------------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `id`             | `string`                                    | `'npm'`                                | Collector ID inside the `custom` object.                                                                   |
 | `users`          | `string[]`                                  | `[]`                                   | Maintainer usernames resolved with the NPM search API (`maintainer:<user>`).                               |
 | `scopes`         | `string[]`                                  | `[]`                                   | NPM scopes resolved with the organization packages endpoint (`@collectium` and `collectium` are accepted). |
 | `packages`       | `string[]`                                  | `[]`                                   | Explicit package names. Always included even if search is incomplete.                                      |
@@ -45,27 +71,31 @@ The preset registers a custom collector (ID `npm` by default, or `data.id`) that
 | `concurrency`    | `number`                                    | `4`                                    | Maximum concurrent package collections.                                                                    |
 | `maxSearchPages` | `number`                                    | `4`                                    | Maximum pages of 250 search results fetched per maintainer.                                                |
 
-The second argument accepts the rest of `CollectiumOpts` (for example `config`, `github`, etc.), so you can combine it with other presets:
+Combine presets in one Collectium instance:
 
 ```ts
+import { Collectium } from '@collectium/core'
 import setGithubPreset from '@collectium/preset-github'
 import setNpmPreset from '@collectium/preset-npm'
 
-const github = setGithubPreset({ user: 'pigeonposse', userType: 'org' })
-
-export default setNpmPreset(
-	{
-		users: ['pigeonposse'],
-		scopes: ['collectium'],
-		packages: ['collectium'],
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({ user: 'pigeonposse', userType: 'org' }),
+		npm: setNpmPreset({
+			users: ['pigeonposse'],
+			scopes: ['collectium'],
+			packages: ['collectium'],
+		}),
 	},
-	{ github: github.github, config: github.config },
-)
+	config: { skipError: true, skipWarn: true },
+})
+
+const { preset } = await collectium.get()
 ```
 
 ## Output
 
-The result follows the exported `npmDataSchema` Zod schema:
+The result of `result.preset.npm` follows the exported `npmDataSchema` Zod schema:
 
 ```ts
 {
@@ -135,19 +165,23 @@ Scoped packages are encoded as `@scope%2Fname` in URLs.
 - Uses `fetchWithRetry` from `@collectium/core` with `config.timeout`, `config.retries` and `config.retryDelay`.
 - Honours `config.cacheTtl` with an in-memory cache shared across collection runs for the same preset instance.
 - Limits package processing concurrency with `concurrency` (default `4`).
-- Profiles tolerate partial failures by default (`skipError: true`, `skipWarn: true`). Set `config.skipError: false` to fail fast.
+- Tolerates partial failures by default (`skipError: true`, `skipWarn: true`). Set `config.skipError: false` to fail fast.
 - Long ranges are split into 365-day chunks automatically. Historical totals are computed by summing download ranges (NPM has no cheap historical total endpoint).
 
 ## REST API and programmatic usage
 
-`setNpmPreset` returns a `CollectiumOpts` object, so `@collectium/api` exposes its result automatically under `GET /custom` (or as part of `GET /all`):
+`@collectium/api` exposes each configured preset at `GET /preset/<id>` (for example `GET /preset/npm`) and inside `GET /all`:
 
 ```ts
 import { createApp } from '@collectium/api/standard'
 import { Collectium } from '@collectium/core'
 import setNpmPreset from '@collectium/preset-npm'
 
-const collectium = new Collectium(setNpmPreset({ packages: ['collectium'], period: 'last-week' }))
+const collectium = new Collectium({
+	preset: {
+		npm: setNpmPreset({ packages: ['collectium'], period: 'last-week' }),
+	},
+})
 
 export default createApp({ collectium })
 ```
@@ -165,7 +199,8 @@ const data = await collector.get()
 
 - Maintainer search may be incomplete or limited; add explicit `packages` when precision matters.
 - `registryUrl` points to the exact metadata URL used.
-- Published package consumers need `@collectium/core` available (declared as a peer dependency).
+- Requires `@collectium/core` as a peer dependency.
+- The preset object exposes `options` and `schema(zod)`, and does not expose a `config` property; pass global config to `Collectium` or `collectium.get()` context.
 
 See the generated [API reference](api.md).
 

@@ -23,33 +23,20 @@ describe('NPM preset helpers', () => {
 		expect(addDays('2026-03-01', -1)).toBe('2026-02-28')
 	})
 
-	it('builds a Collectium config with a custom npm collector and Zod schema', () => {
-		const config = setNpmPreset(
-			{
-				users: ['angelespejo'],
-				scopes: ['collectium'],
-				packages: ['collectium'],
-				period: 'last-week',
-			},
-			{ config: { debug: true } },
-		)
-		expect(config.config).toEqual({
-			skipError: true,
-			skipWarn: true,
-			debug: true,
-		})
-		expect(config.custom?.npm?.schema?.(z)).toBeDefined()
-		expect(config.custom?.npm?.get).toBeTypeOf('function')
+	it('builds a reusable preset definition with schema and options', () => {
+		const data = {
+			users: ['angelespejo'],
+			scopes: ['collectium'],
+			packages: ['collectium'],
+			period: 'last-week' as const,
+		}
+		const preset = setNpmPreset(data)
+		expect(preset.options).toEqual(data)
+		expect(preset.schema?.(z)).toBeDefined()
+		expect(preset.get).toBeTypeOf('function')
 	})
 
-	it('uses a custom collector id when provided', () => {
-		const config = setNpmPreset({ id: 'npm-packages', packages: ['collectium'] })
-		expect(config.custom).toHaveProperty('npm-packages')
-		expect(config.custom).not.toHaveProperty('npm')
-		expect(config.custom?.['npm-packages']?.get).toBeTypeOf('function')
-	})
-
-	it('collects through the registered custom get callback and reuses its cache', async () => {
+	it('collects through the preset get callback and reuses its cache', async () => {
 		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
 			const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
 			if (url.includes('/downloads/point/')) return json({ downloads: 7, start: '2026-12-15', end: '2026-12-21' })
@@ -61,19 +48,15 @@ describe('NPM preset helpers', () => {
 			})
 		})
 		vi.stubGlobal('fetch', fetchMock)
-		const config = setNpmPreset(
-			{ packages: ['pkg'], period: 'last-week' },
-			{ config: { cacheTtl: 1000, retries: 0 } },
-		)
-		const get = config.custom?.npm?.get
-		expect(get).toBeTypeOf('function')
-		const result = await get?.({ config: config.config ?? {} })
+		const preset = setNpmPreset({ packages: ['pkg'], period: 'last-week' })
+		const config = { cacheTtl: 1000, retries: 0, skipError: true, skipWarn: true }
+		const result = await preset.get({ config })
 		expect(result).toMatchObject({
 			packages: { pkg: { downloads: { periodDownloads: 7 } } },
 			aggregates: { totalDownloads: 7 },
 			errors: [],
 		})
-		await get?.({ config: config.config ?? {} })
+		await preset.get({ config })
 		expect(fetchMock).toHaveBeenCalledTimes(2)
 	})
 

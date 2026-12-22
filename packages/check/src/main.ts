@@ -1,55 +1,33 @@
-import { z } from '@hono/zod-openapi'
 import { globby } from 'globby'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { cwd, exit } from 'node:process'
 import { styleText } from 'node:util'
 import { fromError } from 'zod-validation-error'
+import { z } from 'zod'
 
 import { getConfig } from './config'
 import { getContent } from './content'
 
-import type { CollectiumOpts } from '@collectium/core'
+import type { ContentEntry, ContentSchemaMap, CollectiumOpts } from '@collectium/core'
+
 type Any = any
 type ZodAnyType = z.ZodType<Any, Any, Any>
-type Content = NonNullable<NonNullable<CollectiumOpts['github']>[number]['content']>
-// type OpenApiSchema = string | object
+// Kept as a type alias for backwards-compatible local annotations.
+type Content = ContentSchemaMap
 type CollectiumOptsPath = string
 export type CheckOpts = CollectiumOpts | CollectiumOptsPath
 
 /**
  * Checker class to validate schemas against specified content files.
- * This class is designed to work with Zod schemas and supports dynamic content validation
- * from either a configuration object or a configuration file path.
+ *
+ * It reads content definitions exposed by preset definitions in the Collectium
+ * configuration. `run(id)` checks all files of `preset[id]`.
  *
  * @example
- * // Example usage with a configuration file path:
- * import { Checker } from '@collectium/check';
- *
- * const checker = new Checker("/path/to/config.js");
- * checker.run("config-key", { cwd: "/path/to/dir" });
- * @example
- * // Example usage with an options object:
- * import { Checker } from '@collectium/check';
- *
- * const opts = {
- *   github: [
- *     {
- *       content: {
- *         "config-key": {
- *           input: ["configs/**\/*.json"],
- *           schema: (z) => z.object({
- *             name: z.string(),
- *             version: z.string(),
- *           }),
- *         },
- *       },
- *     },
- *   ],
- * };
- *
- * const checker = new Checker(opts);
- * checker.run("config-key", { cwd: "/path/to/dir" });
+ * import { Checker } from '@collectium/check'
+ * const checker = new Checker('./collectium.config.ts')
+ * await checker.run('github', { cwd: process.cwd() })
  */
 export class Checker {
 	#opts
@@ -64,9 +42,7 @@ export class Checker {
 			console.log(this.#style.successMsg(key, 'Successfully checked!'))
 		} catch (err) {
 			const e = fromError(err)
-
 			console.error(this.#style.errorMsg(key, path ? `Error in path: ${path}\n${e.message}` : e.message))
-
 			exit(1)
 		}
 	}
@@ -83,9 +59,11 @@ export class Checker {
 			const file = readeadFiles[key]
 
 			const isObj = typeof file !== 'string' && !Array.isArray(file)
-			const input = !isObj ? file : file.input
+			const entry = isObj ? (file as Exclude<ContentEntry, string | string[]>) : undefined
+			const input = entry ? entry.input : (file as string | string[])
 			const paths = typeof input === 'string' ? [input] : input
-			const schema = isObj ? await file.schema?.(z) : undefined
+			const schemaFn = entry?.schema
+			const schema = schemaFn ? await schemaFn(z) : undefined
 
 			if (!schema) {
 				console.log(this.#style.successMsg(key, 'Any schema provided'))
@@ -114,9 +92,10 @@ export class Checker {
 	}
 
 	async #getContent(id: string) {
-		if (typeof this.#opts === 'string')
-			return (await getConfig<CollectiumOpts>(this.#opts)).github?.[id]?.content as Content
-		return this.#opts.github?.[id]?.content
+		const opts = typeof this.#opts === 'string' ? await getConfig<CollectiumOpts>(this.#opts) : this.#opts
+		const preset = opts.preset?.[id]
+		if (!preset) return undefined
+		return preset.content?.({ config: opts.config || {} }) as Content | undefined
 	}
 
 	async run(id: string, opts?: { cwd?: string }) {

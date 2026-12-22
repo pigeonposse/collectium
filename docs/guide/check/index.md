@@ -1,11 +1,11 @@
 # `@collectium/check`
 
-Validate files in your repository against the Zod schemas declared in a Collectium configuration.
+Validate files in your repository against the content Zod schemas exposed by configured Collectium presets.
 
 ## Installation
 
 ```bash
-pnpm add @collectium/check
+pnpm add @collectium/check @collectium/core @collectium/preset-github
 ```
 
 ## Usage
@@ -14,52 +14,76 @@ pnpm add @collectium/check
 import { Checker } from '@collectium/check'
 import setGithubPreset from '@collectium/preset-github'
 
-const opts = setGithubPreset({
-	id: 'my-project',
-	user: 'my-org',
-	userType: 'org',
-	configPath: ['.my-project'],
-})
+const config = {
+	preset: {
+		github: setGithubPreset({
+			user: 'my-org',
+			userType: 'org',
+			configPath: ['.my-project.yml'],
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+	},
+}
 
-const checker = new Checker(opts)
+const checker = new Checker(config)
 
-// Validate the files described by the 'my-project' content schemas
-await checker.run('my-project', { cwd: process.cwd() })
+// Validate the files described by `preset.github.content(...)`
+await checker.run('github', { cwd: process.cwd() })
+```
+
+Or load the configuration from a file:
+
+```ts
+const checker = new Checker('./collectium.config.ts')
+await checker.run('github', { cwd: process.cwd() })
 ```
 
 ## How it works
 
-1. Resolves the options either from an object or from a JavaScript/TypeScript configuration file path (loaded through `jiti`, including `.ts`/`.mts`/`.cts`).
-2. Reads the `content` entries for the requested collector ID.
-3. Uses `globby` to expand every `input` (string or array of glob patterns), enabling dotfiles.
-4. Parses each file as JSON, YAML or TOML when possible.
-5. Validates the result with the provided Zod schema.
+1. Resolves the options either from an object or from a JavaScript/TypeScript configuration file path (loaded through `jiti`).
+2. Looks up the preset definition by ID (`opts.preset[id]`).
+3. Calls `preset.content({ config: opts.config || {} })` to get content schemas.
+4. Uses `globby` to expand each `input` (string or array of glob patterns), including dotfiles.
+5. Parses each file as JSON, YAML or TOML when possible.
+6. Validates the result with the provided Zod schema.
 
 - Successful files print a success badge.
 - Invalid files print the `zod-validation-error` message with the failing path and terminate with exit code `1`.
 - When no files match, the schema is validated against `undefined`, so optional/missing content is reported consistently.
+- Content keys without a schema print `Any schema provided`.
 
-## Content input formats
+## Content definitions
+
+Preset definitions expose `content` as a factory so path toggles and custom inputs can be resolved from options:
 
 ```ts
-content: {
-	package: {
-		input: 'package.json',
-		schema: z => z.object({ name: z.string(), version: z.string() }),
-	},
-	'project-config': {
-		input: ['.my-project.yml', '.my-project.yaml'],
-		schema: z => z.object({ web: z.record(z.string(), z.object({}).passthrough()) }),
+const preset = {
+	content() {
+		return {
+			package: {
+				input: 'package.json',
+				schema: z => z.object({ name: z.string(), version: z.string() }),
+			},
+			'project-config': {
+				input: ['.my-project.yml', '.my-project.yaml'],
+				schema: z => z.object({ web: z.record(z.string(), z.object({}).passthrough()) }),
+			},
+		}
 	},
 }
 ```
+
+For `@collectium/preset-github`, the content keys are `config`, `package`, `readme`, `composer`, `security`, `contributing`, `support`, `codeOfConduct`, `logo` and `banner`. Disable entries with the preset `content: { key: false }` option or override paths with `contentInputs`.
 
 ## CLI integration
 
 The `collectium` CLI exposes this checker:
 
 ```bash
-collectium --config ./collectium.config.ts check my-project --cwd .
+collectium --config ./collectium.config.ts check github --cwd .
 ```
 
 `--cwd` defaults to `process.cwd()`.

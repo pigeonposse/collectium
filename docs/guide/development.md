@@ -21,28 +21,28 @@ pnpm install --frozen-lockfile
 
 ## Scripts
 
-| Script                   | What it does                                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`             | Builds every package in dependency order (`core` → `check` → `cli` → `collectium` → `api` → `builder` → presets). |
-| `pnpm typecheck`         | Runs `tsc --noEmit` in every package.                                                                             |
-| `pnpm test`              | Runs `test:pkgs`, `test:ws-check` and `test:ws-transform` sequentially.                                           |
-| `pnpm test:pkgs`         | Runs existing package `check`/`test` scripts (`vitest`, `passWithNoTests`).                                       |
-| `pnpm test:ws-check`     | Dovenv workspace structure validation.                                                                            |
-| `pnpm test:ws-transform` | Regenerates workspace metadata in memory and checks it.                                                           |
-| `pnpm lint`              | Runs `oxlint .`.                                                                                                  |
-| `pnpm lint:fix`          | Runs `oxlint --fix .`.                                                                                            |
-| `pnpm format`            | Runs Prettier with cache (`--cache`).                                                                             |
-| `pnpm format:check`      | Checks formatting without writing.                                                                                |
-| `pnpm predocs`           | Runs `dovenv predocs` to regenerate docs from package sources.                                                    |
-| `pnpm dev` / `dev:docs`  | Starts the VitePress documentation dev server.                                                                    |
-| `pnpm build-docs`        | Runs `dovenv predocs` and builds the documentation site.                                                          |
-| `pnpm docs:links`        | Validates internal Markdown links and generated doc assets.                                                       |
-| `pnpm security:audit`    | `pnpm audit --prod`.                                                                                              |
-| `pnpm security:fix`      | `pnpm audit --fix` followed by `pnpm install --no-frozen-lockfile`.                                               |
-| `pnpm verify`            | Typecheck + build + coverage + lint + format check + docs links + production audit.                               |
-| `pnpm build-assets`      | Generates documentation assets with dovenv.                                                                       |
-| `pnpm preinstall`        | Runs `pnpm run security:audit` (`pnpm audit --prod`) before installs.                                             |
-| `pnpm prepare`           | Installs/refreshes Husky hooks.                                                                                   |
+| Script                   | What it does                                                                                                                   |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm build`             | Builds every package in dependency order (`core` → `check` → `cli` → `collectium` → `api` → `builder` → presets sequentially). |
+| `pnpm typecheck`         | Runs `tsc --noEmit` in every package.                                                                                          |
+| `pnpm test`              | Runs `test:pkgs`, `test:ws-check` and `test:ws-transform` sequentially.                                                        |
+| `pnpm test:pkgs`         | Runs package `test` scripts (`vitest`) across core, adapters and presets.                                                      |
+| `pnpm test:ws-check`     | Dovenv workspace structure validation.                                                                                         |
+| `pnpm test:ws-transform` | Regenerates workspace metadata in memory and checks it.                                                                        |
+| `pnpm lint`              | Runs `oxlint .`.                                                                                                               |
+| `pnpm lint:fix`          | Runs `oxlint --fix .`.                                                                                                         |
+| `pnpm format`            | Runs Prettier with cache (`--cache`).                                                                                          |
+| `pnpm format:check`      | Checks formatting without writing.                                                                                             |
+| `pnpm predocs`           | Runs `dovenv predocs` to regenerate docs from package sources.                                                                 |
+| `pnpm dev` / `dev:docs`  | Starts the VitePress documentation dev server.                                                                                 |
+| `pnpm build-docs`        | Runs `dovenv predocs` and builds the documentation site.                                                                       |
+| `pnpm docs:links`        | Validates internal Markdown links and generated doc assets.                                                                    |
+| `pnpm security:audit`    | `pnpm audit --prod`.                                                                                                           |
+| `pnpm security:fix`      | `pnpm audit --fix` followed by `pnpm install --no-frozen-lockfile`.                                                            |
+| `pnpm verify`            | Typecheck + build + coverage + lint + format check + docs links + production audit.                                            |
+| `pnpm build-assets`      | Generates documentation assets with dovenv.                                                                                    |
+| `pnpm preinstall`        | Runs `pnpm run security:audit` (`pnpm audit --prod`) before installs.                                                          |
+| `pnpm prepare`           | Installs/refreshes Husky hooks.                                                                                                |
 
 Per-package development:
 
@@ -121,7 +121,7 @@ The documentation site is built with VitePress through Dovenv. Package guides an
 
 ### Tests and coverage
 
-Each package uses Vitest (`vitest run src`) with real unit tests for collectors, fetch retries, hooks, pagination, validation, CLI config loading, API adapters, preset rules and builders. `pnpm test:coverage` extends V8 coverage and enforces minimum thresholds per package (configured in each `package.json`); the matrix CI uploads coverage artifacts and fails if a threshold drops.
+Each package uses Vitest (`vitest run src`) with real unit tests for the generic core, fetch retries, hooks, pagination, validation, CLI config loading, API adapters, GitHub/npm/Docker Hub/Packagist/PyPI/crates.io/WordPress presets and builders. `pnpm test:coverage` extends V8 coverage and enforces minimum thresholds per package (configured in each `package.json`); the matrix CI uploads coverage artifacts and fails if a threshold drops.
 
 ### pnpm patches and stubs
 

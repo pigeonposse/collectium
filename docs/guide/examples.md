@@ -1,21 +1,31 @@
 # Examples & recipes
 
-Practical examples for every Collectium use case. All examples expect a GitHub token in `GITHUB_TOKEN` when accessing private data or to avoid low anonymous rate limits.
+Practical examples for every Collectium preset, adapter and workflow. Use `GITHUB_TOKEN` for private repositories and to avoid low anonymous rate limits on GitHub.
 
 ## GitHub organization metadata
 
 ```ts
 // collectium.config.ts
+import { defineConfig } from '@collectium/core'
 import setGithubPreset from '@collectium/preset-github'
 
-export default setGithubPreset({
-	id: 'pigeonposse',
-	user: 'pigeonposse',
-	branch: 'main',
-	userType: 'org',
-	repos: ['*', '!.github'],
-	token: process.env.GITHUB_TOKEN,
-	configPath: ['.pigeonposse'],
+export default defineConfig({
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
+			branch: 'main',
+			userType: 'org',
+			repoSource: 'org',
+			visibility: 'public',
+			repos: ['*', '!.github'],
+			token: process.env.GITHUB_TOKEN,
+			configPath: ['.pigeonposse.yml', '.dovenv/pigeonposse.yml'],
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+	},
 })
 ```
 
@@ -25,22 +35,112 @@ Run it:
 pnpm collectium --config ./collectium.config.ts run --output ./data.json
 ```
 
-## GitHub user with a limited repository set
+## GitHub user with filters and repository hooks
+
+```ts
+import { defineConfig } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+
+export default defineConfig({
+	preset: {
+		github: setGithubPreset({
+			user: 'angelespejo',
+			userType: 'user',
+			repoSource: 'user',
+			visibility: 'public',
+			repos: ['collectium', 'bepp', 'wordpress-*'],
+			includeForks: false,
+			includeArchived: false,
+			includeUser: false,
+			includePinned: false,
+			includeRateLimit: false,
+			releases: 'no-assets',
+			branchMode: 'repository',
+			token: process.env.GITHUB_TOKEN,
+			excludeRepos: ['angelespejo/private-sandbox'],
+			content: {
+				config: false,
+				package: true,
+				readme: true,
+				logo: true,
+			},
+			hook: {
+				filterRepo: ({ repo }) => repo.stargazers > 0,
+				onContent: ({ content, id }) => (id === 'package' ? content : content),
+				afterRepo: ({ data }) => ({ ...data, id: data.id }),
+			},
+		}),
+	},
+	config: { timeout: 20_000, retries: 3, skipError: true, skipWarn: true },
+})
+```
+
+`repoSource: 'org'` lists `/orgs/{org}/repos`; `'user'` lists `/users/{user}/repos`; `'authenticated'` lists `/user/repos`; `'auto'` chooses authenticated when a token exists and public user otherwise.
+
+Filtered repositories are discarded **before** requesting contents or releases. `hook.afterRepo` may return `false` to discard a repository after collection.
+
+## GitHub loose config and custom schema
 
 ```ts
 import setGithubPreset from '@collectium/preset-github'
 
-export default setGithubPreset({
-	user: 'angelespejo',
-	branch: 'main',
-	userType: 'user',
-	repos: ['collectium', 'bepp'],
-	releases: 'no-assets',
-	token: process.env.GITHUB_TOKEN,
+const loose = setGithubPreset({
+	user: 'acme',
+	userType: 'org',
+	configPath: ['.acme.yml'],
+	configMode: 'loose',
+	content: {
+		contributing: false,
+		support: false,
+		codeOfConduct: false,
+	},
+	contentInputs: {
+		logo: ['docs/logo.webp', 'docs/logo.png'],
+		banner: ['docs/banner.webp', 'docs/banner.png'],
+	},
 })
 ```
 
-## Custom URLs with schemas and caching
+Loose mode accepts `web` as an object or array, `type` as string or string array, string licenses, relative logo/banner paths and extra fields. For a fully custom schema:
+
+```ts
+import setGithubPreset from '@collectium/preset-github'
+import { z as zod } from 'zod'
+
+const custom = setGithubPreset({
+	user: 'acme',
+	configSchema: z => z.object({ web: z.record(z.string(), z.any()) }).passthrough(),
+})
+```
+
+## Multiple GitHub presets
+
+```ts
+import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
+			userType: 'org',
+			repoSource: 'org',
+			visibility: 'public',
+			contributor: 'angelespejo',
+		}),
+		personal: setGithubPreset({
+			user: 'angelespejo',
+			userType: 'user',
+			repoSource: 'user',
+			visibility: 'public',
+		}),
+	},
+})
+
+const { preset } = await collectium.get()
+```
+
+## Custom URLs with schemas, callbacks and caching
 
 ```ts
 import { Collectium } from '@collectium/core'
@@ -51,6 +151,10 @@ const collectium = new Collectium({
 		status: {
 			url: 'https://example.test/status.json',
 			schema: zod => zod.object({ ok: zod.boolean(), version: zod.string() }),
+		},
+		computed: {
+			get: async ({ config }) => ({ cacheTtl: config.cacheTtl ?? 0, ok: true }),
+			schema: zod => zod.object({ cacheTtl: zod.number(), ok: zod.boolean() }),
 		},
 	},
 	config: {
@@ -68,39 +172,112 @@ console.dir(await collectium.get(), { depth: Infinity })
 
 `fetchWithRetry` handles per-request timeouts, exponential backoff and retries for `408`, `425`, `429` and `5xx` responses. See [Core](/guide/core).
 
-## GitHub with pagination and transformation hooks
+## NPM package metadata and downloads
+
+```ts
+// collectium.config.ts
+import { defineConfig } from '@collectium/core'
+import setNpmPreset from '@collectium/preset-npm'
+
+export default defineConfig({
+	preset: {
+		npm: setNpmPreset({
+			users: ['pigeonposse'],
+			scopes: ['collectium'],
+			packages: ['collectium'],
+			period: 'last-month',
+			includeSeries: true,
+			includeTotals: true,
+		}),
+	},
+	config: { skipError: true, skipWarn: true },
+})
+```
+
+## Docker Hub repositories and tags
+
+```ts
+import setDockerHubPreset from '@collectium/preset-dockerhub'
+
+const dockerhub = setDockerHubPreset({
+	namespaces: ['pigeonposse'],
+	repositories: ['library/nginx'],
+	includeTags: true,
+	maxTags: 10,
+})
+```
+
+## Packagist, PyPI, crates.io and WordPress
+
+```ts
+import setCratesPreset from '@collectium/preset-crates'
+import setPackagistPreset from '@collectium/preset-packagist'
+import setPyPiPreset from '@collectium/preset-pypi'
+import setWordPressPreset from '@collectium/preset-wordpress'
+
+export const presets = {
+	packagist: setPackagistPreset({
+		packages: ['pigeonposse/collectium'],
+		search: ['pigeonposse'],
+	}),
+	pypi: setPyPiPreset({
+		packages: ['requests'],
+		includeDownloads: true,
+	}),
+	crates: setCratesPreset({
+		crates: ['serde'],
+	}),
+	wordpress: setWordPressPreset({
+		plugins: ['woocommerce'],
+		themes: ['twentytwentyfour'],
+		authors: ['pigeonposse'],
+	}),
+}
+```
+
+## Combine GitHub, npm, Docker Hub and WordPress
 
 ```ts
 import { Collectium } from '@collectium/core'
+import setDockerHubPreset from '@collectium/preset-dockerhub'
+import setGithubPreset from '@collectium/preset-github'
+import setNpmPreset from '@collectium/preset-npm'
+import setWordPressPreset from '@collectium/preset-wordpress'
 
 const collectium = new Collectium({
-	github: {
-		acme: {
-			user: 'acme',
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
 			userType: 'org',
+			repoSource: 'org',
+			visibility: 'public',
 			token: process.env.GITHUB_TOKEN,
-			repos: ['service-*'],
-			maxPages: 5,
-			content: {
-				package: {
-					input: 'package.json',
-					schema: z => z.object({ name: z.string(), version: z.string() }).passthrough(),
-				},
-				changelog: 'CHANGELOG.md',
-			},
-			hook: {
-				onContent: ({ content }) => content,
-				afterRepo: ({ data }) => ({ ...data, id: `acme/${data.id}` }),
-			},
-		},
+		}),
+		npm: setNpmPreset({
+			users: ['pigeonposse'],
+			scopes: ['collectium'],
+			packages: ['collectium'],
+			period: 'last-week',
+		}),
+		dockerhub: setDockerHubPreset({
+			namespaces: ['pigeonposse'],
+			includeTags: true,
+		}),
+		wordpress: setWordPressPreset({
+			plugins: ['woocommerce'],
+			authors: ['pigeonposse'],
+		}),
 	},
-	config: { timeout: 20_000, retries: 3 },
+	config: {
+		cacheTtl: 300_000,
+		skipError: true,
+		skipWarn: true,
+	},
 })
 
-const result = await collectium.get()
+const data = await collectium.get()
+console.dir(data.preset, { depth: 4 })
 ```
-
-Use `collectium.github.filter('acme').by('date-desc', { dateKey: 'updatedAt', stringKey: 'id', numKey: 'stargazers' })` to sort repositories.
 
 ## Standard REST API
 
@@ -110,10 +287,22 @@ import { createApp } from '@collectium/api/standard'
 import { Collectium } from '@collectium/core'
 import setGithubPreset from '@collectium/preset-github'
 
-const collectium = new Collectium(setGithubPreset({ user: 'acme', userType: 'org', token: process.env.GITHUB_TOKEN }))
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({
+			user: 'acme',
+			userType: 'org',
+			repoSource: 'org',
+			token: process.env.GITHUB_TOKEN,
+		}),
+	},
+	config: { skipError: true, skipWarn: true },
+})
 
 export const app = createApp({ collectium })
 ```
+
+Available routes: `GET /all`, `GET /preset/github`, `GET /custom`.
 
 ```ts
 // index.ts
@@ -128,8 +317,13 @@ server({ app, port: 1312 })
 ```ts
 import { createLocalApp } from '@collectium/api/local'
 import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
 
-const collectium = new Collectium({ github: { acme: { user: 'acme', token: process.env.GITHUB_TOKEN } } })
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({ user: 'acme', token: process.env.GITHUB_TOKEN }),
+	},
+})
 
 export default createLocalApp({
 	collectium,
@@ -142,8 +336,13 @@ export default createLocalApp({
 ```ts
 import { createSqliteApp } from '@collectium/api/sqlite'
 import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
 
-const collectium = new Collectium({ github: { acme: { user: 'acme', token: process.env.GITHUB_TOKEN } } })
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({ user: 'acme', token: process.env.GITHUB_TOKEN }),
+	},
+})
 
 export default createSqliteApp({
 	collectium,
@@ -161,13 +360,13 @@ import { Checker } from '@collectium/check'
 import config from '../collectium.config'
 
 const checker = new Checker(config)
-await checker.run('acme', { cwd: process.cwd() })
+await checker.run('github', { cwd: process.cwd() })
 ```
 
 Or via CLI:
 
 ```bash
-pnpm collectium --config ./collectium.config.ts check acme --cwd .
+pnpm collectium --config ./collectium.config.ts check github --cwd .
 ```
 
 ## Build schemas, OpenAPI and binaries
@@ -176,67 +375,44 @@ pnpm collectium --config ./collectium.config.ts check acme --cwd .
 import build from '@collectium/builder'
 import { createApp } from '@collectium/api/standard'
 import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
 
-const collectium = new Collectium({ github: { acme: { user: 'acme' } } })
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({ user: 'acme' }),
+	},
+})
+
 const app = createApp({ collectium })
 
 await build({
 	output: './build',
 	schema: { input: collectium },
 	api: { input: app, opts: { schema: true, dts: true, md: true } },
+	bin: { input: './build/server.mjs' },
 })
 ```
 
-## NPM package metadata and downloads
+## Sort collected repositories
 
 ```ts
-// collectium.config.ts
-import setNpmPreset from '@collectium/preset-npm'
+import { Sort } from '@collectium/core'
 
-export default setNpmPreset({
-	users: ['pigeonposse'],
-	scopes: ['collectium'],
-	packages: ['collectium'],
-	period: 'last-month',
-	includeSeries: true,
+const { preset } = await collectium.get()
+const sorted = new Sort(preset.github.repos).by('number-max', {
+	dateKey: 'updatedAt',
+	numKey: 'stargazers',
+	stringKey: 'id',
 })
-```
-
-Combine GitHub and NPM presets in a single Collectium configuration:
-
-```ts
-import setGithubPreset from '@collectium/preset-github'
-import setNpmPreset from '@collectium/preset-npm'
-
-const github = setGithubPreset({ user: 'pigeonposse', userType: 'org' })
-
-export default setNpmPreset(
-	{ packages: ['collectium'], period: 'last-week' },
-	{ github: github.github, config: github.config },
-)
-```
-
-Expose it through the API (`GET /custom`):
-
-```ts
-import { createApp } from '@collectium/api/standard'
-import { Collectium } from '@collectium/core'
-import setNpmPreset from '@collectium/preset-npm'
-
-const collectium = new Collectium(setNpmPreset({ packages: ['collectium'] }))
-export default createApp({ collectium })
 ```
 
 ## GitHub Actions with secrets
 
 ```yaml
-name: Collect data
+name: Collectium
 
 on:
     workflow_dispatch:
-
-permissions:
-    contents: read
 
 jobs:
     collect:
@@ -249,9 +425,7 @@ jobs:
                   node-version: 24
                   cache: pnpm
             - run: pnpm install --frozen-lockfile
-            - run: pnpm collectium --config ./collectium.config.ts run --output data.json
+            - run: pnpm collectium --config ./collectium.config.ts run --output ./data.json
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
-
-Prefer the automatically provided `GITHUB_TOKEN` for public data and a dedicated fine-grained secret (for example `COLLECTIUM_GH_TOKEN`) for private repositories. Never expose secrets in config files or logs. See [Security & dependencies](/guide/security).

@@ -16,13 +16,16 @@ import { createApp } from '@collectium/api/standard'
 import { Collectium } from '@collectium/core'
 import setGithubPreset from '@collectium/preset-github'
 
-const collectium = new Collectium(
-	setGithubPreset({
-		user: 'pigeonposse',
-		userType: 'org',
-		repos: ['collectium'],
-	}),
-)
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
+			userType: 'org',
+			repos: ['collectium'],
+		}),
+	},
+	config: { skipError: true, skipWarn: true },
+})
 
 const app = createApp({ collectium })
 
@@ -38,10 +41,14 @@ await build({
 
 ### `buildSchema({ input, output? })`
 
-Converts every content schema defined in the GitHub collector to a JSON Schema file using Zod 4's native `toJSONSchema` (draft 2020-12, input mode, `unrepresentable: 'any'`).
+Converts every content schema exposed by configured presets to JSON Schema files using Zod 4's native `toJSONSchema` (draft 2020-12, input mode, `unrepresentable: 'any'`).
 
-- Default output: `build/schema`
-- Each schema key becomes `<key>.json` in a folder beside existing outputs.
+- Default output: `build/schema`.
+- Each content key becomes `<key>.json` when only one preset exposes content.
+- When multiple presets expose content, files are grouped as `<preset>/<key>.json`.
+- Content entries without a schema are skipped. If no schemas can be generated, the builder reports an error.
+
+For the GitHub preset, content schemas match the preset content keys (`config`, `package`, `readme`, etc.). You can disable content keys or override paths with `content` / `contentInputs`.
 
 ### `buildApi({ input, output?, opts? })`
 
@@ -51,6 +58,7 @@ Builds OpenAPI artifacts from a Backan API instance.
 - `opts.dts` (default `true`): also generates TypeScript definitions.
 - `opts.md` (default `false`): builds Markdown documentation in `md/`.
 - Default output directory: `build/api`.
+- OpenAPI routes include `/all`, `/custom` and one `/preset/:id` per configured preset.
 
 ### `buildBin({ input, output?, opts? })`
 

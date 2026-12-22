@@ -10,6 +10,9 @@ const createApp: (data: CreateOpts) => App<object>;
 
 Creates an application that retrieves and validates data.
 
+Exposes `GET /all`, one `GET /preset/:id` per configured preset and
+`GET /custom`.
+
 #### Parameters
 
 | Parameter | Type | Description |
@@ -26,7 +29,7 @@ The application with methods to access stored data.
 
 ```ts
 import createApp from '@collectium/api/standard'
-const app = createApp();
+const app = createApp({ collectium });
 ```
 
 ***
@@ -60,13 +63,6 @@ The application with methods to access stored data.
 
 If the path is not provided.
 
-#### Example
-
-```ts
-import createApp from '@collectium/api/local'
-const app = createApp({ opts: { path: './data.json', loop: 300000 } });
-```
-
 ***
 
 ### createSqliteApp
@@ -82,7 +78,7 @@ const createSqliteApp: (data:
 }) => App<object>;
 ```
 
-Creates an application that synchronizes data with an SQLite database.
+Creates an application that synchronizes data with a SQLite database.
 
 #### Parameters
 
@@ -99,10 +95,3 @@ The application with methods to access stored data.
 #### Throws
 
 If the database path is not provided.
-
-#### Example
-
-```ts
-import createApp from '@collectium/api/sqlite'
-const app = createApp({ opts: { path: './database.db', loop: 300000 } });
-```

@@ -4,7 +4,10 @@
 
 ### Collectium
 
-Create a Collectium instance
+Provider-agnostic Collectium orchestrator.
+
+`Collectium` runs the configured presets and the optional custom collector,
+validates schemas and returns normalized results under `result.preset`.
 
 #### See
 
@@ -13,83 +16,186 @@ https://collectium.pigeonposse.com/guide/core
 #### Example
 
 ```ts
-import { argv } from 'node:process';
+import { Collectium } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+import setNpmPreset from '@collectium/preset-npm'
 
-// Retrieve the GitHub token from the command line arguments
-const token = argv[2];
-
-// Initialize a new Collectium instance
 const collectium = new Collectium({
-  github: {
-    test: {
-      user: 'pigeonposse',  // GitHub username or organization
-      branch: 'main',       // Target branch
-      userType: 'org',      // User type: 'org' for organization, 'user' for individual
-      token,                // Authentication token for GitHub
-    },
+  preset: {
+    github: setGithubPreset({ user: 'pigeonposse', userType: 'org' }),
+    npm: setNpmPreset({ packages: ['collectium'] }),
   },
-  config: {
-    skipError: true, // Skip errors during execution
-    skipWarn: true,  // Skip warnings during execution
-  },
-});
+  config: { skipError: true, skipWarn: true },
+})
 
-// Fetch data using the Collectium instance
-const data = await collectium.get();
-
-// Log the retrieved data to the console with full depth
-console.dir(data, { depth: Infinity });
+const data = await collectium.get()
 ```
 
 #### Extends
 
-- `CollectiumSuperMininal`
+- [`CollectiumSuperMininal`](#collectiumsupermininal)
+
+#### Type Parameters
+
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-p"></a> `P` *extends* [`PresetMap`](#presetmap) | [`PresetMap`](#presetmap) |
 
 #### Constructors
 
 ##### Constructor
 
 ```ts
-new Collectium(opts: CollectiumOpts, config?: CollectiumConfig): Collectium;
+new Collectium<P extends PresetMap = PresetMap>(opts: CollectiumOpts<P>, config?: CollectiumConfig): Collectium<P>;
 ```
 
 ###### Parameters
 
 | Parameter | Type |
 | ------ | ------ |
-| `opts` | [`CollectiumOpts`](#collectiumopts) |
+| `opts` | [`CollectiumOpts`](#collectiumopts)\<`P`\> |
 | `config?` | [`CollectiumConfig`](#collectiumconfig) |
 
 ###### Returns
 
-[`Collectium`](#collectium)
+[`Collectium`](#collectium)\<`P`\>
 
 ###### Overrides
 
-`CollectiumSuperMininal.constructor`
+[`CollectiumSuperMininal`](#collectiumsupermininal).[`constructor`](#constructor-2)
 
 #### Methods
+
+##### collectPreset()
+
+```ts
+collectPreset(id: string): Promise<unknown>;
+```
+
+Run one configured preset.
+
+###### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | Preset ID. |
+
+###### Returns
+
+`Promise`\<`unknown`\>
+
+Preset result.
 
 ##### get()
 
 ```ts
-get(): Promise<CollectiumRes>;
+get(): Promise<CollectiumRes<P>>;
 ```
 
 ###### Returns
 
-`Promise`\<[`CollectiumRes`](#collectiumres)\>
+`Promise`\<[`CollectiumRes`](#collectiumres)\<`P`\>\>
 
 #### Properties
 
 | Property | Modifier | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="property-config"></a> `config` | `public` | [`CollectiumConfig`](#collectiumconfig) | Confugration | `CollectiumSuperMininal.config` |
+| <a id="property-config"></a> `config` | `public` | [`CollectiumConfig`](#collectiumconfig) | Configuration | [`CollectiumSuperMininal`](#collectiumsupermininal).[`config`](#property-config-2) |
 | <a id="property-custom"></a> `custom` | `public` | `Custom` | - | - |
-| <a id="property-github"></a> `github` | `public` | `GitHub` | - | - |
-| <a id="property-opts"></a> `opts` | `public` | [`CollectiumOpts`](#collectiumopts) | - | - |
-| <a id="property-schema"></a> `schema` | `public` | \{ `res`: `ZodObject`\<\{ `custom`: `ZodOptional`\<`ZodObject`\<\{ \[`key`: `string`\]: [`ZodAnyType`](#zodanytype); \}, `$strip`\>\>; `github`: `ZodOptional`\<`ZodObject`\<\{ `data`: `ZodRecord`\<`ZodString`, `ZodObject`\<\{ `repo`: `ZodOptional`\<`ZodArray`\<...\>\>; `user`: `ZodOptional`\<`ZodObject`\<..., ...\>\>; \}, `$strip`\>\>; `rate`: `ZodUnion`\<readonly \[`ZodObject`\<\{ `limit`: `ZodNumber`; `remaining`: `ZodNumber`; `reset`: `ZodNumber`; `used`: `ZodNumber`; \}, `$strip`\>, `ZodLiteral`\<`false`\>\]\>; \}, `$strip`\>\>; `timeout`: `ZodNumber`; \}, `$strip`\>; \} | - | - |
-| `schema.res` | `public` | `ZodObject`\<\{ `custom`: `ZodOptional`\<`ZodObject`\<\{ \[`key`: `string`\]: [`ZodAnyType`](#zodanytype); \}, `$strip`\>\>; `github`: `ZodOptional`\<`ZodObject`\<\{ `data`: `ZodRecord`\<`ZodString`, `ZodObject`\<\{ `repo`: `ZodOptional`\<`ZodArray`\<...\>\>; `user`: `ZodOptional`\<`ZodObject`\<..., ...\>\>; \}, `$strip`\>\>; `rate`: `ZodUnion`\<readonly \[`ZodObject`\<\{ `limit`: `ZodNumber`; `remaining`: `ZodNumber`; `reset`: `ZodNumber`; `used`: `ZodNumber`; \}, `$strip`\>, `ZodLiteral`\<`false`\>\]\>; \}, `$strip`\>\>; `timeout`: `ZodNumber`; \}, `$strip`\> | - | - |
+| <a id="property-opts"></a> `opts` | `public` | [`CollectiumOpts`](#collectiumopts)\<`P`\> | - | - |
+| <a id="property-presets"></a> `presets` | `public` | `Record`\<`string`, `PresetEntry`\> | - | - |
+| <a id="property-schema"></a> `schema` | `public` | \{ `res`: `ZodObject`\<\{ `custom`: `ZodOptional`\<`ZodObject`\<\{ \[`key`: `string`\]: [`ZodAnyType`](#zodanytype); \}, `$strip`\>\>; `preset`: \| `ZodOptional`\<`ZodObject`\<\{ \[`key`: `string`\]: [`ZodAnyType`](#zodanytype); \}, `$strip`\>\> \| `ZodOptional`\<`ZodRecord`\<`ZodString`, `ZodAny`\>\>; `timeout`: `ZodNumber`; \}, `$strip`\>; \} | - | - |
+| `schema.res` | `public` | `ZodObject`\<\{ `custom`: `ZodOptional`\<`ZodObject`\<\{ \[`key`: `string`\]: [`ZodAnyType`](#zodanytype); \}, `$strip`\>\>; `preset`: \| `ZodOptional`\<`ZodObject`\<\{ \[`key`: `string`\]: [`ZodAnyType`](#zodanytype); \}, `$strip`\>\> \| `ZodOptional`\<`ZodRecord`\<`ZodString`, `ZodAny`\>\>; `timeout`: `ZodNumber`; \}, `$strip`\> | - | - |
+
+***
+
+### CollectiumSuper
+
+#### Extends
+
+- [`CollectiumSuperMininal`](#collectiumsupermininal)
+
+#### Type Parameters
+
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-opts"></a> `Opts` |
+| <a id="type-parameter-errorid"></a> `ErrorID` *extends* `string` |
+
+#### Constructors
+
+##### Constructor
+
+```ts
+new CollectiumSuper<Opts, ErrorID extends string>(value: {
+  config?: CollectiumConfig;
+  ERROR_ID: CreateUppercaseKeyValueObject<ErrorID>;
+  opts: Opts;
+}): CollectiumSuper<Opts, ErrorID>;
+```
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `value` | \{ `config?`: [`CollectiumConfig`](#collectiumconfig); `ERROR_ID`: `CreateUppercaseKeyValueObject`\<`ErrorID`\>; `opts`: `Opts`; \} |
+| `value.config?` | [`CollectiumConfig`](#collectiumconfig) |
+| `value.ERROR_ID` | `CreateUppercaseKeyValueObject`\<`ErrorID`\> |
+| `value.opts` | `Opts` |
+
+###### Returns
+
+[`CollectiumSuper`](#collectiumsuper)\<`Opts`, `ErrorID`\>
+
+###### Overrides
+
+[`CollectiumSuperMininal`](#collectiumsupermininal).[`constructor`](#constructor-2)
+
+#### Properties
+
+| Property | Type | Description | Inherited from |
+| ------ | ------ | ------ | ------ |
+| <a id="property-config-1"></a> `config` | [`CollectiumConfig`](#collectiumconfig) | Configuration | [`CollectiumSuperMininal`](#collectiumsupermininal).[`config`](#property-config-2) |
+| <a id="property-controller"></a> `controller` | `AbortController` | Controller for Fetch petitions. Use for abort or get the signal | - |
+| <a id="property-error"></a> `Error` | *typeof* `CollectiumError` | Error class | - |
+| <a id="property-error_id"></a> `ERROR_ID` | `CreateUppercaseKeyValueObject`\<`ErrorID`\> & \{ `SCHEMA_VALIDATION`: `"SCHEMA_VALIDATION"`; \} | Object with ERROR IDS | - |
+| <a id="property-opts-1"></a> `opts` | `Opts` | Options | - |
+
+***
+
+### CollectiumSuperMininal
+
+#### Extended by
+
+- [`Collectium`](#collectium)
+- [`CollectiumSuper`](#collectiumsuper)
+
+#### Constructors
+
+##### Constructor
+
+```ts
+new CollectiumSuperMininal(value: {
+  config?: CollectiumConfig;
+}): CollectiumSuperMininal;
+```
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `value` | \{ `config?`: [`CollectiumConfig`](#collectiumconfig); \} |
+| `value.config?` | [`CollectiumConfig`](#collectiumconfig) |
+
+###### Returns
+
+[`CollectiumSuperMininal`](#collectiumsupermininal)
+
+#### Properties
+
+| Property | Type | Description |
+| ------ | ------ | ------ |
+| <a id="property-config-2"></a> `config` | [`CollectiumConfig`](#collectiumconfig) | Configuration |
 
 ***
 
@@ -323,7 +429,7 @@ Catches errors from a promise and returns a tuple indicating success or failure.
 
 | Type Parameter | Description |
 | ------ | ------ |
-| <a id="type-parameter-t-1"></a> `T` | The type of the resolved value of the promise. |
+| <a id="type-parameter-t-2"></a> `T` | The type of the resolved value of the promise. |
 
 #### Parameters
 
@@ -353,7 +459,7 @@ Catches errors from a synchronous function and returns a tuple indicating succes
 
 | Type Parameter | Description |
 | ------ | ------ |
-| <a id="type-parameter-t-2"></a> `T` | The type of the return value of the function. |
+| <a id="type-parameter-t-3"></a> `T` | The type of the return value of the function. |
 
 #### Parameters
 
@@ -373,20 +479,26 @@ A tuple containing either `[undefined, T]` if the function executes successfully
 ### defineConfig()
 
 ```ts
-function defineConfig(v: CollectiumOpts): CollectiumOpts;
+function defineConfig<P extends PresetMap = PresetMap>(v: CollectiumOpts<P>): CollectiumOpts<P>;
 ```
 
 Identity helper that preserves the inferred type of Collectium options.
+
+#### Type Parameters
+
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-p-4"></a> `P` *extends* [`PresetMap`](#presetmap) | [`PresetMap`](#presetmap) |
 
 #### Parameters
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `v` | [`CollectiumOpts`](#collectiumopts) | Collectium options. |
+| `v` | [`CollectiumOpts`](#collectiumopts)\<`P`\> | Collectium options. |
 
 #### Returns
 
-[`CollectiumOpts`](#collectiumopts)
+[`CollectiumOpts`](#collectiumopts)\<`P`\>
 
 The same options with full type inference.
 
@@ -465,6 +577,32 @@ Fetch response.
 
 ***
 
+### objectMap()
+
+```ts
+function objectMap<T extends object, U>(obj: T, mapFn: ObjectMapFn<T, U>): { [K in string | number | symbol]: U };
+```
+
+#### Type Parameters
+
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t-4"></a> `T` *extends* `object` |
+| <a id="type-parameter-u"></a> `U` |
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `obj` | `T` |
+| `mapFn` | `ObjectMapFn`\<`T`, `U`\> |
+
+#### Returns
+
+\{ \[K in string \| number \| symbol\]: U \}
+
+***
+
 ### validateImageURL()
 
 ```ts
@@ -508,6 +646,14 @@ Ensures that a URL has the 'https://' prefix.
 - Returns the URL with the 'https://' prefix or undefined if not valid.
 
 ## Type Aliases
+
+### Any
+
+```ts
+type Any = any;
+```
+
+***
 
 ### CollectiumConfig
 
@@ -587,8 +733,8 @@ Base retry delay in milliseconds (exponential backoff).
 skipError?: boolean;
 ```
 
-Skip method Errors
-If true, the error when getting data from the method is ignored and undefined is returned
+Skip method errors.
+If true, the error when getting data from a method is ignored and undefined is returned.
 
 ###### Default
 
@@ -602,7 +748,7 @@ false
 skipWarn?: boolean;
 ```
 
-Skip warnings from methods
+Skip warnings from methods.
 
 ###### Default
 
@@ -629,12 +775,18 @@ Timeout in milliseconds for each HTTP request. `0` disables it.
 ### CollectiumOpts
 
 ```ts
-type CollectiumOpts = {
+type CollectiumOpts<P extends PresetMap = PresetMap> = {
   config?: CollectiumConfig;
   custom?: CustomOpts;
-  github?: GitHubOpts;
+  preset?: P;
 };
 ```
+
+#### Type Parameters
+
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-p-1"></a> `P` *extends* [`PresetMap`](#presetmap) | [`PresetMap`](#presetmap) |
 
 #### Properties
 
@@ -644,7 +796,7 @@ type CollectiumOpts = {
 config?: CollectiumConfig;
 ```
 
-Global Configuration
+Global configuration for all collectors.
 
 ##### custom?
 
@@ -652,27 +804,42 @@ Global Configuration
 custom?: CustomOpts;
 ```
 
-Custom options
+Custom URL/callback collectors.
 
-##### github?
+##### preset?
 
 ```ts
-github?: GitHubOpts;
+preset?: P;
 ```
 
-Github options
+Provider presets registered under their output key.
+
+###### Example
+
+```ts
+{
+	 *   github: setGithubPreset({ user: 'pigeonposse', userType: 'org' }),
+	 *   npm: setNpmPreset({ packages: ['collectium'] }),
+	 * }
+```
 
 ***
 
 ### CollectiumRes
 
 ```ts
-type CollectiumRes = {
+type CollectiumRes<P extends PresetMap = PresetMap> = {
   custom?: Awaited<ReturnType<Custom["get"]>>;
-  github?: Awaited<ReturnType<GitHub["get"]>>;
+  preset?: PresetResults<P>;
   timeout: number;
 };
 ```
+
+#### Type Parameters
+
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-p-2"></a> `P` *extends* [`PresetMap`](#presetmap) | [`PresetMap`](#presetmap) |
 
 #### Properties
 
@@ -682,11 +849,15 @@ type CollectiumRes = {
 custom?: Awaited<ReturnType<Custom["get"]>>;
 ```
 
-##### github?
+Results of the custom collector.
+
+##### preset?
 
 ```ts
-github?: Awaited<ReturnType<GitHub["get"]>>;
+preset?: PresetResults<P>;
 ```
+
+Results keyed by preset ID.
 
 ##### timeout
 
@@ -694,7 +865,92 @@ github?: Awaited<ReturnType<GitHub["get"]>>;
 timeout: number;
 ```
 
-Execution time in miliseconds
+Execution time in milliseconds
+
+***
+
+### ContentEntry
+
+```ts
+type ContentEntry = 
+  | string
+  | string[]
+  | {
+  input: string | string[];
+  schema?: SchemaFn;
+};
+```
+
+Local content file definition used by checkers, builders and presets.
+
+#### Union Members
+
+`string`
+
+***
+
+`string`[]
+
+***
+
+##### Type Literal
+
+```ts
+{
+  input: string | string[];
+  schema?: SchemaFn;
+}
+```
+
+| Name | Type | Description |
+| ------ | ------ | ------ |
+| `input` | `string` \| `string`[] | Input path or list of candidate paths. |
+| `schema?` | [`SchemaFn`](#schemafn) | Optional Zod schema for the parsed content. |
+
+***
+
+### ContentSchemaMap
+
+```ts
+type ContentSchemaMap = Record<string, ContentEntry>;
+```
+
+***
+
+### CustomContent
+
+```ts
+type CustomContent = string | object;
+```
+
+***
+
+### CustomGet
+
+```ts
+type CustomGet = (params: {
+  config: CollectiumConfig;
+}) => Response<CustomContent>;
+```
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `params` | \{ `config`: [`CollectiumConfig`](#collectiumconfig); \} |
+| `params.config` | [`CollectiumConfig`](#collectiumconfig) |
+
+#### Returns
+
+[`Response`](#response)\<[`CustomContent`](#customcontent)\>
+
+***
+
+### CustomOpts
+
+```ts
+type CustomOpts = { [key in string]: { fetchOpts?: RequestInit; get?: CustomGet; on?: (content: CustomContent) => Response<CustomContent>; schema?: SchemaFn; url?: string } };
+```
 
 ***
 
@@ -763,6 +1019,171 @@ Timeout for each attempt in milliseconds. `0` disables the timeout.
 
 ***
 
+### PresetDefinition
+
+```ts
+type PresetDefinition<Data = unknown> = {
+  content?: (params: {
+     config: CollectiumConfig;
+  }) => ContentSchemaMap | undefined;
+  get: (params: {
+     config: CollectiumConfig;
+  }) => Response<Data>;
+  options?: unknown;
+  schema?: SchemaFn;
+};
+```
+
+A provider-agnostic collector registered in `Collectium` under `preset.<id>`.
+
+Presets own their API client, collector, normalization and optional local
+content schemas. Core only orchestrates configuration, timing and results.
+
+#### Type Parameters
+
+| Type Parameter | Default type |
+| ------ | ------ |
+| <a id="type-parameter-data"></a> `Data` | `unknown` |
+
+#### Properties
+
+##### content?
+
+```ts
+content?: (params: {
+  config: CollectiumConfig;
+}) => ContentSchemaMap | undefined;
+```
+
+Optional local file schemas exposed to `@collectium/check` and `@collectium/builder`.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `params` | \{ `config`: [`CollectiumConfig`](#collectiumconfig); \} |
+| `params.config` | [`CollectiumConfig`](#collectiumconfig) |
+
+###### Returns
+
+[`ContentSchemaMap`](#contentschemamap) \| `undefined`
+
+##### get
+
+```ts
+get: (params: {
+  config: CollectiumConfig;
+}) => Response<Data>;
+```
+
+Run the collector and return normalized data.
+
+###### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `params` | \{ `config`: [`CollectiumConfig`](#collectiumconfig); \} |
+| `params.config` | [`CollectiumConfig`](#collectiumconfig) |
+
+###### Returns
+
+[`Response`](#response)\<`Data`\>
+
+##### options?
+
+```ts
+options?: unknown;
+```
+
+Optional preset options (useful for introspection/debugging).
+
+##### schema?
+
+```ts
+schema?: SchemaFn;
+```
+
+Optional Zod schema describing the result.
+
+***
+
+### PresetMap
+
+```ts
+type PresetMap = Record<string, PresetDefinition<any>>;
+```
+
+***
+
+### PresetResults
+
+```ts
+type PresetResults<P extends PresetMap> = { [K in keyof P]: P[K] extends PresetDefinition<infer Data> ? Awaited<Data> : unknown };
+```
+
+#### Type Parameters
+
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-p-3"></a> `P` *extends* [`PresetMap`](#presetmap) |
+
+***
+
+### RequiredTypes
+
+```ts
+type RequiredTypes<T, K extends keyof T> = Omit<T, K> & Required<Pick<T, K>>;
+```
+
+#### Type Parameters
+
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-t"></a> `T` |
+| <a id="type-parameter-k"></a> `K` *extends* keyof `T` |
+
+***
+
+### Response
+
+```ts
+type Response<V> = V | Promise<V>;
+```
+
+#### Type Parameters
+
+| Type Parameter |
+| ------ |
+| <a id="type-parameter-v-1"></a> `V` |
+
+***
+
+### ResponseVoid
+
+```ts
+type ResponseVoid = undefined | void;
+```
+
+***
+
+### SchemaFn
+
+```ts
+type SchemaFn = (zod: Zod) => ZodAnyType | ResponseVoid;
+```
+
+#### Parameters
+
+| Parameter | Type |
+| ------ | ------ |
+| `zod` | [`Zod`](#zod) |
+
+#### Returns
+
+[`ZodAnyType`](#zodanytype) \| [`ResponseVoid`](#responsevoid)
+
+***
+
 ### SortDateType
 
 ```ts
@@ -793,7 +1214,7 @@ type SortOpts<V extends SortValue> = {
 
 | Type Parameter |
 | ------ |
-| <a id="type-parameter-v-1"></a> `V` *extends* [`SortValue`](#sortvalue) |
+| <a id="type-parameter-v-2"></a> `V` *extends* [`SortValue`](#sortvalue) |
 
 #### Properties
 
@@ -867,4 +1288,10 @@ type ZodInfer<T extends ZodAnyType> = z.infer<T>;
 
 | Type Parameter |
 | ------ |
-| <a id="type-parameter-t"></a> `T` *extends* [`ZodAnyType`](#zodanytype) |
+| <a id="type-parameter-t-1"></a> `T` *extends* [`ZodAnyType`](#zodanytype) |
+
+## References
+
+### CollectiumOptions
+
+Renames and re-exports [CollectiumOpts](#collectiumopts)

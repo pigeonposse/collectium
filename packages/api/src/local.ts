@@ -12,9 +12,6 @@ import { readJSON, writeJSON } from './utils'
  * @param   {number} [data.opts.loop=600000] - Time interval in milliseconds (default: 10 minutes).
  * @returns {object}                         The application with methods to access stored data.
  * @throws {Error} If the path is not provided.
- * @example
- * import createApp from '@collectium/api/local'
- * const app = createApp({ opts: { path: './data.json', loop: 300000 } });
  */
 export const createApp = createAppFn<{
 	/**
@@ -49,22 +46,28 @@ export const createApp = createAppFn<{
 			},
 			validate: undefined,
 		},
-		github: {
-			data: async () => {
-				const content = await readJSON<CollectiumRes>(path)
-				if (!content.github) throw new Error('GitHub data not found')
-				return content.github
-			},
-			validate: () => (data.collectium.github ? true : false),
-		},
 		custom: {
 			data: async () => {
 				const content = await readJSON<CollectiumRes>(path)
 				if (!content.custom) throw new Error('Custom data not found')
 				return content.custom
 			},
-			validate: () => (data.collectium.custom ? true : false),
+			validate: () => Boolean(data.collectium.custom),
 		},
+		preset: Object.fromEntries(
+			Object.keys(data.collectium.presets).map(id => [
+				id,
+				{
+					data: async () => {
+						const content = await readJSON<CollectiumRes>(path)
+						const preset = content.preset?.[id]
+						if (!preset) throw new Error(`Preset "${id}" data not found`)
+						return preset
+					},
+					validate: () => Boolean(data.collectium.presets[id]),
+				},
+			]),
+		),
 	}
 })
 

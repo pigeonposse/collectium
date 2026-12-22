@@ -1,140 +1,266 @@
 # `@collectium/preset-github`
 
-Opinionated preset that prepares a complete Collectium configuration for collecting GitHub repositories and their metadata.
+GitHub preset for Collectium. It owns the GitHub REST/GraphQL client (built on native `fetch`, without Octokit), repository discovery and filters, file contents, releases, profile metadata and the repository configuration schema.
 
 ## Installation
 
 ```bash
-pnpm add @collectium/preset-github @collectium/core
+pnpm add @collectium/core @collectium/preset-github
 ```
 
 ## Usage
 
 ```ts
 // collectium.config.ts
+import { Collectium } from '@collectium/core'
 import setGithubPreset from '@collectium/preset-github'
 
-export default setGithubPreset({
-	id: 'my-org',
-	user: 'my-org',
-	branch: 'main',
-	userType: 'org',
-	token: process.env.GITHUB_TOKEN,
-	repos: ['my-repo', 'other-*'],
-	configPath: ['.my-org'],
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
+			userType: 'org',
+			repoSource: 'org',
+			visibility: 'public',
+			repos: ['collectium', 'wordpress-*', '!.github'],
+			includeForks: false,
+			includeArchived: false,
+			includePinned: false,
+			includeRateLimit: false,
+			token: process.env.GITHUB_TOKEN,
+			releases: 'no-assets',
+			configPath: ['.pigeonposse.yml', '.dovenv/pigeonposse.yml'],
+			configMode: 'loose',
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+	},
+})
+
+const data = await collectium.get()
+console.dir(data.preset.github, { depth: 6 })
+```
+
+Run it with the CLI:
+
+```bash
+pnpm collectium --config ./collectium.config.ts run --output ./data.json
+```
+
+The key in `preset` (`github` above) is the output key. Run multiple targets under different keys:
+
+```ts
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({ user: 'pigeonposse', userType: 'org', repoSource: 'org' }),
+		personal: setGithubPreset({ user: 'angelespejo', userType: 'user', repoSource: 'user' }),
+	},
 })
 ```
 
-The default export is `setGithubPreset`.
+## Result
+
+```ts
+{
+	repos: RepoRes,
+	user?: UserRes,
+	rate: GitHubRateLimit | false
+}
+```
+
+### `RepoRes` item
+
+| Field                                                                       | Description                                  |
+| --------------------------------------------------------------------------- | -------------------------------------------- |
+| `id`                                                                        | Repository name.                             |
+| `fullName`                                                                  | `owner/name` identifier.                     |
+| `owner`                                                                     | Repository owner login.                      |
+| `url`                                                                       | GitHub HTML URL.                             |
+| `desc`, `homepage`                                                          | Description and homepage.                    |
+| `isPrivate`, `isArchived`, `isDisabled`, `isFork`, `isTemplate`, `isPinned` | Repository flags.                            |
+| `stargazers`, `watchers`, `forks`, `issues`, `size`                         | Numeric metadata.                            |
+| `language`, `tags`                                                          | Primary language and repository topics.      |
+| `createdAt`, `updatedAt`, `pushedAt`                                        | Repository timestamps.                       |
+| `defaultBranch`                                                             | Default branch from GitHub.                  |
+| `license`                                                                   | `{ key?, name?, url? }`.                     |
+| `content`                                                                   | Requested file contents keyed by content ID. |
+| `releases`                                                                  | Release list when `releases` is enabled.     |
+
+### `UserRes`
+
+Profile fields (`id`, `avatar`, `publicRepos`, `followers`, `blog`, `email`, `name`, `description`) plus optional `social`, `funding` and `teams` when enabled.
+
+`rate` is `{ limit, remaining, reset, used }` or `false` when `includeRateLimit: false` or the request fails.
 
 ## Options
 
-`setGithubPreset(data, opts?)` merges `data` into the `github[id]` collector options.
+### Discovery and filtering
 
-### `data`
+| Option            | Default     | Description                                                                                                                                                                          |
+| ----------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `user`            | —           | GitHub user or organization login.                                                                                                                                                   |
+| `userType`        | `'user'`    | `'user'` or `'org'`.                                                                                                                                                                 |
+| `token`           | `undefined` | GitHub token. Recommended for rate limits, GraphQL and private data.                                                                                                                 |
+| `repoSource`      | `'auto'`    | `'auto'` (authenticated when token exists, otherwise public user), `'authenticated'` (`GET /user/repos`), `'user'` (`GET /users/{user}/repos`) or `'org'` (`GET /orgs/{org}/repos`). |
+| `visibility`      | `'all'`     | `'public'` requests public repos and defensively filters private ones.                                                                                                               |
+| `repos`           | `['*']`     | Glob patterns for repository names. Supports exclusions with `!`.                                                                                                                    |
+| `maxPages`        | `10`        | Max pages of 100 repositories fetched.                                                                                                                                               |
+| `includeForks`    | `true`      | Include fork repositories.                                                                                                                                                           |
+| `includeArchived` | `true`      | Include archived repositories.                                                                                                                                                       |
+| `includeDisabled` | `true`      | Include disabled repositories.                                                                                                                                                       |
+| `excludeRepos`    | `[]`        | Exclude repositories by `owner/name`.                                                                                                                                                |
+| `contributor`     | `undefined` | Only include repositories where this login appears in contributors. Checked before content/releases are requested.                                                                   |
 
-| Option       | Type                     | Default                  | Description                                                     |
-| ------------ | ------------------------ | ------------------------ | --------------------------------------------------------------- |
-| `user`       | `string`                 | —                        | GitHub user or organization. Required.                          |
-| `id`         | `string`                 | `data.id` or `data.user` | Response key and collector ID.                                  |
-| `branch`     | `string`                 | `'main'`                 | Branch used to read repository files.                           |
-| `token`      | `string`                 | —                        | GitHub token (recommended).                                     |
-| `userType`   | `'user' \| 'org'`        | `'user'`                 | Account type.                                                   |
-| `repos`      | `string[]`               | all repositories         | Repository glob patterns.                                       |
-| `releases`   | `boolean \| 'no-assets'` | `false`                  | Include releases (optionally without assets).                   |
-| `configPath` | `string[]`               | `['.<id>']`              | Base paths for project configuration files (without extension). |
-| `customType` | `string[]`               | —                        | Extra allowed project types for the config schema.              |
-| `hook`       | object                   | preset hooks             | Override `onContent` / `afterRepo` hooks.                       |
+### Branches and content
 
-### `opts`
+| Option          | Default                           | Description                                                                                                                                                    |
+| --------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `branch`        | `'main'`                          | Fixed branch used when `branchMode: 'fixed'`.                                                                                                                  |
+| `branchMode`    | `'fixed'`                         | `'fixed'` uses `branch`; `'repository'` uses each repository's `default_branch`.                                                                               |
+| `releases`      | `false`                           | `true`, `false` or `'no-assets'`.                                                                                                                              |
+| `content`       | all enabled                       | Toggle files fetched from each repository.                                                                                                                     |
+| `contentInputs` | defaults                          | Override candidate paths for a content key.                                                                                                                    |
+| `configPath`    | `['.<user>.yml', '.<user>.yaml']` | Config file paths. Exact paths with `.yml`/`.yaml` are respected; extensionless paths try both.                                                                |
+| `customType`    | `[]`                              | Extra allowed project types for the config schema.                                                                                                             |
+| `configMode`    | `'strict'`                        | `'strict'` rejects unknown fields; `'loose'` accepts extra fields, `web` arrays, string `type`, string `license`, relative logo/banner paths and extra fields. |
+| `configSchema`  | default                           | Completely custom Zod schema function for repository config files.                                                                                             |
 
-Global Collectium options (`config.debug`, `config.skipError`, `config.skipWarn`). By default the preset enables `skipError` and `skipWarn`, and forwards any fields from the `hook` you pass.
-
-## Files collected from each repository
-
-The preset defines content entries for:
-
-| Key               | Default input                               | Schema                                       |
-| ----------------- | ------------------------------------------- | -------------------------------------------- |
-| `config`          | `<configPath>.yml` and `.yaml`              | Project configuration schema (`web` record). |
-| `package`         | `package.json`                              | Passthrough object (optional).               |
-| `readme`          | `README.md`                                 | String.                                      |
-| `composer`        | `composer.json`                             | Passthrough object (optional).               |
-| `security`        | `SECURITY.md`                               | String (optional).                           |
-| `contributting`   | `CONTRIBUTING.md`                           | String (optional).                           |
-| `support`         | `SUPPORT.md`                                | String (optional).                           |
-| `code-of-conduct` | `CODE_OF_CONDUCT.md`                        | String (optional).                           |
-| `logo`            | `docs/public/logo.png`, `docs/logo.png`     | String (optional).                           |
-| `banner`          | `docs/public/banner.png`, `docs/banner.png` | String (optional).                           |
-
-Binary image files are converted to their repository URL by the preset's `onContent` hook.
-
-## Project configuration schema
-
-The `config` content file is validated with `configSchema(z, customType)`. Each project is declared under `web`:
-
-```yaml
-web:
-    my-project:
-        name: My Project
-        type: [library, cli]
-        status: active
-        version: 1.2.3
-        desc: Short description
-        homepage: https://example.com
-        docs: https://example.com/docs
-        changelog: https://github.com/org/repo/blob/main/CHANGELOG.md
-        library: https://www.npmjs.com/package/my-project
-        container: https://hub.docker.com/r/org/my-project
-        license:
-            name: MIT
-            url: https://github.com/org/repo/blob/main/LICENSE
-        logo: https://example.com/logo.png
-        logoMode: multiple
-        banner: https://example.com/banner.png
-        services:
-            npm: https://www.npmjs.com/package/my-project
-            jsr: https://jsr.io/@org/my-project
-            dockerhub: https://hub.docker.com/r/org/my-project
-```
-
-- `type` accepts the built-in tags in `configTags(customType)` (`library`, `cli`, `api`, `api-rest`, `web`, `plugin`, `theme`, ...) and any custom tags you provide.
-- `status` defaults to `active`.
-- `logoMode` defaults to `multiple` and accepts `dark`, `light` or `multiple`.
-- Unknown project fields are rejected because the schema is strict.
-
-## Automatic project configuration
-
-If a repository has no `config` file, the preset's `afterRepo` hook tries to build one from `package.json` / `composer.json` using the `extra` metadata conventions:
-
-- `extra.config === false` disables automatic generation.
-- Reads name, description, homepage, version, license, keywords, library/changelog/docs/container URLs and service URLs from `extra.*URL` or `extra.*Url`.
-- Filters `type` against the allowed tags and defaults to `['library']`.
-- Fills `logo` and `banner` URLs from collected content when present.
-
-## Validate a project configuration
+Content keys: `config`, `package`, `readme`, `composer`, `security`, `contributing`, `support`, `codeOfConduct`, `logo`, `banner`.
 
 ```ts
-import { Checker } from '@collectium/check'
-import setGithubPreset from '@collectium/preset-github'
-
-const options = setGithubPreset({
-	user: 'my-org',
-	userType: 'org',
-	configPath: ['.my-org'],
+setGithubPreset({
+	user: 'acme',
+	content: {
+		readme: false,
+		logo: false,
+		package: true,
+	},
+	contentInputs: {
+		banner: ['docs/banner.webp', 'docs/banner.png'],
+	},
 })
-
-const checker = new Checker(options)
-await checker.run('my-org', { cwd: process.cwd() })
 ```
 
-## Notes
+Default inputs:
 
-- Avoid committing tokens. Pass `process.env.GITHUB_TOKEN` at runtime.
-- `configPath` values are normalised by removing any `.yml` / `.yaml` suffix; both extensions are always attempted.
-- See [Core](/guide/core) for the underlying GitHub collector options and hooks.
+| Key             | Default path(s)                               |
+| --------------- | --------------------------------------------- |
+| `config`        | `configPath` or `.<user>.yml`, `.<user>.yaml` |
+| `package`       | `package.json`                                |
+| `readme`        | `README.md`                                   |
+| `composer`      | `composer.json`                               |
+| `security`      | `SECURITY.md`                                 |
+| `contributing`  | `CONTRIBUTING.md`                             |
+| `support`       | `SUPPORT.md`                                  |
+| `codeOfConduct` | `CODE_OF_CONDUCT.md`                          |
+| `logo`          | `docs/public/logo.png`, `docs/logo.png`       |
+| `banner`        | `docs/public/banner.png`, `docs/banner.png`   |
 
-See the generated [API reference](api.md).
+When no `config` file is found, the preset derives a `web` config entry from `package.json`/`composer.json` `extra` fields (`productName`, `type`, `docsURL`, `libraryURL`, `containerURL`, `dockerhubURL`, etc.). Set `extra.config: false` in the package manifest to skip this derivation.
+
+### Optional requests
+
+| Option             | Default | Description                                                                                              |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------------- |
+| `includeUser`      | `true`  | Fetch profile metadata. When `false`, `user` is omitted and profile/social/funding/teams are not called. |
+| `includeSocial`    | `true`  | Fetch `social_accounts`.                                                                                 |
+| `includeFunding`   | `true`  | Fetch `FUNDING.yml` through GraphQL.                                                                     |
+| `includeTeams`     | `true`  | Fetch organization teams and members (avoids N+1 calls when `false`).                                    |
+| `includePinned`    | `true`  | Fetch pinned repositories through GraphQL.                                                               |
+| `includeRateLimit` | `true`  | Fetch `/rate_limit`.                                                                                     |
+
+Disable everything not needed to reduce API usage and latency:
+
+```ts
+setGithubPreset({
+	user: 'acme',
+	userType: 'org',
+	repoSource: 'org',
+	includeSocial: false,
+	includeFunding: false,
+	includeTeams: false,
+	includePinned: false,
+	includeRateLimit: false,
+})
+```
+
+### Hooks
+
+| Hook                                               | Description                                                                                                     |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `hook.filterRepo({ repo, opts })`                  | Runs after metadata/filters and **before** content/releases requests. Return `false` to discard the repository. |
+| `hook.onContent({ id, path, url, content, opts })` | Transforms each file content after parsing. Return a value to replace it.                                       |
+| `hook.afterRepo({ data, opts })`                   | Runs after content/releases. Return a modified repo object or `false` to discard it.                            |
+
+Hooks provided to the preset are composed with the preset's built-in hooks (config derivation and image URL handling).
+
+```ts
+setGithubPreset({
+	user: 'pigeonposse',
+	userType: 'org',
+	hook: {
+		filterRepo: ({ repo }) => repo.stargazers > 0,
+		onContent: ({ content, id }) => {
+			if (id === 'package' && content && typeof content === 'object') return content
+			return content
+		},
+		afterRepo: ({ data }) => ({
+			...data,
+			tags: [...(data.tags || []), 'github'],
+		}),
+	},
+})
+```
+
+### Sorting helper
+
+The preset also exports the low-level `GitHub` class and core exports the generic `Sort` helper:
+
+```ts
+import { Sort } from '@collectium/core'
+
+const sorted = new Sort(result.preset.github.repos).by('number-max', {
+	dateKey: 'updatedAt',
+	numKey: 'stargazers',
+	stringKey: 'id',
+})
+```
+
+## Migrating from Collectium 0.x
+
+Before 1.0 GitHub was embedded in `@collectium/core`:
+
+```ts
+// 0.x
+new Collectium({
+	github: {
+		acme: { user: 'acme', userType: 'org', token: process.env.GITHUB_TOKEN },
+	},
+})
+```
+
+In 1.x install the preset and register it under `preset`:
+
+```ts
+// 1.x
+import setGithubPreset from '@collectium/preset-github'
+
+new Collectium({
+	preset: {
+		github: setGithubPreset({ user: 'acme', userType: 'org', token: process.env.GITHUB_TOKEN }),
+	},
+})
+```
+
+- Result: `result.github.data.acme.repo` → `result.preset.github.repos`.
+- User: `result.github.data.acme.user` → `result.preset.github.user`.
+- Rate: `result.github.rate` → `result.preset.github.rate`.
+- Global options such as `config` are passed at the `Collectium` level (`new Collectium({ preset, config })`), not inside `setGithubPreset`.
+- `configPath` accepts exact paths; `content` now selects which files to fetch (`contributing` and `codeOfConduct` replace the previous internal keys).
+
+See the [migration guide](/guide/migration) and [API reference](api.md).
 
 ## ➕ More
 

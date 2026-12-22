@@ -1,58 +1,63 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import setGithubPreset from './main'
+import { z } from '@collectium/core'
 
-type AfterRepo = NonNullable<
-	NonNullable<NonNullable<ReturnType<typeof setGithubPreset>['github']>[string]['hook']>['afterRepo']
->
-type RepoData = Parameters<AfterRepo>[0]['data']
-type ContentEntry = { input?: string | string[] }
+import setGithubPreset, { deriveConfigFromPackage } from './main'
+
+const inputOf = (entry: unknown) => {
+	if (entry && typeof entry === 'object' && !Array.isArray(entry) && 'input' in entry)
+		return (entry as { input?: string | string[] }).input
+	return entry as string | string[] | undefined
+}
+
+const json = (data: unknown, status = 200) =>
+	new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
+
+const urlOf = (input: RequestInfo | URL) =>
+	typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+
+afterEach(() => {
+	vi.unstubAllGlobals()
+	vi.restoreAllMocks()
+})
 
 describe('setGithubPreset', () => {
-	it('creates GitHub content entries, defaults and config paths', () => {
-		const opts = setGithubPreset({
-			id: 'acme',
+	it('builds content entries, respects content toggles and custom inputs', () => {
+		const preset = setGithubPreset({
 			user: 'acme',
 			userType: 'org',
 			repos: ['demo'],
 			configPath: ['.acme.yml'],
 			customType: ['custom-type'],
+			content: { readme: false, logo: false },
+			contentInputs: { banner: 'docs/banner.webp' },
 		})
-		const github = opts.github?.acme
-		expect(github?.user).toBe('acme')
-		expect(github?.content?.config as ContentEntry | undefined).toMatchObject({
-			input: ['.acme.yml', '.acme.yaml'],
-		})
-		expect((github?.content?.package as ContentEntry | undefined)?.input).toBe('package.json')
-		expect((github?.content?.readme as ContentEntry | undefined)?.input).toBe('README.md')
-		expect((github?.content?.logo as ContentEntry | undefined)?.input).toEqual([
-			'docs/public/logo.png',
-			'docs/logo.png',
-		])
-		expect(opts.config).toEqual({ skipError: true, skipWarn: true })
+		const content = preset.content?.({ config: {} })
+		expect(inputOf(content?.config)).toEqual(['.acme.yml'])
+		expect(inputOf(content?.package)).toBe('package.json')
+		expect(content?.readme).toBeUndefined()
+		expect(content?.logo).toBeUndefined()
+		expect(inputOf(content?.banner)).toBe('docs/banner.webp')
+		expect(inputOf(content?.contributing)).toBe('CONTRIBUTING.md')
+		expect(inputOf(content?.codeOfConduct)).toBe('CODE_OF_CONDUCT.md')
+		expect(preset.options).toMatchObject({ user: 'acme' })
+		expect(preset.schema?.(z)).toBeDefined()
+		const resultSchema = preset.schema?.(z)
+		expect(resultSchema?.safeParse({ repos: [], rate: false }).success).toBe(true)
 	})
 
-	it('uses data.id or data.user as fallback id', () => {
-		const withUser = setGithubPreset({ user: 'someone', userType: 'user' })
-		expect((withUser.github?.someone?.content?.config as ContentEntry | undefined)?.input).toEqual([
-			'.someone.yml',
-			'.someone.yaml',
-		])
-		const withId = setGithubPreset({ id: 'custom', user: 'someone' })
-		expect((withId.github?.custom?.content?.config as ContentEntry | undefined)?.input).toEqual([
-			'.custom.yml',
-			'.custom.yaml',
+	it('derives default config paths from the user when no configPath is provided', () => {
+		const preset = setGithubPreset({ user: 'someone' })
+		expect(inputOf(preset.content?.({ config: {} })?.config)).toEqual(['.someone.yml', '.someone.yaml'])
+		const customPaths = setGithubPreset({ user: 'acme', configPath: ['.dovenv/pigeonposse.yml', 'pigeonposse'] })
+		expect(inputOf(customPaths.content?.({ config: {} })?.config)).toEqual([
+			'.dovenv/pigeonposse.yml',
+			'pigeonposse.yml',
+			'pigeonposse.yaml',
 		])
 	})
 
-	it('derives project web config from package.json metadata', async () => {
-		const opts = setGithubPreset({
-			user: 'acme',
-			userType: 'org',
-			repos: ['demo'],
-		})
-		const github = opts.github?.acme
-		const afterRepo = github?.hook?.afterRepo
+	it('derives web config from package.json metadata', () => {
 		const data = {
 			id: 'demo',
 			url: 'https://github.com/acme/demo',
@@ -77,44 +82,24 @@ describe('setGithubPreset', () => {
 				logo: { url: 'https://raw.githubusercontent.com/acme/demo/main/logo.png' },
 				banner: { url: 'https://raw.githubusercontent.com/acme/demo/main/banner.png' },
 			},
-		} as unknown as RepoData
-
-		const result = (await afterRepo!({ data, opts: github! })) as unknown as {
-			content: {
-				config?: {
-					url?: string
-					content?: {
-						web: Record<
-							string,
-							{
-								name?: string
-								type?: string[]
-								version?: string
-								desc?: string
-								logo?: string
-								logoMode?: string
-								banner?: string
-								services?: { npm?: string }
-							}
-						>
-					}
-				}
-			}
-			license?: { key?: string }
-			homepage?: string
-			desc?: string
-			tags?: string[]
 		}
-		expect(result.content.config?.url).toBe('https://github.com/acme/demo/blob/main/package.json')
-		expect(result.content.config?.content?.web['demo-pkg']).toMatchObject({
-			name: 'Demo',
-			type: ['cli'],
-			version: '1.2.3',
-			desc: 'Demo description',
-			logo: 'https://raw.githubusercontent.com/acme/demo/main/logo.png',
-			logoMode: 'multiple',
-			banner: 'https://raw.githubusercontent.com/acme/demo/main/banner.png',
-			services: { npm: 'https://npm.demo.test' },
+		const result: any = deriveConfigFromPackage(data, {})
+		expect(result.content.config).toEqual({
+			url: 'https://github.com/acme/demo/blob/main/package.json',
+			content: {
+				web: {
+					'demo-pkg': expect.objectContaining({
+						name: 'Demo',
+						type: ['cli'],
+						version: '1.2.3',
+						desc: 'Demo description',
+						logo: 'https://raw.githubusercontent.com/acme/demo/main/logo.png',
+						logoMode: 'multiple',
+						banner: 'https://raw.githubusercontent.com/acme/demo/main/banner.png',
+						services: { npm: 'https://npm.demo.test' },
+					}),
+				},
+			},
 		})
 		expect(result.license?.key).toBe('MIT')
 		expect(result.homepage).toBe('https://demo.test')
@@ -122,33 +107,85 @@ describe('setGithubPreset', () => {
 		expect(result.tags).toEqual(['demo', 'tool'])
 	})
 
-	it('honours extra.config=false and transforms binary content to URLs', async () => {
-		const opts = setGithubPreset({ user: 'acme', userType: 'org' })
-		const github = opts.github?.acme
+	it('honours extra.config=false', () => {
 		const data = {
 			id: 'demo',
-			url: 'https://github.com/acme/demo',
 			content: {
 				package: { content: { name: 'demo', extra: { config: false } } },
 			},
-		} as unknown as RepoData
-		const result = (await github?.hook?.afterRepo?.({ data, opts: github })) as unknown as {
+		}
+		const result = deriveConfigFromPackage(data, {}) as typeof data & {
 			content: { config?: unknown }
 		}
 		expect(result.content.config).toBeUndefined()
-
-		const contentResult = await github?.hook?.onContent?.({
-			path: 'docs/logo.png',
-			content: { some: 'data' },
-			url: 'https://raw.githubusercontent.com/acme/demo/main/logo.png',
-			id: 'logo',
-			opts: github,
-		} as never)
-		expect(contentResult).toBe('https://raw.githubusercontent.com/acme/demo/main/logo.png')
 	})
 
-	it('applies custom global options', () => {
-		const opts = setGithubPreset({ user: 'acme' }, { config: { debug: true, skipError: false, skipWarn: false } })
-		expect(opts.config).toEqual({ debug: true, skipError: false, skipWarn: false })
+	it('collects data through the github API and applies preset hooks', async () => {
+		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+			const url = new URL(urlOf(input))
+			if (url.pathname === '/user/repos')
+				return json([
+					{
+						name: 'demo',
+						full_name: 'acme/demo',
+						owner: { login: 'acme' },
+						html_url: 'https://github.com/acme/demo',
+						description: 'Demo',
+						fork: false,
+						archived: false,
+						disabled: false,
+						private: false,
+						open_issues_count: 0,
+						forks_count: 0,
+						watchers: 0,
+						stargazers_count: 1,
+						default_branch: 'main',
+					},
+				])
+			if (url.pathname === '/repos/acme/demo/contents/package.json')
+				return json({
+					content: Buffer.from(
+						JSON.stringify({
+							name: 'demo',
+							version: '1.0.0',
+							description: 'Demo',
+							extra: { productName: 'Demo', type: 'cli' },
+						}),
+					).toString('base64'),
+				})
+			if (url.pathname === '/repos/acme/demo/contents/docs/logo.png')
+				return json({ content: Buffer.from('png').toString('base64') })
+			return json({ message: 'not found' }, 404)
+		})
+		vi.stubGlobal('fetch', fetchMock)
+
+		const preset = setGithubPreset({
+			user: 'acme',
+			userType: 'org',
+			token: 'token',
+			repos: ['demo'],
+			includeUser: false,
+			includePinned: false,
+			includeRateLimit: false,
+			hook: {
+				onContent: ({ content }) => (typeof content === 'string' ? `${content} (hooked)` : content),
+			},
+		})
+		const result = await preset.get({ config: { skipError: true, skipWarn: true, retries: 0 } })
+		expect(result.repos).toHaveLength(1)
+		expect(result.user).toBeUndefined()
+		expect(result.rate).toBe(false)
+		expect(result.repos[0]?.fullName).toBe('acme/demo')
+		expect(result.repos[0]?.owner).toBe('acme')
+		expect(result.repos[0]?.content?.config?.content).toMatchObject({
+			web: {
+				demo: expect.objectContaining({ name: 'Demo', type: ['cli'] }),
+			},
+		})
+		expect(result.repos[0]?.content?.logo?.content).toBe(
+			'https://raw.githubusercontent.com/acme/demo/main/docs/logo.png (hooked)',
+		)
+		expect(fetchMock.mock.calls.some(([input]) => urlOf(input).includes('/graphql'))).toBe(false)
+		expect(fetchMock.mock.calls.some(([input]) => urlOf(input).includes('/rate_limit'))).toBe(false)
 	})
 })

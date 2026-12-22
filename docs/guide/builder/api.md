@@ -59,7 +59,10 @@ Resolves when the files are written.
 function buildSchema(params: BuildSchemaParams): Promise<void>;
 ```
 
-Convert the GitHub content Zod schemas of a Collectium instance to JSON Schema files.
+Convert the content Zod schemas exposed by configured presets to JSON Schema files.
+
+When only one preset exposes content, files are written as `<key>.json`.
+With multiple content presets, files are grouped under `<preset>/<key>.json`.
 
 #### Parameters
 

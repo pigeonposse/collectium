@@ -283,42 +283,43 @@ Zod object schema for npm collection data.
 ### setNpmPreset()
 
 ```ts
-function setNpmPreset(data: NpmPresetData, opts?: Omit<CollectiumOpts, "custom">): CollectiumOpts;
+function setNpmPreset(data: NpmPresetData): PresetDefinition<NpmData>;
 ```
 
-Create a ready-to-use Collectium configuration for collecting NPM data.
+Create a reusable NPM preset for `Collectium`.
 
-`setNpmPreset` registers a custom collector (default ID `npm`) that resolves
-packages from explicit names, maintainer searches and scopes, then collects
-registry metadata, point downloads, optional daily series and optional
-accumulated totals. It returns normalized packages plus aggregates by user,
-scope, ranking and date.
+Register it under any key in `Collectium`:
+
+```ts
+const collectium = new Collectium({
+  preset: {
+    npm: setNpmPreset({
+      users: ['pigeonposse'],
+      scopes: ['collectium'],
+      packages: ['collectium'],
+      period: 'last-month',
+      includeSeries: true,
+    }),
+  },
+})
+```
+
+The collector resolves packages from explicit names, maintainer searches
+and scopes, then collects registry metadata, point downloads, optional
+daily series and optional accumulated totals. It returns normalized
+packages plus aggregates by user, scope, ranking and date.
 
 #### Parameters
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
 | `data` | [`NpmPresetData`](#npmpresetdata) | NPM collection options. |
-| `opts?` | `Omit`\<`CollectiumOpts`, `"custom"`\> | Global Collectium options. |
 
 #### Returns
 
-`CollectiumOpts`
+`PresetDefinition`\<[`NpmData`](#npmdata)\>
 
-Collectium options object.
-
-#### Example
-
-```ts
-import setNpmPreset from '@collectium/preset-npm'
-const config = setNpmPreset({
-  users: ['pigeonposse'],
-  scopes: ['collectium'],
-  packages: ['collectium'],
-  period: 'last-month',
-  includeSeries: true,
-})
-```
+Preset definition.
 
 ## Type Aliases
 
@@ -816,7 +817,6 @@ type NpmPeriod = "last-day" | "last-week" | "last-month";
 ```ts
 type NpmPresetData = {
   concurrency?: number;
-  id?: string;
   includeSeries?: boolean;
   includeTotals?: boolean;
   maxSearchPages?: number;
@@ -844,14 +844,6 @@ Maximum concurrent package requests.
 ```ts
 4
 ```
-
-##### id?
-
-```ts
-id?: string;
-```
-
-Custom collector ID. Defaults to `npm`.
 
 ##### includeSeries?
 

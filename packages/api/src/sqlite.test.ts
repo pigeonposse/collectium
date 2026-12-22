@@ -19,7 +19,7 @@ afterEach(() => {
 const nodeMajor = Number(process.versions.node.split('.')[0])
 
 describe.skipIf(nodeMajor < 22)('sqlite API adapter', () => {
-	it('persists collected data in memory and serves it', async () => {
+	it('persists collected data in memory and serves presets and custom data', async () => {
 		const { createApp } = await import('./sqlite')
 		vi.stubGlobal(
 			'fetch',
@@ -32,7 +32,14 @@ describe.skipIf(nodeMajor < 22)('sqlite API adapter', () => {
 			),
 		)
 		const collectium = new Collectium(
-			{ custom: { status: { url: 'https://example.test/status' } } },
+			{
+				preset: {
+					demo: {
+						get: async () => ({ preset: true }),
+					},
+				},
+				custom: { status: { url: 'https://example.test/status' } },
+			},
 			{ skipError: true, skipWarn: true },
 		)
 		const app = createApp({ collectium, opts: { path: ':memory:', loop: 60_000 } })
@@ -47,7 +54,10 @@ describe.skipIf(nodeMajor < 22)('sqlite API adapter', () => {
 		}
 		expect(result?.status).toBe(200)
 		const body = await result?.json()
+		expect(body.preset.demo).toEqual({ preset: true })
 		expect(body.custom).toEqual({ status: { ok: true } })
+		const preset = await app.fetch(new Request('http://localhost/preset/demo'))
+		expect(await preset.json()).toEqual({ preset: true })
 		const custom = await app.fetch(new Request('http://localhost/custom'))
 		expect(await custom.json()).toEqual({ status: { ok: true } })
 	})

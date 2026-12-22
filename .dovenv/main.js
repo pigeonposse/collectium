@@ -44,6 +44,14 @@ export default defineConfig(
 					text: '🛠️ Project',
 					items: [
 						{
+							text: 'Presets',
+							link: '/guide/presets',
+						},
+						{
+							text: 'Migration to 1.0',
+							link: '/guide/migration',
+						},
+						{
 							text: 'Examples & recipes',
 							link: '/guide/examples',
 						},

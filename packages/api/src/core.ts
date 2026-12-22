@@ -4,19 +4,18 @@ import { version, name } from '../package.json'
 
 import type { Collectium } from '@collectium/core'
 
+type RouteData = {
+	data: () => Promise<unknown>
+	validate?: () => boolean
+}
+
 type Routes<Opts> = (data: { collectium: Collectium; opts: Opts }) => {
 	all: {
-		data: Collectium['get']
+		data: () => Promise<unknown>
 		validate?: () => boolean
 	}
-	github: {
-		data: Collectium['github']['get']
-		validate?: () => boolean
-	}
-	custom: {
-		data: Collectium['custom']['get']
-		validate?: () => boolean
-	}
+	custom: RouteData
+	preset: Record<string, RouteData>
 }
 
 const toOpenApiSchema = (schema: unknown) => {
@@ -68,7 +67,7 @@ class AppCore<Env extends object, Opts> {
 			async c => {
 				try {
 					const data = await this.#route.all.data()
-					return this.app.response.addSuccessResponse(c, data)
+					return this.app.response.addSuccessResponse(c, data as object)
 				} catch (e) {
 					return this.app.response.add500Error(c, e)
 				}
@@ -76,20 +75,23 @@ class AppCore<Env extends object, Opts> {
 		)
 	}
 
-	#addGitHubRoute() {
-		const exists = this.#route.github.validate ? this.#route.github.validate() : true
+	#addPresetRoute(id: string) {
+		const route = this.#route.preset[id]
+		if (!route) return
+		const exists = route.validate ? route.validate() : true
 		if (!exists) return
+
+		const entry = this.collectium.presets[id]
+		const schema = entry?.schema
 
 		this.app.add(
 			{
 				method: 'get',
-				path: '/github',
-				summary: 'Get GitHub data',
+				path: `/preset/${id}`,
+				summary: `Get ${id} preset data`,
 				responses: {
 					200: this.app.response.responseJSONSuccess(
-						toOpenApiSchema(this.collectium.github.schema.res) as Parameters<
-							typeof this.app.response.responseJSONSuccess
-						>[0],
+						toOpenApiSchema(schema) as Parameters<typeof this.app.response.responseJSONSuccess>[0],
 					),
 					400: this.app.response.responseJSONError400,
 					500: this.app.response.responseJSONError500,
@@ -97,8 +99,8 @@ class AppCore<Env extends object, Opts> {
 			},
 			async c => {
 				try {
-					const data = await this.#route.github.data()
-					return this.app.response.addSuccessResponse(c, data)
+					const data = await route.data()
+					return this.app.response.addSuccessResponse(c, data as object)
 				} catch (e) {
 					return this.app.response.add500Error(c, e)
 				}
@@ -128,7 +130,6 @@ class AppCore<Env extends object, Opts> {
 			async c => {
 				try {
 					const data = await this.#route.custom.data()
-
 					return this.app.response.addSuccessResponse(c, data || {})
 				} catch (e) {
 					return this.app.response.add500Error(c, e)
@@ -139,10 +140,8 @@ class AppCore<Env extends object, Opts> {
 
 	public run(): App<Env> {
 		this.#addAllRoute()
-		this.#addGitHubRoute()
+		for (const id of Object.keys(this.collectium.presets)) this.#addPresetRoute(id)
 		this.#addCustomRoute()
-
-		// console.log( this.app )
 		return this.app
 	}
 }

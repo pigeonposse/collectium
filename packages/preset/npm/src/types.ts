@@ -9,10 +9,6 @@ export type NpmDateRange = {
 
 export type NpmPresetData = {
 	/**
-	 * Custom collector ID. Defaults to `npm`.
-	 */
-	id?: string
-	/**
 	 * NPM usernames used to discover packages with `maintainer:<user>`.
 	 */
 	users?: string[]

@@ -17,7 +17,7 @@ collectium <command> [flags]
 
 Commands:
   run                      Collect data and print it (optionally write JSON)
-  check <id>               Validate local files for a collector ID
+  check <preset>           Validate local files for a preset ID
   config                   Print the resolved configuration
 ```
 
@@ -36,10 +36,10 @@ collectium --config ./collectium.config.ts run -o data
 
 ### `check <id>`
 
-Validates files in a working directory against the schemas of the given collector ID.
+Validates files in a working directory against the content schemas of the given preset ID (for example `github`).
 
 ```bash
-collectium --config ./collectium.config.ts check pigeonposse --cwd .
+collectium --config ./collectium.config.ts check github --cwd .
 ```
 
 - `--cwd <path>` defaults to the current working directory.
@@ -76,7 +76,22 @@ The module must export the options object as `default`. TypeScript configuration
 collectium --config ./collectium.config.ts run
 ```
 
-Using `@collectium/preset-github` is the recommended way to generate a complete configuration object.
+A configuration file registers presets under `preset`:
+
+```ts
+// collectium.config.ts
+import { defineConfig } from '@collectium/core'
+import setGithubPreset from '@collectium/preset-github'
+import setNpmPreset from '@collectium/preset-npm'
+
+export default defineConfig({
+	preset: {
+		github: setGithubPreset({ user: 'pigeonposse', userType: 'org' }),
+		npm: setNpmPreset({ packages: ['collectium'] }),
+	},
+	config: { skipError: true, skipWarn: true },
+})
+```
 
 ## Update notifications
 

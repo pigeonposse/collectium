@@ -58,6 +58,11 @@ Collect information from GitHub and other URLs in a completely customized way.
 - [`collectium`](https://collectium.pigeonposse.com/guide/lib)
 - [`@collectium/preset-github`](https://collectium.pigeonposse.com/guide/preset/github)
 - [`@collectium/preset-npm`](https://collectium.pigeonposse.com/guide/preset/npm)
+- [`@collectium/preset-dockerhub`](https://collectium.pigeonposse.com/guide/preset/dockerhub)
+- [`@collectium/preset-packagist`](https://collectium.pigeonposse.com/guide/preset/packagist)
+- [`@collectium/preset-pypi`](https://collectium.pigeonposse.com/guide/preset/pypi)
+- [`@collectium/preset-crates`](https://collectium.pigeonposse.com/guide/preset/crates)
+- [`@collectium/preset-wordpress`](https://collectium.pigeonposse.com/guide/preset/wordpress)
 
 ## Requirements
 
@@ -74,14 +79,20 @@ pnpm add collectium @collectium/preset-github
 import { Collectium } from '@collectium/core'
 import setGithubPreset from '@collectium/preset-github'
 
-const collectium = new Collectium(
-	setGithubPreset({
-		user: 'pigeonposse',
-		branch: 'main',
-		userType: 'org',
-		token: process.env.GITHUB_TOKEN,
-	}),
-)
+const collectium = new Collectium({
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
+			branch: 'main',
+			userType: 'org',
+			token: process.env.GITHUB_TOKEN,
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+	},
+})
 
 console.dir(await collectium.get(), { depth: Infinity })
 ```
@@ -96,6 +107,8 @@ pnpm collectium --config ./collectium.config.ts run --output ./data.json
 
 Full guides, API reference and examples are available at [collectium.pigeonposse.com](https://collectium.pigeonposse.com/guide).
 
+- [Presets guide](https://collectium.pigeonposse.com/guide/presets)
+- [Migration guide](https://collectium.pigeonposse.com/guide/migration)
 - [Examples & recipes](https://collectium.pigeonposse.com/guide/examples)
 - [Development with Dovenv](https://collectium.pigeonposse.com/guide/development)
 - [Security and dependencies](https://collectium.pigeonposse.com/guide/security)
@@ -108,14 +121,19 @@ Report vulnerabilities privately following [SECURITY.md](https://github.com/pige
 ## ➕ More
 
 - 🌞 [Core](https://collectium.pigeonposse.com/guide/core)
-- [Builder](https://collectium.pigeonposse.com/guide/builder)
-- [Lib](https://collectium.pigeonposse.com/guide/lib)
-- [Check](https://collectium.pigeonposse.com/guide/check)
 - 📖 [Api](https://collectium.pigeonposse.com/guide/api)
+- [Builder](https://collectium.pigeonposse.com/guide/builder)
+- [Check](https://collectium.pigeonposse.com/guide/check)
+- [Lib](https://collectium.pigeonposse.com/guide/lib)
 - 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
 - 💾 [Preset](https://collectium.pigeonposse.com/guide/preset)
+  - [Crates](https://collectium.pigeonposse.com/guide/preset/crates)
+  - [Dockerhub](https://collectium.pigeonposse.com/guide/preset/dockerhub)
   - [Github](https://collectium.pigeonposse.com/guide/preset/github)
   - [Npm](https://collectium.pigeonposse.com/guide/preset/npm)
+  - [Packagist](https://collectium.pigeonposse.com/guide/preset/packagist)
+  - [Pypi](https://collectium.pigeonposse.com/guide/preset/pypi)
+  - [Wordpress](https://collectium.pigeonposse.com/guide/preset/wordpress)
 
 
 ---

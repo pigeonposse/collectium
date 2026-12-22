@@ -8,6 +8,7 @@ Collectium follows a supply-chain-first dependency policy. This page documents t
 - **Semver ranges:** direct dependencies use `~` (patch updates within the same minor), while workspace packages use `workspace:*`.
 - **Release age gate:** `minimumReleaseAge: 1440` (24 hours) is set in `pnpm-workspace.yaml`. Newly published versions must have been on the registry for at least one day before pnpm will resolve them, reducing exposure to compromised releases.
 - **Build script allow-list:** `allowBuilds` in `pnpm-workspace.yaml` only permits `esbuild`, `sharp` and `workerd`. Any new dependency that needs a lifecycle script must be explicitly allowed after review.
+- **Minimal provider dependencies:** `@collectium/core` only requires `zod`. Provider code lives in presets and uses native `fetch` + `fetchWithRetry` instead of SDKs such as Octokit (`@octokit/core` and `matcher` were removed in 1.0). YAML/TOML parsing is scoped to `@collectium/preset-github`.
 - **Overrides:** `overrides` in `pnpm-workspace.yaml` pins patched transitive versions for known advisories and replaces the legacy `@dovenv/eslint-config` dependency with the local `.dovenv/stubs/dovenv-eslint-config` stub (no ESLint tree installed). Update advisories with `pnpm audit --fix` and commit the resulting `pnpm-workspace.yaml` and `pnpm-lock.yaml`.
 - **Patches:** `.dovenv/patches/` keeps TypeDoc, Dovenv's conversion helper and `openapi-typescript` compatible with TypeScript 7 and minimatch v11. `pnpm audit` (including dev dependencies) is clean with these patches.
 - **Release age + policy consideration:** `trustPolicy: no-downgrade` was evaluated, but pnpm rejects the current @dovenv/@structium packages' trust metadata; keep `minimumReleaseAge` and the lockfile review process until upstream publishes refreshed trust metadata.
@@ -71,7 +72,7 @@ If there are no fixes, the job exits cleanly without creating a branch. If `mini
 - **Quality matrix (Node 20, 22, 24):** frozen install, typecheck, build, `pnpm test:coverage` with per-package minimum thresholds, and coverage artifact upload.
 - **Static job (Node 24):** oxlint, Prettier check, Dovenv workspace checks, documentation build, documentation link validation and `pnpm security:audit`.
 
-The release workflow (`.github/workflows/release.yml`) builds, tests, versions and publishes packages. A manual `.github/workflows/publish-npm.yml` workflow packs and publishes any unpublished version with the npm CLI (with provenance enabled). All workflows pin third-party actions by commit SHA.
+The release workflow (`.github/workflows/release.yml`) builds, tests, versions and publishes packages. A manual `.github/workflows/publish-npm.yml` workflow packs and publishes any unpublished version with the npm CLI (with provenance enabled) and includes every published package directory (core, adapters and presets). All workflows pin third-party actions by commit SHA.
 
 ## Dependency review and OSV-Scanner
 

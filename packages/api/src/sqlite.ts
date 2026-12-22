@@ -3,7 +3,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { createAppFn } from './core'
 
 /**
- * Creates an application that synchronizes data with an SQLite database.
+ * Creates an application that synchronizes data with a SQLite database.
  *
  * @param   {object} [data]                      - The configuration object.
  * @param   {object} [data.opts]                 - The options for the application.
@@ -11,9 +11,6 @@ import { createAppFn } from './core'
  * @param   {number} [data.opts.loop=600000]     - Time interval in milliseconds for saving data.
  * @returns {object}                             The application with methods to access stored data.
  * @throws {Error} If the database path is not provided.
- * @example
- * import createApp from '@collectium/api/sqlite'
- * const app = createApp({ opts: { path: './database.db', loop: 300000 } });
  */
 export const createApp = createAppFn<
 	| {
@@ -64,34 +61,40 @@ export const createApp = createAppFn<
 	loadData()
 	setInterval(loadData, loop)
 
+	const read = () => {
+		const row = db.prepare('SELECT value FROM app_data WHERE key = ?').get('all_data') as
+			{ value?: string } | undefined
+		if (!row?.value) throw new Error('No data found')
+		return JSON.parse(row.value) as Record<string, unknown>
+	}
+
 	return {
 		all: {
-			data: async () => {
-				const row = db.prepare('SELECT value FROM app_data WHERE key = ?').get('all_data') as
-					{ value?: string } | undefined
-				if (!row?.value) throw new Error('No data found')
-				return JSON.parse(row.value)
-			},
+			data: async () => read(),
 			validate: undefined,
-		},
-		github: {
-			data: async () => {
-				const row = db.prepare('SELECT value FROM app_data WHERE key = ?').get('all_data') as
-					{ value?: string } | undefined
-				if (!row?.value) throw new Error('GitHub data not found')
-				return JSON.parse(row.value).github
-			},
-			validate: () => Boolean(data.collectium.github),
 		},
 		custom: {
 			data: async () => {
-				const row = db.prepare('SELECT value FROM app_data WHERE key = ?').get('all_data') as
-					{ value?: string } | undefined
-				if (!row?.value) throw new Error('Custom data not found')
-				return JSON.parse(row.value).custom
+				const parsed = read()
+				if (!parsed.custom) throw new Error('Custom data not found')
+				return parsed.custom
 			},
 			validate: () => Boolean(data.collectium.custom),
 		},
+		preset: Object.fromEntries(
+			Object.keys(data.collectium.presets).map(id => [
+				id,
+				{
+					data: async () => {
+						const parsed = read()
+						const preset = (parsed.preset as Record<string, unknown> | undefined)?.[id]
+						if (!preset) throw new Error(`Preset "${id}" data not found`)
+						return preset
+					},
+					validate: () => Boolean(data.collectium.presets[id]),
+				},
+			]),
+		),
 	}
 })
 

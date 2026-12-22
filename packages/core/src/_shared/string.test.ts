@@ -3,25 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { decode, encode, getContent } from './string'
 
 describe('getContent', () => {
-	it('parses JSON', async () => {
+	it('parses JSON objects', async () => {
 		await expect(getContent('{"a":1}')).resolves.toEqual({ a: 1 })
 	})
 
-	it('parses YAML using the YAML parser', async () => {
-		await expect(getContent('name: collectium\nversion: 1\n')).resolves.toEqual({
-			name: 'collectium',
-			version: 1,
-		})
-	})
-
-	it('parses TOML', async () => {
-		await expect(getContent('name = "collectium"\nversion = 1\n')).resolves.toEqual({
-			name: 'collectium',
-			version: 1,
-		})
-	})
-
-	it('returns plain text unchanged', async () => {
+	it('returns non-JSON text unchanged', async () => {
+		await expect(getContent('name: collectium\nversion: 1\n')).resolves.toBe('name: collectium\nversion: 1\n')
 		await expect(getContent('# Just a README')).resolves.toBe('# Just a README')
 	})
 })

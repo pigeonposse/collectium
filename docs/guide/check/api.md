@@ -5,41 +5,16 @@
 ### Checker
 
 Checker class to validate schemas against specified content files.
-This class is designed to work with Zod schemas and supports dynamic content validation
-from either a configuration object or a configuration file path.
 
-#### Examples
+It reads content definitions exposed by preset definitions in the Collectium
+configuration. `run(id)` checks all files of `preset[id]`.
 
-```ts
-// Example usage with a configuration file path:
-import { Checker } from '@collectium/check';
-
-const checker = new Checker("/path/to/config.js");
-checker.run("config-key", { cwd: "/path/to/dir" });
-```
+#### Example
 
 ```ts
-// Example usage with an options object:
-import { Checker } from '@collectium/check';
-
-const opts = {
-  github: [
-    {
-      content: {
-        "config-key": {
-          input: ["configs/**/*.json"],
-          schema: (z) => z.object({
-            name: z.string(),
-            version: z.string(),
-          }),
-        },
-      },
-    },
-  ],
-};
-
-const checker = new Checker(opts);
-checker.run("config-key", { cwd: "/path/to/dir" });
+import { Checker } from '@collectium/check'
+const checker = new Checker('./collectium.config.ts')
+await checker.run('github', { cwd: process.cwd() })
 ```
 
 #### Constructors

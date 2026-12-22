@@ -43,11 +43,7 @@
 		"dev:watch": "tsx watch examples/main.ts"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "~1.6.4",
-		"@octokit/core": "~7.0.8",
-		"@structium/toml": "~0.0.7",
-		"@structium/yaml": "~0.0.7",
-		"matcher": "~7.0.0"
+		"zod": "~4.6.7"
 	},
 	"devDependencies": {},
 	"publishConfig": {

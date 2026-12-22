@@ -1,20 +1,21 @@
 import { Collectium } from '@collectium/core'
 import { argv } from 'node:process'
 
-const token = argv[2]
-
 import createLocalApp from '../src/local'
 import createSqliteApp from '../src/sqlite'
 import createApp from '../src/standard'
+import setGithubPreset from '../../preset/github/src/main'
+
+const token = argv[2]
 
 const collectium = new Collectium({
-	github: {
-		collective: {
+	preset: {
+		github: setGithubPreset({
 			user: 'pigeonposse',
 			branch: 'main',
 			userType: 'org',
 			token,
-		},
+		}),
 	},
 	config: {
 		skipError: true,
