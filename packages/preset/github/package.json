@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/preset-github",
-	"version": "0.3.13",
+	"version": "1.0.0",
 	"description": "Github Preset for Collectium",
 	"keywords": [
 		"collectium",
@@ -22,7 +22,7 @@
 		"type": "individual",
 		"url": "https://pigeonposse.com/?popup=donate"
 	},
-	"license": "GPL-3.0",
+	"license": "MIT",
 	"author": {
 		"name": "Angelo",
 		"email": "angelo@pigeonposse.com",

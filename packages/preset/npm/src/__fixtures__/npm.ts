@@ -3,7 +3,7 @@ export const metadataFixture = {
 	description: 'Collect information from GitHub and other URLs',
 	homepage: 'https://collectium.pigeonposse.com/',
 	keywords: ['collectium', 'github', 'npm'],
-	license: 'GPL-3.0',
+	license: 'MIT',
 	author: { name: 'Angelo', email: 'angelo@pigeonposse.com' },
 	maintainers: [{ name: 'Angelo', email: 'angelo@pigeonposse.com', username: 'angelespejo' }],
 	repository: {
@@ -23,7 +23,7 @@ export const metadataFixture = {
 			name: 'collectium',
 			version: '0.3.11',
 			description: 'Latest description',
-			license: 'GPL-3.0',
+			license: 'MIT',
 			homepage: 'https://collectium.pigeonposse.com/',
 			repository: {
 				type: 'git',

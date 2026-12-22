@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/core",
-	"version": "0.3.13",
+	"version": "1.0.0",
 	"description": "Collect information from GitHub and other URLs in a completely customized way",
 	"keywords": [
 		"collectium",
@@ -21,7 +21,7 @@
 		"type": "individual",
 		"url": "https://pigeonposse.com/?popup=donate"
 	},
-	"license": "GPL-3.0",
+	"license": "MIT",
 	"author": {
 		"name": "Angelo",
 		"email": "angelo@pigeonposse.com",

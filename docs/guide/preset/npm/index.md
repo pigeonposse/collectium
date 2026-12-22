@@ -104,9 +104,9 @@ The result of `result.preset.npm` follows the exported `npmDataSchema` Zod schem
 			name: 'collectium',
 			metadata: {
 				name: 'collectium',
-				version: '0.3.11',
+				version: '1.0.0',
 				description: '...',
-				license: 'GPL-3.0',
+				license: 'MIT',
 				homepage: 'https://collectium.pigeonposse.com/',
 				repository: { type: 'git', url: '...', directory: '...' },
 				keywords: ['collectium', 'github'],
@@ -117,7 +117,7 @@ The result of `result.preset.npm` follows the exported `npmDataSchema` Zod schem
 				createdAt: '2022-01-01T00:00:00.000Z',
 				modifiedAt: '2026-12-21T02:00:00.000Z',
 				versionsCount: 42,
-				distTags: { latest: '0.3.11' },
+				distTags: { latest: '1.0.0' },
 				registryUrl: 'https://registry.npmjs.org/collectium',
 			},
 			downloads: {

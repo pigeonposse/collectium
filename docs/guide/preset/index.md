@@ -18,11 +18,17 @@ Github Preset for Collectium
 
 - [Read more](/guide/preset/github)
 
-## Packagist
+## Gitea
 
-Packagist Preset for Collectium
+Gitea Preset for Collectium
 
-- [Read more](/guide/preset/packagist)
+- [Read more](/guide/preset/gitea)
+
+## Npm
+
+NPM Preset for Collectium
+
+- [Read more](/guide/preset/npm)
 
 ## Pypi
 
@@ -30,21 +36,15 @@ PyPI Preset for Collectium
 
 - [Read more](/guide/preset/pypi)
 
-## Gitea
+## Packagist
 
-Gitea Preset for Collectium
+Packagist Preset for Collectium
 
-- [Read more](/guide/preset/gitea)
+- [Read more](/guide/preset/packagist)
 
 ## Wordpress
 
 WordPress Preset for Collectium
 
 - [Read more](/guide/preset/wordpress)
-
-## Npm
-
-NPM Preset for Collectium
-
-- [Read more](/guide/preset/npm)
 

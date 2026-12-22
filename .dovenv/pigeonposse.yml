@@ -21,6 +21,6 @@ web:
       - ts-library
       - api-rest
     license:
-      name: GPL-3.0
+      name: MIT
       url: https://github.com/pigeonposse/collectium/blob/main/LICENSE
     status: active

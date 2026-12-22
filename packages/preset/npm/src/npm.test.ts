@@ -78,7 +78,7 @@ describe('NpmCollector', () => {
 			name: 'collectium',
 			version: '0.3.11',
 			description: 'Collect information from GitHub and other URLs',
-			license: 'GPL-3.0',
+			license: 'MIT',
 			homepage: 'https://collectium.pigeonposse.com/',
 			versionsCount: 2,
 			deprecated: 'Use @collectium/core instead',
