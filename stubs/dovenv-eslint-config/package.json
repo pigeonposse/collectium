@@ -1,0 +1,10 @@
+{
+	"name": "@dovenv/eslint-config",
+	"version": "1.6.2",
+	"private": true,
+	"type": "module",
+	"main": "./index.js",
+	"exports": {
+		".": "./index.js"
+	}
+}

@@ -27,11 +27,12 @@ export type SortStringType = (typeof STRING_TYPE)[keyof typeof STRING_TYPE]
 export type SortNumberType = (typeof NUMBER_TYPE)[keyof typeof NUMBER_TYPE]
 export type SortType = (typeof SORT_TYPE)[keyof typeof SORT_TYPE]
 
-export type SortValue = Record<string, unknown>[]
+export type SortRow = Record<string, unknown>
+export type SortValue = SortRow[]
 export type SortOpts<V extends SortValue> = {
-	stringKey: keyof V
-	dateKey: keyof V
-	numKey: keyof V
+	stringKey: keyof V[number]
+	dateKey: keyof V[number]
+	numKey: keyof V[number]
 }
 
 export class Sort<V extends SortValue = SortValue> {
@@ -44,68 +45,40 @@ export class Sort<V extends SortValue = SortValue> {
 		STRING_TYPE,
 	}
 
-	byDate(key: keyof V, order: SortDateType = DATE_TYPE.ASC): V {
+	byDate(key: keyof V[number], order: SortDateType = DATE_TYPE.ASC): V {
 		this.value.sort((a, b) => {
-			if (
-				!a ||
-				!b ||
-				!(key in a) ||
-				!(key in b) ||
-				typeof b[key as string] !== 'string' ||
-				typeof a[key as string] !== 'string'
-			)
-				return 0
+			const aK = (a as Record<string, unknown>)?.[String(key)]
+			const bK = (b as Record<string, unknown>)?.[String(key)]
+			if (typeof aK !== 'string' || typeof bK !== 'string') return 0
 
-			// @ts-ignore
-			const aK = a[key]
-			// @ts-ignore
-			const bK = a[key]
+			const dateA = new Date(aK).getTime()
+			const dateB = new Date(bK).getTime()
+			if (Number.isNaN(dateA) || Number.isNaN(dateB)) return 0
 
-			if (!aK || !bK) return 0
-
-			const dateA = new Date(aK)
-			const dateB = new Date(bK)
-
-			const comparison = dateB.getTime() - dateA.getTime()
-
+			const comparison = dateB - dateA
 			return order === 'asc' ? -comparison : comparison
 		})
 
 		return this.value
 	}
 
-	byString(key: keyof V, order: SortStringType = STRING_TYPE.ATOZ): V {
+	byString(key: keyof V[number], order: SortStringType = STRING_TYPE.ATOZ): V {
 		this.value.sort((a, b) => {
-			if (
-				!a ||
-				!b ||
-				!(key in a) ||
-				!(key in b) ||
-				typeof b[key as string] !== 'string' ||
-				typeof a[key as string] !== 'string'
-			)
-				return 0
-
-			// @ts-ignore
-			const aK = a[key]
-			// @ts-ignore
-			const bK = b[key]
+			const aK = (a as Record<string, unknown>)?.[String(key)]
+			const bK = (b as Record<string, unknown>)?.[String(key)]
+			if (typeof aK !== 'string' || typeof bK !== 'string') return 0
 
 			const comparison = aK.localeCompare(bK)
-
 			return order === 'atoz' ? comparison : -comparison
 		})
 		return this.value
 	}
 
-	byNumber(key: keyof V, order: SortNumberType = NUMBER_TYPE.MAX) {
+	byNumber(key: keyof V[number], order: SortNumberType = NUMBER_TYPE.MAX) {
 		this.value.sort((a, b) => {
-			// @ts-ignore
-			const aK = a[key]
-			// @ts-ignore
-			const bK = b[key]
-
-			if (aK == null || bK == null) return 0
+			const aK = (a as Record<string, unknown>)?.[String(key)]
+			const bK = (b as Record<string, unknown>)?.[String(key)]
+			if (typeof aK !== 'number' || typeof bK !== 'number') return 0
 
 			return order === 'min' ? aK - bK : bK - aK
 		})

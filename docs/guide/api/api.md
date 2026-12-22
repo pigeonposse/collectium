@@ -1,11 +1,11 @@
 # `@collectium/api` - API documentation
 
-## Functions
+## Variables
 
-### createApp()
+### createApp
 
 ```ts
-function createApp(data: CreateOpts): App<object>
+const createApp: (data: CreateOpts) => App<object>;
 ```
 
 Creates an application that retrieves and validates data.
@@ -31,15 +31,15 @@ const app = createApp();
 
 ***
 
-### createLocalApp()
+### createLocalApp
 
 ```ts
-function createLocalApp(data: CreateOpts & {
+const createLocalApp: (data: CreateOpts & {
   opts: {
-     loop: number;
+     loop?: number;
      path: string;
-    };
-}): App<object>
+  };
+}) => App<object>;
 ```
 
 Creates an application that periodically saves and retrieves JSON data.
@@ -48,7 +48,7 @@ Creates an application that periodically saves and retrieves JSON data.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `data` | `CreateOpts` & \{ `opts`: \{ `loop`: `number`; `path`: `string`; \}; \} | The configuration object. |
+| `data` | `CreateOpts` & \{ `opts`: \{ `loop?`: `number`; `path`: `string`; \}; \} | The configuration object. |
 
 #### Returns
 
@@ -69,15 +69,17 @@ const app = createApp({ opts: { path: './data.json', loop: 300000 } });
 
 ***
 
-### createSqliteApp()
+### createSqliteApp
 
 ```ts
-function createSqliteApp(data: CreateOpts | CreateOpts & {
+const createSqliteApp: (data: 
+  | CreateOpts
+  | CreateOpts & {
   opts: {
-     loop: number;
-     path: string;
-    };
-}): App<object>
+     loop?: number;
+     path?: string;
+  };
+}) => App<object>;
 ```
 
 Creates an application that synchronizes data with an SQLite database.
@@ -86,7 +88,7 @@ Creates an application that synchronizes data with an SQLite database.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `data` | `CreateOpts` \| `CreateOpts` & \{ `opts`: \{ `loop`: `number`; `path`: `string`; \}; \} | The configuration object. |
+| `data` | \| `CreateOpts` \| `CreateOpts` & \{ `opts`: \{ `loop?`: `number`; `path?`: `string`; \}; \} | The configuration object. |
 
 #### Returns
 

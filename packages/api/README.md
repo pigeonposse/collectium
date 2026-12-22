@@ -95,6 +95,7 @@ pnpm collectium --config ./collectium.config.ts run --output ./data.json
 
 Full guides, API reference and examples are available at [collectium.pigeonposse.com](https://collectium.pigeonposse.com/guide).
 
+- [Examples & recipes](https://collectium.pigeonposse.com/guide/examples)
 - [Development with Dovenv](https://collectium.pigeonposse.com/guide/development)
 - [Security and dependencies](https://collectium.pigeonposse.com/guide/security)
 - [Contributing](https://collectium.pigeonposse.com/guide/contributing)
@@ -107,10 +108,10 @@ Report vulnerabilities privately following [SECURITY.md](https://github.com/pige
 
 - 🌞 [Core](https://collectium.pigeonposse.com/guide/core)
 - 📖 [Api](https://collectium.pigeonposse.com/guide/api)
-- [Check](https://collectium.pigeonposse.com/guide/check)
 - [Builder](https://collectium.pigeonposse.com/guide/builder)
-- 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
+- [Check](https://collectium.pigeonposse.com/guide/check)
 - [Lib](https://collectium.pigeonposse.com/guide/lib)
+- 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
 - 💾 [Preset](https://collectium.pigeonposse.com/guide/preset)
   - [Github](https://collectium.pigeonposse.com/guide/preset/github)
 

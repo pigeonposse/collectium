@@ -44,6 +44,10 @@ export default defineConfig(
 					text: '🛠️ Project',
 					items: [
 						{
+							text: 'Examples & recipes',
+							link: '/guide/examples',
+						},
+						{
 							text: 'Development with Dovenv',
 							link: '/guide/development',
 						},

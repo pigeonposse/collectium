@@ -8,7 +8,9 @@ Collectium follows a supply-chain-first dependency policy. This page documents t
 - **Semver ranges:** direct dependencies use `~` (patch updates within the same minor), while workspace packages use `workspace:*`.
 - **Release age gate:** `minimumReleaseAge: 1440` (24 hours) is set in `pnpm-workspace.yaml`. Newly published versions must have been on the registry for at least one day before pnpm will resolve them, reducing exposure to compromised releases.
 - **Build script allow-list:** `allowBuilds` in `pnpm-workspace.yaml` only permits `esbuild`, `sharp` and `workerd`. Any new dependency that needs a lifecycle script must be explicitly allowed after review.
-- **Overrides:** `overrides` in `pnpm-workspace.yaml` pins patched transitive versions for known advisories. Update them with `pnpm audit --fix` and commit the resulting `pnpm-workspace.yaml` and `pnpm-lock.yaml`.
+- **Overrides:** `overrides` in `pnpm-workspace.yaml` pins patched transitive versions for known advisories and replaces the legacy `@dovenv/eslint-config` dependency with the local `stubs/dovenv-eslint-config` stub (no ESLint tree installed). Update advisories with `pnpm audit --fix` and commit the resulting `pnpm-workspace.yaml` and `pnpm-lock.yaml`.
+- **Patches:** `patches/` keeps TypeDoc, Dovenv's conversion helper and `openapi-typescript` compatible with TypeScript 7 and minimatch v11. `pnpm audit` (including dev dependencies) is clean with these patches.
+- **Release age + policy consideration:** `trustPolicy: no-downgrade` was evaluated, but pnpm rejects the current @dovenv/@structium packages' trust metadata; keep `minimumReleaseAge` and the lockfile review process until upstream publishes refreshed trust metadata.
 - **Audit scripts:** `pnpm security:audit` runs `pnpm audit --prod`; `pnpm verify` includes it.
 - **No secrets in the repository:** GitHub tokens, API keys and credentials must come from environment variables or GitHub Secrets. Never commit `.env` files (they are gitignored).
 
@@ -30,7 +32,7 @@ If an advisory is reported:
 
 `pnpm audit --fix` uses the `override` strategy by default. `pnpm audit --fix=update` can be used to re-resolve ranges through normal dependency updates instead.
 
-> **Known dev-only advisory:** `dovenv predocs` uses `typedoc@0.26.11` (pinned by `@dovenv/convert`), which requires the `minimatch` v9 API. The `typedoc>minimatch` scoped override keeps that tooling working. `pnpm audit --prod` is clean; `pnpm audit` (including dev) may report minimatch advisories from this documentation tooling until Dovenv upgrades TypeDoc. Do not replace it with a global minimatch override: it breaks `dovenv predocs`.
+**Patched tooling:** `typedoc` 0.28.20, `typedoc-plugin-markdown` 4.14.1, `minimatch` 11 and the compatibility patches in `patches/` are verified by `pnpm predocs`, `pnpm build-docs` and `pnpm audit`. Re-run both audits after changing any override or patch.
 
 ## Dependabot
 
@@ -39,19 +41,14 @@ If an advisory is reported:
 - **npm** version updates every Monday, grouped by ecosystem/tooling:
     - `tooling`: vite, typescript, tsx, oxlint, prettier, @types/node
     - `testing`: @playwright/test, vitest
-    - `changesets`: @changesets/*
+    - `changesets`: `@changesets/*`
     - `build`: unbuild, vite-plugin-dts, @vite-pwa/assets-generator
-    - `github-api`: @octokit/_, @hono/_
-    - `presets`: @dovenv/_, @structium/_
-- **github-actions** updates every Monday.
+    - `github-api`: `@octokit/*`, `@hono/*`, `hono`
+    - `presets`: `@dovenv/*`, `@structium/*`, `zod`
+- **github-actions** updates every Monday and keeps action SHAs current.
 - Major version updates for `typescript` and `vite` are ignored to prevent accidental breaking upgrades; handle those in dedicated migration PRs.
 
-Dependabot **security updates** are an independent repository setting:
-
-1. Open the GitHub repository → **Settings → Code security**.
-2. Enable **Dependabot alerts** and **Dependabot security updates**.
-3. (Optional) Enable **Dependabot auto-merge** for patch updates once the required checks are in place.
-4. Ensure branch protection requires the CI workflow (`.github/workflows/ci.yml`) before merging.
+Dependabot **security updates** are enabled in the repository settings (Dependabot alerts + automated security fixes). GitHub's auto-merge is enabled for the repository so patch/security PRs can be merged once CI and dependency review pass. Branch protection on `main` requires the CI, CodeQL, OSV-Scanner and dependency-review checks.
 
 When Dependabot opens a security PR, CI installs with the frozen lockfile, runs tests/build and `pnpm security:audit`.
 
@@ -62,7 +59,7 @@ When Dependabot opens a security PR, CI installs with the frozen lockfile, runs 
 1. Checks out the repository with the default branch.
 2. Installs dependencies using the frozen lockfile.
 3. Runs `pnpm audit --fix` followed by `pnpm install --no-frozen-lockfile` to update vulnerable libraries.
-4. Runs `pnpm build` and `pnpm test` (plus typecheck if the audit produced changes).
+4. Runs `pnpm typecheck`, `pnpm build` and `pnpm test:coverage` when changes exist.
 5. Commits the updated `pnpm-workspace.yaml`/`pnpm-lock.yaml` (and any package manifests changed by pnpm) on a `chore/security-updates-*` branch and opens a pull request with `gh`.
 
 If there are no fixes, the job exits cleanly without creating a branch. If `minimumReleaseAge` blocks a very recent security release, the workflow will pick it up on a later run once the release is older than 24 hours; for urgent fixes add the package to `minimumReleaseAgeExclude` in the same PR with a justification.
@@ -71,15 +68,15 @@ If there are no fixes, the job exits cleanly without creating a branch. If `mini
 
 `.github/workflows/ci.yml` runs on every pull request and on pushes to `main`:
 
-- `pnpm install --frozen-lockfile`
-- `pnpm typecheck`
-- `pnpm build`
-- `pnpm test`
-- `pnpm lint`
-- `pnpm format:check`
-- `pnpm security:audit`
+- **Quality matrix (Node 20, 22, 24):** frozen install, typecheck, build, `pnpm test:coverage` with per-package minimum thresholds, and coverage artifact upload.
+- **Static job (Node 24):** oxlint, Prettier check, Dovenv workspace checks, documentation build, documentation link validation and `pnpm security:audit`.
 
-The existing release workflow (`.github/workflows/release.yml`) also builds and tests on pull requests on macOS.
+The release workflow (`.github/workflows/release.yml`) also builds and tests on pull requests on macOS. All workflows pin third-party actions by commit SHA.
+
+## Dependency review and OSV-Scanner
+
+- `.github/workflows/dependency-review.yml` runs on pull requests and fails high-severity dependency changes (`actions/dependency-review-action` v5.0.1).
+- `.github/workflows/osv-scanner.yml` uses Google's OSV-Scanner reusable workflows (pinned v2.8.0) for PR diffs and scheduled full scans, uploading SARIF to code scanning.
 
 ## CodeQL
 
@@ -88,7 +85,8 @@ The existing release workflow (`.github/workflows/release.yml`) also builds and 
 ## Secrets and tokens
 
 - `NPM_ACCESS_TOKEN` is required by the release workflow only.
-- `GITHUB_TOKEN` is provided automatically by GitHub Actions; grant the minimum permissions needed in workflow `permissions` blocks.
+- `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are required only by the documentation deployment workflow (Wrangler is pinned to `4.176.2` by the action input; no global install is performed).
+- `GITHUB_TOKEN` is provided automatically by GitHub Actions; each workflow declares the minimal `permissions` it needs. `COLLECTIUM_GH_TOKEN` (or any custom token) can be used by consumers' own workflows for private repositories.
 - Application code should receive tokens via environment variables (for example `process.env.GITHUB_TOKEN`). Tokens are masked in `debug` output by Collectium.
 - Rotate any credential immediately if it is accidentally committed.
 

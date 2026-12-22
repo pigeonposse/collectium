@@ -29,7 +29,7 @@ await checker.run('my-project', { cwd: process.cwd() })
 
 ## How it works
 
-1. Resolves the options either from an object or from a JavaScript/TypeScript configuration file path.
+1. Resolves the options either from an object or from a JavaScript/TypeScript configuration file path (loaded through `jiti`, including `.ts`/`.mts`/`.cts`).
 2. Reads the `content` entries for the requested collector ID.
 3. Uses `globby` to expand every `input` (string or array of glob patterns), enabling dotfiles.
 4. Parses each file as JSON, YAML or TOML when possible.

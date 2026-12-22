@@ -36,18 +36,20 @@
 	],
 	"scripts": {
 		"build": "unbuild",
-		"dev": "tsx examples/main.ts"
+		"dev": "tsx examples/main.ts",
+		"test": "pnpm test:unit",
+		"test:unit": "vitest run src",
+		"test:coverage": "vitest run src --coverage --coverage.thresholds.lines=70 --coverage.thresholds.functions=65 --coverage.thresholds.branches=55 --coverage.thresholds.statements=65 --coverage.reporter=text --coverage.reporter=json-summary",
+		"dev:watch": "tsx watch examples/main.ts"
 	},
 	"dependencies": {
-		"@hono/zod-openapi": "~0.19.10",
+		"@hono/zod-openapi": "~1.6.4",
 		"@octokit/core": "~7.0.8",
 		"@structium/toml": "~0.0.7",
 		"@structium/yaml": "~0.0.7",
-		"matcher": "~5.0.0"
+		"matcher": "~7.0.0"
 	},
-	"devDependencies": {
-		"@types/js-yaml": "~4.0.9"
-	},
+	"devDependencies": {},
 	"publishConfig": {
 		"access": "public",
 		"registry": "https://registry.npmjs.org/"

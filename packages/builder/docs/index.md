@@ -38,7 +38,7 @@ await build({
 
 ### `buildSchema({ input, output? })`
 
-Converts every content schema defined in the GitHub collector to a JSON Schema file using `zod-to-json-schema`.
+Converts every content schema defined in the GitHub collector to a JSON Schema file using Zod 4's native `toJSONSchema` (draft 2020-12, input mode, `unrepresentable: 'any'`).
 
 - Default output: `build/schema`
 - Each schema key becomes `<key>.json` in a folder beside existing outputs.
@@ -62,6 +62,7 @@ Creates an executable binary from an entry file using Backan Builder (`binarium`
 ## Notes
 
 - The binary builder relies on platform tooling downloaded by `@yao-pkg/pkg`. Run it in an environment with network access the first time.
+- Declaration (`dts`) generation uses `openapi-typescript` with the `@typescript/typescript6` compatibility package so it works alongside TypeScript 7 installations.
 - Keep generated `build/` content out of version control.
 - Use `build()` to chain the three helpers with a shared output directory.
 

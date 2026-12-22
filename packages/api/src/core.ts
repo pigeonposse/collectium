@@ -19,6 +19,18 @@ type Routes<Opts> = (data: { collectium: Collectium; opts: Opts }) => {
 	}
 }
 
+const toOpenApiSchema = (schema: unknown) => {
+	if (schema && typeof schema === 'object' && 'toJSONSchema' in schema) {
+		try {
+			const toJSONSchema = (schema as { toJSONSchema: (params: Record<string, unknown>) => unknown }).toJSONSchema
+			return toJSONSchema.call(schema, { io: 'output', unrepresentable: 'any' })
+		} catch {
+			return {}
+		}
+	}
+	return {}
+}
+
 class AppCore<Env extends object, Opts> {
 	#route
 
@@ -44,7 +56,11 @@ class AppCore<Env extends object, Opts> {
 				path: '/all',
 				summary: 'Get all data',
 				responses: {
-					200: this.app.response.responseJSONSuccess(this.collectium.schema.res as any),
+					200: this.app.response.responseJSONSuccess(
+						toOpenApiSchema(this.collectium.schema.res) as Parameters<
+							typeof this.app.response.responseJSONSuccess
+						>[0],
+					),
 					400: this.app.response.responseJSONError400,
 					500: this.app.response.responseJSONError500,
 				},
@@ -70,7 +86,11 @@ class AppCore<Env extends object, Opts> {
 				path: '/github',
 				summary: 'Get GitHub data',
 				responses: {
-					200: this.app.response.responseJSONSuccess(this.collectium.github.schema.res),
+					200: this.app.response.responseJSONSuccess(
+						toOpenApiSchema(this.collectium.github.schema.res) as Parameters<
+							typeof this.app.response.responseJSONSuccess
+						>[0],
+					),
 					400: this.app.response.responseJSONError400,
 					500: this.app.response.responseJSONError500,
 				},
@@ -96,7 +116,11 @@ class AppCore<Env extends object, Opts> {
 				path: '/custom',
 				summary: 'Get custom data',
 				responses: {
-					200: this.app.response.responseJSONSuccess(this.collectium.custom.schema.res as any),
+					200: this.app.response.responseJSONSuccess(
+						toOpenApiSchema(this.collectium.custom.schema.res) as Parameters<
+							typeof this.app.response.responseJSONSuccess
+						>[0],
+					),
 					400: this.app.response.responseJSONError400,
 					500: this.app.response.responseJSONError500,
 				},
@@ -153,13 +177,8 @@ export const createAppFn =
 			...data.appOpts,
 		})
 
-		const appFactory = new AppCore(
-			backanApp,
-			data.collectium,
-			routes,
-			// @ts-ignore
-			data.opts || undefined,
-		)
+		const opts = 'opts' in data ? data.opts : undefined
+		const appFactory = new AppCore(backanApp, data.collectium, routes, opts as Opts)
 
 		appFactory.run()
 

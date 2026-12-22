@@ -1,4 +1,5 @@
 import { catchError } from '../_shared/error'
+import { fetchWithRetry } from '../_shared/fetch'
 import { getContent } from '../_shared/string'
 import { z, type ZodAnyType } from '../_shared/validate'
 import { CollectiumSuper } from '../_super/main'
@@ -13,7 +14,7 @@ export type CustomOpts = {
 		url: string
 		fetchOpts?: RequestInit
 		schema?: SchemaFn
-		on?: (content: CustomContent) => Response<ZodAnyType>
+		on?: (content: CustomContent) => Response<CustomContent>
 	}
 }
 
@@ -24,6 +25,7 @@ type SchemaCustom = {
 }
 export class Custom extends CollectiumSuper<CustomOpts, ErrorID> {
 	schema
+	#cache = new Map<string, { expires: number; text: string }>()
 
 	constructor(opts: CustomOpts, config?: Custom['config']) {
 		super({
@@ -44,9 +46,22 @@ export class Custom extends CollectiumSuper<CustomOpts, ErrorID> {
 
 		for (const key in this.opts) {
 			const opt = this.opts[key]
-			const response = await fetch(opt.url, opt.fetchOpts)
+			const cacheTtl = this.config.cacheTtl || 0
+			const cached = cacheTtl > 0 ? this.#cache.get(opt.url) : undefined
+			let text = cached && cached.expires > Date.now() ? cached.text : undefined
 
-			let data: CustomContent = await response.text()
+			if (text === undefined) {
+				const response = await fetchWithRetry(opt.url, opt.fetchOpts, {
+					timeout: this.config.timeout,
+					retries: this.config.retries,
+					retryDelay: this.config.retryDelay,
+				})
+				if (!response.ok) throw new Error(`Custom request failed with status ${response.status}: ${opt.url}`)
+				text = await response.text()
+				if (cacheTtl > 0) this.#cache.set(opt.url, { expires: Date.now() + cacheTtl, text })
+			}
+
+			let data: CustomContent = text
 			data = await getContent(data)
 
 			const onRes = await opt.on?.(data)

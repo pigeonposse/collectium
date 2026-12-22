@@ -5,7 +5,7 @@
 ### build()
 
 ```ts
-function build(data: BuildParams): Promise<void>
+function build(data: BuildParams): Promise<void>;
 ```
 
 Build all requested Collectium artifacts (JSON Schemas, API docs and binaries).
@@ -34,7 +34,7 @@ await build({ output: './build', schema: { input: collectium }, api: { input: ap
 ### buildApi()
 
 ```ts
-function buildApi(params: BuildApiParams): Promise<void>
+function buildApi(params: BuildApiParams): Promise<void>;
 ```
 
 Build OpenAPI artifacts from a Collectium API app.
@@ -56,7 +56,7 @@ Resolves when the files are written.
 ### buildSchema()
 
 ```ts
-function buildSchema(params: BuildSchemaParams): Promise<void>
+function buildSchema(params: BuildSchemaParams): Promise<void>;
 ```
 
 Convert the GitHub content Zod schemas of a Collectium instance to JSON Schema files.
@@ -78,87 +78,208 @@ Resolves when every schema file is written.
 ### BuildApiParams
 
 ```ts
-type BuildApiParams: {
+type BuildApiParams = {
   input: Awaited<ReturnType<typeof createApp>>;
-  opts: {
-     dts: boolean;
-     md: boolean;
-     schema: boolean;
-    };
-  output: string;
+  opts?: {
+     dts?: boolean;
+     md?: boolean;
+     schema?: boolean;
+  };
+  output?: string;
 };
 ```
 
-#### Type declaration
+#### Properties
 
-| Name | Type | Description |
-| ------ | ------ | ------ |
-| `input` | `Awaited`\<`ReturnType`\<*typeof* `createApp`\>\> | Collectium Api App |
-| `opts`? | \{ `dts`: `boolean`; `md`: `boolean`; `schema`: `boolean`; \} | - |
-| `opts.dts`? | `boolean` | Build openapi Definition ts file **Default** `true` |
-| `opts.md`? | `boolean` | Build markdown documentation file **Default** `false` |
-| `opts.schema`? | `boolean` | Build openapi schema **Default** `true` |
-| `output`? | `string` | Output dir **Default** `'build/api'` |
+##### input
+
+```ts
+input: Awaited<ReturnType<typeof createApp>>;
+```
+
+Collectium Api App
+
+##### opts?
+
+```ts
+opts?: {
+  dts?: boolean;
+  md?: boolean;
+  schema?: boolean;
+};
+```
+
+###### dts?
+
+```ts
+dts?: boolean;
+```
+
+Build openapi Definition ts file
+
+###### Default
+
+```ts
+true
+```
+
+###### md?
+
+```ts
+md?: boolean;
+```
+
+Build markdown documentation file
+
+###### Default
+
+```ts
+false
+```
+
+###### schema?
+
+```ts
+schema?: boolean;
+```
+
+Build openapi schema
+
+###### Default
+
+```ts
+true
+```
+
+##### output?
+
+```ts
+output?: string;
+```
+
+Output dir
+
+###### Default
+
+```ts
+'build/api'
+```
 
 ***
 
 ### BuildBinParams
 
 ```ts
-type BuildBinParams: {
+type BuildBinParams = {
   input: string;
-  opts: Omit<Parameters<typeof build>[0], "input" | "output">;
-  output: string;
+  opts?: Omit<Parameters<typeof build>[0], "input" | "output">;
+  output?: string;
 };
 ```
 
-#### Type declaration
+#### Properties
 
-| Name | Type | Description |
-| ------ | ------ | ------ |
-| `input` | `string` | Api App path |
-| `opts`? | `Omit`\<`Parameters`\<*typeof* `build`\>\[`0`\], `"input"` \| `"output"`\> | - |
-| `output`? | `string` | Output dir |
+##### input
+
+```ts
+input: string;
+```
+
+Api App path
+
+##### opts?
+
+```ts
+opts?: Omit<Parameters<typeof build>[0], "input" | "output">;
+```
+
+##### output?
+
+```ts
+output?: string;
+```
+
+Output dir
 
 ***
 
 ### BuildParams
 
 ```ts
-type BuildParams: {
-  api: Omit<BuildApiParams, "output">;
-  bin: Omit<BuildBinParams, "output">;
-  output: string;
-  schema: Omit<BuildSchemaParams, "output">;
+type BuildParams = {
+  api?: Omit<BuildApiParams, "output">;
+  bin?: Omit<BuildBinParams, "output">;
+  output?: string;
+  schema?: Omit<BuildSchemaParams, "output">;
 };
 ```
 
-#### Type declaration
+#### Properties
 
-| Name | Type | Description |
-| ------ | ------ | ------ |
-| `api`? | `Omit`\<[`BuildApiParams`](#buildapiparams), `"output"`\> | - |
-| `bin`? | `Omit`\<[`BuildBinParams`](#buildbinparams), `"output"`\> | - |
-| `output`? | `string` | Output dir **Default** `'./build'` |
-| `schema`? | `Omit`\<[`BuildSchemaParams`](#buildschemaparams), `"output"`\> | - |
+##### api?
+
+```ts
+api?: Omit<BuildApiParams, "output">;
+```
+
+##### bin?
+
+```ts
+bin?: Omit<BuildBinParams, "output">;
+```
+
+##### output?
+
+```ts
+output?: string;
+```
+
+Output dir
+
+###### Default
+
+```ts
+'./build'
+```
+
+##### schema?
+
+```ts
+schema?: Omit<BuildSchemaParams, "output">;
+```
 
 ***
 
 ### BuildSchemaParams
 
 ```ts
-type BuildSchemaParams: {
+type BuildSchemaParams = {
   input: Collectium;
-  output: string;
+  output?: string;
 };
 ```
 
-#### Type declaration
+#### Properties
 
-| Name | Type | Description |
-| ------ | ------ | ------ |
-| `input` | `Collectium` | - |
-| `output`? | `string` | Output dir **Default** `'build/schema'` |
+##### input
+
+```ts
+input: Collectium;
+```
+
+##### output?
+
+```ts
+output?: string;
+```
+
+Output dir
+
+###### Default
+
+```ts
+'build/schema'
+```
 
 ## References
 

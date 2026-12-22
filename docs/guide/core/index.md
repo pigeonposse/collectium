@@ -110,6 +110,19 @@ const sorted = collectium.github
 
 Supported sort types: `date-asc`, `date-desc`, `string-atoz`, `string-ztoa`, `number-min`, `number-max`.
 
+## Network reliability, caching and pagination
+
+`Collectium` accepts a global `config` object (or the equivalent second constructor argument):
+
+| Option       | Default | Description                                                                                    |
+| ------------ | ------- | ---------------------------------------------------------------------------------------------- |
+| `timeout`    | `15000` | Timeout in ms for each HTTP attempt (`0` disables it).                                         |
+| `retries`    | `2`     | Number of retries for network errors and transient HTTP statuses (`408`, `425`, `429`, `5xx`). |
+| `retryDelay` | `300`   | Base delay in ms for exponential backoff; `Retry-After` is honoured and capped at 30s.         |
+| `cacheTtl`   | `0`     | TTL in ms for an in-memory cache of custom URL responses (`0` disables it).                    |
+
+GitHub repositories are fetched page by page (100 per page, up to `maxPages`) until a short page is returned. File contents and releases are then collected only for the repositories matching `repos`.
+
 ## Error handling
 
 - `skipError: true` logs collector errors instead of throwing.
@@ -126,7 +139,10 @@ When collecting multiple targets, failures of one target do not prevent the othe
 - `Sort` and sort option types
 - Zod helpers: `z`, `Zod`, `ZodInfer`, `ZodAnyType`
 - Validation helpers: `existsURL`, `existsImageURL`, `validateURL`, `validateImageURL`
+- `Sort` class and sort option types
 - `TypedError`, `catchError`, `catchErrorSync`
+- `fetchWithRetry`, `FetchWithRetryOptions`
+- `z` and Zod type helpers are re-exported from the package root for schema builders
 
 See the API reference generated from JSDoc in [api.md](api.md).
 

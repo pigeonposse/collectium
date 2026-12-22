@@ -47,6 +47,7 @@ pnpm collectium --config ./collectium.config.ts run --output ./data.json
 
 Full guides, API reference and examples are available at [collectium.pigeonposse.com](https://collectium.pigeonposse.com/guide).
 
+- [Examples & recipes](https://collectium.pigeonposse.com/guide/examples)
 - [Development with Dovenv](https://collectium.pigeonposse.com/guide/development)
 - [Security and dependencies](https://collectium.pigeonposse.com/guide/security)
 - [Contributing](https://collectium.pigeonposse.com/guide/contributing)

@@ -62,7 +62,9 @@
 		"dev": "vite dev",
 		"dev-server": "tsx examples/server.ts",
 		"test": "pnpm test:unit",
-		"test:unit": "vitest run src --passWithNoTests"
+		"test:unit": "vitest run src",
+		"test:coverage": "vitest run src --coverage --coverage.thresholds.lines=80 --coverage.thresholds.functions=80 --coverage.thresholds.branches=55 --coverage.thresholds.statements=75 --coverage.reporter=text --coverage.reporter=json-summary",
+		"dev:watch": "vite dev"
 	},
 	"dependencies": {
 		"backan": "~0.2.8"

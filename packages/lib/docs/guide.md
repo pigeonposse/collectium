@@ -106,6 +106,8 @@ Collectium options
 
 Every collector receives options that describe **where** to fetch data and **how** to validate it. Schemas can be provided per content key, and hooks (`onContent`, `afterRepo`) allow transforming data before it is returned.
 
+HTTP requests use timeout + retry support (`config.timeout`, `config.retries`, `config.retryDelay`), optional in-memory caching for custom URLs (`config.cacheTtl`) and paginated GitHub repository discovery (`github.<id>.maxPages`).
+
 ## Documentation
 
 - [Core](/guide/core): `Collectium`, GitHub collectors, custom collectors and configuration.
@@ -117,6 +119,7 @@ Every collector receives options that describe **where** to fetch data and **how
 - [Builder](/guide/builder): JSON Schema, OpenAPI and binary generation.
 - [Development with Dovenv](/guide/development): monorepo workflow, docs generation, lint/format and releases.
 - [Security & dependencies](/guide/security): supply-chain policy, audit and Dependabot.
+- [Examples & recipes](/guide/examples): copy-paste recipes for every collector, adapter and workflow.
 - [Contributing](/guide/contributing): conventions and pull request checklist.
 
 ## Development
@@ -125,11 +128,14 @@ This repository is a **pnpm monorepo** configured through **`dovenv`**. The most
 
 ```bash
 pnpm install --frozen-lockfile   # reproducible install (after the first install)
+pnpm dev                         # documentation dev server (alias of dev:docs)
 pnpm build                       # build every workspace package
 pnpm typecheck                   # tsc --noEmit across every package
 pnpm test                        # workspace checks + package unit tests
 pnpm lint                        # oxlint
 pnpm format:check                # prettier --check
+pnpm test:coverage               # tests with minimum coverage thresholds
+pnpm docs:links                  # validate internal documentation links
 pnpm verify                      # typecheck + build + test + lint + format + audit
 pnpm predocs                        # regenerate docs from sources with dovenv predocs
 pnpm build-docs                  # predocs + VitePress build

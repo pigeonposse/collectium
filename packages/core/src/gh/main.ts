@@ -54,13 +54,13 @@ export class GitHub extends CollectiumSuper<GitHubOpts, string> {
 
 		const first = this.#part[Object.keys(this.#part)[0]]
 		this.schema = {
-			content: first.repo.schema.content,
+			content: first?.repo.schema.content,
 			res: z.object({
 				data: z.record(
 					z.string(),
 					z.object({
-						repo: first.repo.schema.res.optional(),
-						user: first.user.schema.res.optional(),
+						repo: first?.repo.schema.res.optional() ?? z.unknown().optional(),
+						user: first?.user.schema.res.optional() ?? z.unknown().optional(),
 					}),
 				),
 				rate: z.union([
@@ -76,7 +76,7 @@ export class GitHub extends CollectiumSuper<GitHubOpts, string> {
 		}
 	}
 
-	filter(index: keyof GitHub['data']) {
+	filter(index: string) {
 		if (!this.data || !this.data.rate || !this.data.data?.[index]?.repo)
 			throw new Error(`Data does not exist for index ${index}`)
 
@@ -85,7 +85,9 @@ export class GitHub extends CollectiumSuper<GitHubOpts, string> {
 	}
 
 	async getRateLimit() {
-		return (await this.#part[Object.keys(this.#part)[0]].repo.getRateLimit()) || undefined
+		const first = this.#part[Object.keys(this.#part)[0]]
+		if (!first) return undefined
+		return (await first.repo.getRateLimit()) || undefined
 	}
 
 	async get() {

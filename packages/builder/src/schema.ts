@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { zodToJsonSchema } from 'zod-to-json-schema'
+import { toJSONSchema } from 'zod'
 
 import { boldOut, ensureDir, fnConstructor, successOut, writeJSON } from './utils'
 
@@ -30,9 +30,7 @@ export const buildSchema = async ({ input, output = 'build/schema' }: BuildSchem
 		if (!zodSchemas) throw Error('Zod schemas does not exists')
 
 		for (const [k, v] of Object.entries(zodSchemas)) {
-			// zod-to-json-schema types are pinned to Zod v3 while its runtime supports Zod v4.
-			const legacySchema = v.shape.content as unknown as Parameters<typeof zodToJsonSchema>[0]
-			const jsonSchema = zodToJsonSchema(legacySchema, { errorMessages: true })
+			const jsonSchema = toJSONSchema(v.shape.content, { io: 'input', unrepresentable: 'any' })
 			const file = join(output, k + '.json')
 
 			await writeJSON(file, jsonSchema)

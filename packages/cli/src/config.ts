@@ -1,23 +1,31 @@
 import { access } from 'node:fs/promises'
 import { extname } from 'node:path'
 
-export const getConfig = async (path: string) => {
-	if (extname(path)) {
-		const data = await import(path)
-		return data.default
-	}
+import { createJiti } from 'jiti'
 
-	const extensions = ['.js', '.mjs', '.cjs']
+const jiti = createJiti(import.meta.url, { interopDefault: true })
+
+const load = async (path: string) => {
+	const data = (await jiti.import(path)) as { default?: unknown } | unknown
+	if (data && typeof data === 'object' && 'default' in data) {
+		const module = data as { default?: unknown }
+		return module.default ?? data
+	}
+	return data
+}
+
+export const getConfig = async <T = unknown>(path: string): Promise<T> => {
+	if (extname(path)) return (await load(path)) as T
+
+	const extensions = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs']
 	for (const ext of extensions) {
 		try {
 			const fullPath = `${path}${ext}`
 			await access(fullPath)
-			const data = await import(fullPath)
-			return data.default
+			return (await load(fullPath)) as T
 		} catch (error) {
-			// @ts-ignore
-			if (error.code === 'ENOENT') continue // Si no existe, probamos la siguiente extensión
-			throw error // Si es otro error, lo lanzamos
+			if ((error as NodeJS.ErrnoException).code === 'ENOENT') continue
+			throw error
 		}
 	}
 

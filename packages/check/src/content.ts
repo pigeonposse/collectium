@@ -1,4 +1,4 @@
-import { deserialize as yamlParse } from '@structium/toml'
+import { deserialize as yamlParse } from '@structium/yaml'
 import { deserialize as tomlParse } from '@structium/toml'
 import { readFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
@@ -8,15 +8,18 @@ export const getContent = async <Obj extends object = object>(content: string): 
 		const getObject = async (data: string) => {
 			try {
 				const r = JSON.parse(data) as Obj
-				return r
+				if (r && typeof r === 'object') return r
+				throw new Error('Not an object')
 			} catch {
 				try {
 					const r = (await yamlParse(data)) as Obj
-					return r
+					if (r && typeof r === 'object') return r
+					throw new Error('Not an object')
 				} catch {
 					try {
 						const r = (await tomlParse(data)) as Obj
-						return r
+						if (r && typeof r === 'object' && Object.keys(r).length > 0) return r
+						throw new Error('Not an object')
 					} catch {
 						return
 					}
@@ -28,8 +31,8 @@ export const getContent = async <Obj extends object = object>(content: string): 
 
 		return res ? res : content
 	} catch (error) {
-		// @ts-ignore
-		throw new Error(`Error getting data: ${error.message}`)
+		const message = error instanceof Error ? error.message : String(error)
+		throw new Error(`Error getting data: ${message}`)
 	}
 }
 

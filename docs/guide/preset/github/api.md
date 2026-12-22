@@ -5,11 +5,11 @@
 ### setGithubPreset()
 
 ```ts
-function setGithubPreset<ID>(data: Data & {
-  configPath: string[];
-  customType: string[];
-  id: ID;
- }, opts: Omit<CollectiumOpts, "github">): CollectiumOpts
+function setGithubPreset<ID extends string = string>(data: Data & {
+  configPath?: string[];
+  customType?: string[];
+  id?: ID;
+}, opts?: Omit<CollectiumOpts, "github">): CollectiumOpts;
 ```
 
 Create a ready-to-use Collectium configuration for a GitHub user or organization.
@@ -23,14 +23,14 @@ metadata when no configuration file exists in the repository.
 
 | Type Parameter | Default type |
 | ------ | ------ |
-| `ID` *extends* `string` | `string` |
+| <a id="type-parameter-id"></a> `ID` *extends* `string` | `string` |
 
 #### Parameters
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `data` | `Data` & \{ `configPath`: `string`[]; `customType`: `string`[]; `id`: `ID`; \} | GitHub collection options and preset data. |
-| `opts` | `Omit`\<`CollectiumOpts`, `"github"`\> | Global Collectium options. |
+| `data` | `Data` & \{ `configPath?`: `string`[]; `customType?`: `string`[]; `id?`: `ID`; \} | GitHub collection options and preset data. |
+| `opts?` | `Omit`\<`CollectiumOpts`, `"github"`\> | Global Collectium options. |
 
 #### Returns
 

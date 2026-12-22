@@ -10,6 +10,7 @@ export default defineBuildConfig([
 				minify: true,
 				target: 'node20',
 			},
+			output: { exports: 'named' },
 		},
 		externals: ['zod', '@backan/builder', '@collectium/api', '@collectium/core'],
 	},

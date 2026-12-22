@@ -5,7 +5,7 @@
 ### run()
 
 ```ts
-function run(): Promise<void>
+function run(): Promise<void>;
 ```
 
 #### Returns
@@ -20,7 +20,7 @@ function run(): Promise<void>
 function updater(opts: {
   name: string;
   version: string;
-}): Promise<void>
+}): Promise<void>;
 ```
 
 Checks if a package needs to be updated.
@@ -29,7 +29,7 @@ Checks if a package needs to be updated.
 
 | Parameter | Type | Description |
 | ------ | ------ | ------ |
-| `opts` | `object` | options |
+| `opts` | \{ `name`: `string`; `version`: `string`; \} | options |
 | `opts.name` | `string` | name of the package |
 | `opts.version` | `string` | current version of the package |
 

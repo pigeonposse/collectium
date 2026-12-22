@@ -27,6 +27,7 @@ export default defineConfig(({ command }) => {
 		build: {
 			ssr: true,
 			target,
+			rolldownOptions: { output: { exports: 'named' } },
 			lib: {
 				entry: ['src/main', 'src/local', 'src/sqlite', 'src/standard'],
 				formats: ['es', 'cjs'],

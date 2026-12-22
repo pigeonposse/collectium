@@ -67,18 +67,20 @@ collectium --config ./collectium.config.ts config
 
 The `--config` path can be:
 
-- a file with an explicit extension (`.js`, `.mjs`, `.cjs`, `.ts`, ...), imported directly;
-- a path without extension, resolved by trying `.js`, `.mjs` and `.cjs`.
+- a file with an explicit extension (`.ts`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`), loaded through `jiti`;
+- a path without extension, resolved by trying `.ts`, `.mts`, `.cts`, `.js`, `.mjs` and `.cjs` in that order.
 
-The module must export the options object as `default`. When using TypeScript config files, run the CLI through `tsx` or compile it first:
+The module must export the options object as `default`. TypeScript configuration files work natively without requiring a separate build step or `tsx` wrapper:
 
 ```bash
-pnpm tsx node_modules/@collectium/cli/dist/index.mjs --config ./collectium.config.ts run
+collectium --config ./collectium.config.ts run
 ```
 
 Using `@collectium/preset-github` is the recommended way to generate a complete configuration object.
 
 ## Update notifications
+
+For local development use `pnpm --filter @collectium/cli dev` or `pnpm --filter @collectium/cli dev:watch`.
 
 After every run the CLI checks npm for a newer version of `@collectium/cli` using `@clippium/updater` and prints installation instructions when one is available. This check is best-effort and never blocks the command result.
 

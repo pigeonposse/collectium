@@ -77,7 +77,11 @@ export class TypedError<M extends string = string, D = undefined> extends Error 
 	constructor(message: M, data?: D) {
 		super(message)
 		this.data = data
-		// @ts-ignore
-		Error.captureStackTrace(this, this.constructor) // Capture stack trace
+		const captureStackTrace = (
+			Error as {
+				captureStackTrace?: (target: object, constructor?: Function) => void
+			}
+		).captureStackTrace
+		captureStackTrace?.(this, this.constructor) // Capture stack trace
 	}
 }

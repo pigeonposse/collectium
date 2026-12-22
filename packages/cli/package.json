@@ -46,10 +46,15 @@
 	],
 	"scripts": {
 		"build": "unbuild",
-		"dev": "tsx src/main.ts"
+		"dev": "tsx src/bin.ts",
+		"test": "pnpm test:unit",
+		"test:unit": "vitest run src",
+		"test:coverage": "vitest run src --coverage --coverage.thresholds.lines=65 --coverage.thresholds.functions=75 --coverage.thresholds.branches=55 --coverage.thresholds.statements=65 --coverage.reporter=text --coverage.reporter=json-summary",
+		"dev:watch": "tsx watch src/bin.ts"
 	},
 	"dependencies": {
-		"@clippium/updater": "~1.0.5"
+		"@clippium/updater": "~1.0.5",
+		"jiti": "~2.7.0"
 	},
 	"peerDependencies": {
 		"@collectium/check": "workspace:*",

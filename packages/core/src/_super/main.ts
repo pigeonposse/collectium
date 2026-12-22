@@ -23,6 +23,30 @@ export type CollectiumConfig = {
 	 * @default false
 	 */
 	skipWarn?: boolean
+	/**
+	 * Timeout in milliseconds for each HTTP request. `0` disables it.
+	 *
+	 * @default 15000
+	 */
+	timeout?: number
+	/**
+	 * Number of retries for transient network/HTTP errors.
+	 *
+	 * @default 2
+	 */
+	retries?: number
+	/**
+	 * Base retry delay in milliseconds (exponential backoff).
+	 *
+	 * @default 300
+	 */
+	retryDelay?: number
+	/**
+	 * Optional in-memory TTL cache (ms) for custom URL responses. `0` disables it.
+	 *
+	 * @default 0
+	 */
+	cacheTtl?: number
 }
 
 export type SchemaFn = (zod: Zod) => ZodAnyType | ResponseVoid
@@ -90,8 +114,7 @@ export class CollectiumSuper<Opts, ErrorID extends string> extends CollectiumSup
 
 		if (error) {
 			if (this.config.skipError) console.warn(this.ERROR_ID.SCHEMA_VALIDATION, error.message)
-			// @ts-ignore
-			else throw new this.Error(this.ERROR_ID.SCHEMA_VALIDATION, { e: error })
+			else throw new this.Error(this.ERROR_ID.SCHEMA_VALIDATION as ErrorID, { e: error })
 		}
 		return res
 	}

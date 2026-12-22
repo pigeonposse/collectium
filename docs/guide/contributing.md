@@ -18,7 +18,7 @@ Requirements: Node.js `>=20`, pnpm `12.x`.
 
 1. Create a branch from `main`.
 2. Make focused changes with tests and documentation.
-3. Run `pnpm verify` and `pnpm predocs` (when docs sources change).
+3. Run `pnpm verify` (includes coverage thresholds and documentation link checks) and `pnpm predocs` (when docs sources change).
 4. Add a changeset if the change is visible to package consumers.
 5. Open a pull request using Conventional Commits for the title.
 
@@ -77,7 +77,7 @@ Choose `patch`, `minor` or `major` for the affected packages. In this repository
 
 ## Pull request checklist
 
-- [ ] `pnpm verify` passes.
+- [ ] `pnpm verify` passes (including `pnpm test:coverage` and `pnpm docs:links`).
 - [ ] `pnpm build-docs` succeeds when docs were changed.
 - [ ] New/changed public APIs have JSDoc and types.
 - [ ] A changeset is included for user-visible changes.

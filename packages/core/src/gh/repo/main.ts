@@ -302,22 +302,32 @@ export class GitHubRepo extends GitHubSuper {
 		try {
 			const pinnedRepos = (await this.getPinnedRepos()) || []
 
-			const response = this.opts.token
-				? await this.gh.request('GET /user/repos', {
-						headers: this.opts.requestHeaders,
-						type: 'all',
-						sort: 'created',
-						per_page: 100,
-					})
-				: await this.gh.request('GET /users/{username}/repos', {
-						username: this.opts.user,
-						headers: this.opts.requestHeaders,
-						type: 'all',
-						sort: 'created',
-						per_page: 100,
-					})
+			const perPage = 100
+			const maxPages = Math.max(1, Math.floor(this.opts.maxPages || 10))
+			const repoData: Any[] = []
 
-			const repoIDs = response.data.map(d => d.name)
+			for (let page = 1; page <= maxPages; page++) {
+				const response = this.opts.token
+					? await this.gh.request('GET /user/repos', {
+							headers: this.opts.requestHeaders,
+							type: 'all',
+							sort: 'created',
+							per_page: perPage,
+							page,
+						})
+					: await this.gh.request('GET /users/{username}/repos', {
+							username: this.opts.user,
+							headers: this.opts.requestHeaders,
+							type: 'all',
+							sort: 'created',
+							per_page: perPage,
+							page,
+						})
+				repoData.push(...response.data)
+				if (response.data.length < perPage) break
+			}
+
+			const repoIDs = repoData.map(d => d.name)
 			const reposMatch = matcher(repoIDs, this.opts.repos)
 			const existGHLicense = async (k?: string) => {
 				try {
@@ -331,7 +341,7 @@ export class GitHubRepo extends GitHubSuper {
 				}
 			}
 			const repos = await Promise.all(
-				response.data.map(async repo => {
+				repoData.map(async repo => {
 					if (!reposMatch.includes(repo.name)) return undefined
 					if (repo.owner.login !== this.opts.user && this.opts.userType === 'org') return undefined
 

@@ -15,7 +15,10 @@ overrides:
     '@babel/plugin-transform-modules-systemjs@>=7.12.0 <=7.29.3': ^7.29.4
     '@babel/runtime@<7.26.10': '^7.28.3'
     '@fastify/busboy@<3.2.2': ^3.2.2
+    '@dovenv/eslint-config': 'link:./stubs/dovenv-eslint-config'
     '@hono/node-server': '^2.1.13'
+    '@hono/zod-openapi': '~1.6.4'
+    '@dovenv/utils>zod': '~4.6.7'
     '@humanfs/node@<0.16.8': ^0.16.8
     ajv@<6.14.0: ^6.14.0
     ajv@>=7.0.0-alpha.0 <8.18.0: ^8.18.0
@@ -46,8 +49,10 @@ overrides:
     markdown-it@<14.3.3: ^14.3.3
     mdast-util-to-hast@>=13.0.0 <13.2.1: ^13.2.1
     'minimatch': '^11.0.19'
-    # typedoc 0.26 (pinned by @dovenv/convert) requires the minimatch v9 API.
-    'typedoc>minimatch': '^9.0.5'
+    # TypeDoc and its markdown plugin are overridden to patched versions.
+    'typedoc': '0.28.20'
+    'typedoc-plugin-markdown': '4.14.1'
+    'typedoc>minimatch': '^11.0.19'
     nanoid@<3.3.18: ^3.3.18
     picomatch@<2.3.2: ^2.3.2
     picomatch@>=4.0.0 <4.0.4: ^4.0.4
@@ -78,4 +83,19 @@ overrides:
     'ws': '^8.23.4'
     yaml@>=1.0.0 <1.10.3: ^1.10.3
     yaml@>=2.0.0 <2.8.3: ^2.8.3
-    zod@<4.6.6: ^4.6.6
+
+peerDependencyRules:
+    allowedVersions:
+        'typedoc>typescript': '7'
+        'unbuild>typescript': '7'
+        'openapi-typescript>typescript': '7'
+        '@volar/typescript>typescript': '7'
+        '@volar/language-service>typescript': '7'
+        'twoslash>typescript': '7'
+        'twoslash-vue>typescript': '7'
+        'vitepress-plugin-llmstxt>vitepress': '>=2.0.0-alpha.0'
+
+patchedDependencies:
+    '@dovenv/convert@1.6.2': patches/@dovenv__convert@1.6.2.patch
+    openapi-typescript@7.6.1: patches/openapi-typescript@7.6.1.patch
+    typedoc@0.28.20: patches/typedoc@0.28.20.patch

@@ -1,4 +1,4 @@
-import { argv } from 'node:process'
+import process from 'node:process'
 
 export const getFlagValue = (key: string) => {
 	const flagLine = key.length === 1 ? '-' : '--'
@@ -6,7 +6,7 @@ export const getFlagValue = (key: string) => {
 }
 
 export const getFlagValues = (key: string): string[] | undefined => {
-	const flags = argv
+	const flags = process.argv
 	const flagLine = key.length === 1 ? '-' : '--'
 
 	let values: string[] = []
@@ -34,12 +34,12 @@ export const getFlagValues = (key: string): string[] | undefined => {
 
 export const existsFlag = (v: string) => {
 	const flagLine = v.length === 1 ? '-' : '--'
-	return argv.includes(`${flagLine}${v}`)
+	return process.argv.includes(`${flagLine}${v}`)
 }
 
-export const existsCmd = (v: string) => argv.includes(v)
+export const existsCmd = (v: string) => process.argv.includes(v)
 export const getCMD = (key: string) => {
-	const flags = argv
+	const flags = process.argv
 	for (let i = 0; i < flags.length; i++) {
 		const flag = flags[i]
 
@@ -51,4 +51,4 @@ export const getCMD = (key: string) => {
 	}
 	return undefined
 }
-export const noFlags = () => argv.length <= 2
+export const noFlags = () => process.argv.length <= 2

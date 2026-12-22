@@ -37,7 +37,11 @@
 	],
 	"scripts": {
 		"build": "unbuild",
-		"dev": "tsx examples/main.ts"
+		"dev": "tsx examples/main.ts",
+		"test": "pnpm test:unit",
+		"test:unit": "vitest run src",
+		"test:coverage": "vitest run src --coverage --coverage.thresholds.lines=75 --coverage.thresholds.functions=55 --coverage.thresholds.branches=65 --coverage.thresholds.statements=75 --coverage.reporter=text --coverage.reporter=json-summary",
+		"dev:watch": "tsx watch examples/main.ts"
 	},
 	"peerDependencies": {
 		"@collectium/core": "workspace:*"

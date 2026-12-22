@@ -114,8 +114,9 @@ export class Checker {
 	}
 
 	async #getContent(id: string) {
-		if (typeof this.#opts === 'string') return (await getConfig(this.#opts)).github?.[id].content as Content
-		return this.#opts.github?.[id].content
+		if (typeof this.#opts === 'string')
+			return (await getConfig<CollectiumOpts>(this.#opts)).github?.[id]?.content as Content
+		return this.#opts.github?.[id]?.content
 	}
 
 	async run(id: string, opts?: { cwd?: string }) {
@@ -128,6 +129,6 @@ export class Checker {
 			console.warn(this.#style.warn('Nothing to check'))
 			return undefined
 		}
-		this.#execute(readeadFiles, dir)
+		await this.#execute(readeadFiles, dir)
 	}
 }

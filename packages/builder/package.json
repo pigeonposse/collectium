@@ -61,11 +61,14 @@
 		"build": "unbuild",
 		"dev": "tsx examples/main.ts",
 		"test": "pnpm test:unit",
-		"test:unit": "vitest run src --passWithNoTests"
+		"test:unit": "vitest run src",
+		"test:coverage": "vitest run src --coverage --coverage.thresholds.lines=70 --coverage.thresholds.functions=70 --coverage.thresholds.branches=45 --coverage.thresholds.statements=65 --coverage.reporter=text --coverage.reporter=json-summary",
+		"dev:watch": "tsx watch examples/main.ts"
 	},
 	"dependencies": {
 		"@backan/builder": "~0.2.8",
-		"zod-to-json-schema": "~3.25.2"
+		"zod": "~4.6.7",
+		"@typescript/typescript6": "~6.0.2"
 	},
 	"devDependencies": {
 		"@collectium/api": "workspace:*",

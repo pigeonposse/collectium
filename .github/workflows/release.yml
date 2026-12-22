@@ -29,19 +29,20 @@ permissions:
 jobs:
     checks:
         runs-on: 'macos-14' # this is arm64 and we needed for build bins
+        timeout-minutes: 30
         steps:
             #########################################################################
             # INIT
             #########################################################################
 
             - name: ⬇️🛑 Cancel Previous Runs
-              uses: styfle/cancel-workflow-action@0.12.1
+              uses: styfle/cancel-workflow-action@85880fa0301c86cca9da44039ee3bb12d3bedbfa # 0.12.1
             - name: ⬇️🛎 Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
             - name: ⬇️🥡 Install pnpm
-              uses: pnpm/action-setup@v4
+              uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
             - name: ⬇️🟢 Setup node
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
               with:
                   node-version: 24
                   cache: 'pnpm'
@@ -65,9 +66,6 @@ jobs:
                   export npm_config_build_from_source=false
                   pnpm install --frozen-lockfile
 
-            - name: ⬇️🌐 Install Playwright Browsers
-              run: pnpm exec playwright install --with-deps
-
             #########################################################################
             # BUILD
             #########################################################################
@@ -79,8 +77,8 @@ jobs:
             # TEST
             #########################################################################
 
-            - name: ✅ Run tests (e2e, unit...)
-              run: pnpm test
+            - name: ✅ Run tests with coverage
+              run: pnpm test:coverage
 
             #########################################################################
             # EXIT IF IS PULL REQUEST
@@ -102,11 +100,11 @@ jobs:
 
             - name: 📣 Create Release Pull Request or Publish to npm
               id: changesets
-              uses: changesets/action@v1
+              uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1
               with:
                   title: 'chore(release): version packages 🦋'
-                  version: pnpm . pkg version --silent
-                  publish: pnpm . pkg publish --silent
+                  version: pnpm exec dovenv pkg version --silent
+                  publish: pnpm exec dovenv pkg publish --silent
                   commit: 'chore(release): version packages 🦋 [skip ci]'
                   createGithubReleases: true
               env:
@@ -130,7 +128,7 @@ jobs:
             #########################################################################
             - name: Add core version TAG to Github
               if: steps.updated.outputs.core_version != ''
-              uses: richardsimko/update-tag@v1
+              uses: richardsimko/update-tag@aab2434e9a5040687874aa39d1c6377ec0cb0d94 # v1
               with:
                   tag_name: ${{steps.updated.outputs.core_version}}
               env:
@@ -147,7 +145,7 @@ jobs:
               id: check_package_json
             - name: ℹ️🐙😺➡️ Update repo info
               if: steps.check_package_json.outputs.stdout != 'No changes in package.json'
-              run: pnpm . gh info update
+              run: pnpm exec dovenv gh info update
               continue-on-error: true
 
             #########################################################################
@@ -156,7 +154,7 @@ jobs:
 
             - name: 📚🐙😺➡️ Call to workflow for deploy Documentation
               if: steps.updated.outputs.core_version != ''
-              uses: benc-uk/workflow-dispatch@v1
+              uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1
               with:
                   workflow: release-docs.yml
                   token: ${{ secrets.GITHUB_TOKEN }}

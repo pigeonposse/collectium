@@ -1,11 +1,16 @@
 import { Octokit } from '@octokit/core'
 
+import { fetchWithRetry } from '../../_shared/fetch'
+
 import { CollectiumSuper } from '../../_super/main'
 
 import type { GitHubOpts } from './types'
 import type { RequiredTypes } from '../../_shared/types'
 
-type GitHubOptsWithDefaults = RequiredTypes<GitHubOpts, 'userType' | 'branch' | 'content' | 'requestHeaders' | 'repos'>
+type GitHubOptsWithDefaults = RequiredTypes<
+	GitHubOpts,
+	'userType' | 'branch' | 'content' | 'requestHeaders' | 'repos' | 'maxPages'
+>
 
 const ERROR_ID = {
 	GET_REPO_FILE_CONTENT: 'GET_REPO_FILE_CONTENT',
@@ -25,6 +30,7 @@ export class GitHubSuper extends CollectiumSuper<GitHubOptsWithDefaults, (typeof
 			userType: opts.userType || 'user',
 			repos: opts.repos || ['*'],
 			content: opts.content || { package: 'package.json' },
+			maxPages: opts.maxPages || 10,
 			// configPath : ( Array.isArray( opts.configPath )
 			// 	? opts.configPath
 			// 	: [ opts.configPath || `.${opts.user}` ] ).flatMap( p => [ `${p}.yml`, `${p}.yaml` ] ),
@@ -43,7 +49,15 @@ export class GitHubSuper extends CollectiumSuper<GitHubOptsWithDefaults, (typeof
 
 		this.gh = new Octokit({
 			auth: opts.token,
-			request: { signal: this.controller.signal },
+			request: {
+				signal: this.controller.signal,
+				fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+					fetchWithRetry(input, init, {
+						timeout: this.config.timeout,
+						retries: this.config.retries,
+						retryDelay: this.config.retryDelay,
+					}),
+			},
 		})
 	}
 

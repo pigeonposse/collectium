@@ -37,7 +37,7 @@ pnpm test
 pnpm lint
 pnpm format        # escribe
 pnpm format:check
-pnpm predocs          # dovenv predocs (regenera guías/API/README/package.json)
+pnpm predocs       # dovenv predocs (regenera guías/API/README/package.json)
 pnpm dev:docs      # servidor VitePress
 pnpm build-docs    # predocs + build
 pnpm security:audit
@@ -54,9 +54,11 @@ pnpm verify        # typecheck + build + test + lint + format:check + audit
 - [ ] Sin secretos ni artefactos de build en el diff.
 - [ ] Al reportar: qué cambió, comandos ejecutados y resultado, limitaciones y siguiente paso. No afirmes nada que no hayas ejecutado.
 
-## 5. Pendientes conocidos / siguientes mejoras
+## 5. Estado actual y siguientes mejoras
 
-- Tests reales por paquete (actualmente `vitest run --passWithNoTests`).
-- Migraciones mayores controladas (TypeScript 7, `@hono/zod-openapi` 1.x, `matcher` 7, `globby` 17, `zod-validation-error` 5, `@changesets/changelog-github` 2).
-- Separar/actualizar dependencias de documentación que arrastran paquetes eslint aunque el linter activo sea oxlint.
-- Revisar advertencias de peer dependencies y `MIXED_EXPORTS` en bundles.
+- Tests unitarios y cobertura mínima activos en todos los paquetes (`pnpm test:coverage`); CI en matriz Node 20/22/24.
+- Dependencias mayores actualizadas (TypeScript 7, `@hono/zod-openapi` 1.x, `globby` 17, `matcher` 7, `zod-validation-error` 5, `@changesets/changelog-github` 2).
+- `zod-to-json-schema` sustituido por `z.toJSONSchema` de Zod 4 en `@collectium/builder`.
+- Documentación de uso con dovenv, ejemplos, seguridad y enlaces automáticos (`pnpm docs:links`).
+- Patches en `patches/` y stub `stubs/dovenv-eslint-config` para compatibilidad de tooling; no eliminar sin revisar `pnpm predocs`/`pnpm build`.
+- Pendiente: considerar `trustPolicy: no-downgrade` cuando los paquetes @dovenv/@structium publiquen metadatos de confianza compatibles; ampliar tests de integración/E2E reales y revisar avisos de peer dependencies.

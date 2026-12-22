@@ -44,6 +44,12 @@ export type GitHubOpts = {
 	 */
 	releases?: boolean | 'no-assets'
 	/**
+	 * Maximum number of pages (100 repositories per page) fetched from GitHub.
+	 *
+	 * @default 10
+	 */
+	maxPages?: number
+	/**
 	 * Get repository content data.
 	 *
 	 * @default

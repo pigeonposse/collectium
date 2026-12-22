@@ -1,4 +1,6 @@
 import { createAppFn } from './core'
+
+import type { CollectiumRes } from '@collectium/core'
 import { readJSON, writeJSON } from './utils'
 
 /**
@@ -43,22 +45,22 @@ export const createApp = createAppFn<{
 	return {
 		all: {
 			data: async () => {
-				return await readJSON(path)
+				return await readJSON<CollectiumRes>(path)
 			},
 			validate: undefined,
 		},
 		github: {
 			data: async () => {
-				const content = await readJSON(path)
-				// @ts-ignore
+				const content = await readJSON<CollectiumRes>(path)
+				if (!content.github) throw new Error('GitHub data not found')
 				return content.github
 			},
 			validate: () => (data.collectium.github ? true : false),
 		},
 		custom: {
 			data: async () => {
-				const content = await readJSON(path)
-				// @ts-ignore
+				const content = await readJSON<CollectiumRes>(path)
+				if (!content.custom) throw new Error('Custom data not found')
 				return content.custom
 			},
 			validate: () => (data.collectium.custom ? true : false),

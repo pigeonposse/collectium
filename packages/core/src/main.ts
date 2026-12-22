@@ -1,2 +1,10 @@
 export * from './all/main'
 export type * from './all/main'
+
+export { catchError, catchErrorSync, TypedError } from './_shared/error'
+export { fetchWithRetry } from './_shared/fetch'
+export type { FetchWithRetryOptions } from './_shared/fetch'
+export { z, existsImageURL, existsURL, validateImageURL, validateURL } from './_shared/validate'
+export type { Zod, ZodAnyType, ZodInfer } from './_shared/validate'
+export { Sort } from './gh/filter/main'
+export type { SortDateType, SortNumberType, SortOpts, SortStringType, SortType, SortValue } from './gh/filter/main'

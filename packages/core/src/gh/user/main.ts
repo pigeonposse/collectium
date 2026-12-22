@@ -186,8 +186,8 @@ export class GitHubUser extends GitHubSuper {
 				},
 			)
 
-			// @ts-ignore
-			const fundingText = response.repository?.object?.text
+			const graphql = response as { repository?: { object?: { text?: string } } }
+			const fundingText = graphql.repository?.object?.text
 
 			if (!fundingText) throw new Error('FUNDING.yml file not found or empty')
 
@@ -278,8 +278,8 @@ export class GitHubUser extends GitHubSuper {
 				blog: data.blog || undefined,
 				email: data.email || undefined,
 				name: data.name || undefined,
-				// @ts-ignore
-				description: typeof data.description == 'string' ? data.description : undefined,
+				description:
+					'description' in data && typeof data.description === 'string' ? data.description : undefined,
 				avatar: data.avatar_url,
 				publicRepos: data.public_repos,
 				followers: data.followers,

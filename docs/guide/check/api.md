@@ -44,10 +44,10 @@ checker.run("config-key", { cwd: "/path/to/dir" });
 
 #### Constructors
 
-##### new Checker()
+##### Constructor
 
 ```ts
-new Checker(opts: CheckOpts): Checker
+new Checker(opts: CheckOpts): Checker;
 ```
 
 ###### Parameters
@@ -66,8 +66,8 @@ new Checker(opts: CheckOpts): Checker
 
 ```ts
 run(id: string, opts?: {
-  cwd: string;
-}): Promise<undefined>
+  cwd?: string;
+}): Promise<undefined>;
 ```
 
 ###### Parameters
@@ -75,8 +75,8 @@ run(id: string, opts?: {
 | Parameter | Type |
 | ------ | ------ |
 | `id` | `string` |
-| `opts`? | `object` |
-| `opts.cwd`? | `string` |
+| `opts?` | \{ `cwd?`: `string`; \} |
+| `opts.cwd?` | `string` |
 
 ###### Returns
 
@@ -87,5 +87,5 @@ run(id: string, opts?: {
 ### CheckOpts
 
 ```ts
-type CheckOpts: CollectiumOpts | CollectiumOptsPath;
+type CheckOpts = CollectiumOpts | CollectiumOptsPath;
 ```

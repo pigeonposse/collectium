@@ -69,11 +69,15 @@ export class Collectium extends CollectiumSuperMininal {
 	custom
 	schema
 
-	constructor(public opts: CollectiumOpts) {
-		super({ config: opts.config })
+	constructor(
+		public opts: CollectiumOpts,
+		config?: CollectiumConfig,
+	) {
+		const mergedConfig = config ? { ...opts.config, ...config } : opts.config
+		super({ config: mergedConfig })
 
-		this.github = new GitHub(this.opts.github || {}, this.opts.config)
-		this.custom = new Custom(this.opts.custom || {}, this.opts.config)
+		this.github = new GitHub(this.opts.github || {}, mergedConfig)
+		this.custom = new Custom(this.opts.custom || {}, mergedConfig)
 
 		this.schema = {
 			res: z.object({
