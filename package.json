@@ -50,7 +50,7 @@
 		"typecheck": "pnpm -r exec tsc --noEmit",
 		"security:audit": "pnpm audit --prod",
 		"security:fix": "pnpm audit --fix && pnpm install --no-frozen-lockfile",
-		"verify": "pnpm typecheck && pnpm build && pnpm test:coverage && pnpm test:ws-check && pnpm test:ws-transform && pnpm lint && pnpm format:check && pnpm docs:links && pnpm security:audit",
+		"verify": "pnpm build && pnpm typecheck && pnpm test:coverage && pnpm test:ws-check && pnpm test:ws-transform && pnpm lint && pnpm format:check && pnpm docs:links && pnpm security:audit",
 		"test": "pnpm test:pkgs && pnpm test:ws-check && pnpm test:ws-transform",
 		"test:pkgs": "pnpm -r --if-present run check && pnpm -r --if-present run test",
 		"test:ws-check": "dovenv check --silent",

@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Collectium } from '@collectium/core'
 
-import { createApp } from './sqlite'
-
 let intervalSpy: ReturnType<typeof vi.spyOn>
 
 beforeEach(() => {
@@ -18,8 +16,11 @@ afterEach(() => {
 	vi.restoreAllMocks()
 })
 
-describe('sqlite API adapter', () => {
+const nodeMajor = Number(process.versions.node.split('.')[0])
+
+describe.skipIf(nodeMajor < 22)('sqlite API adapter', () => {
 	it('persists collected data in memory and serves it', async () => {
+		const { createApp } = await import('./sqlite')
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(
