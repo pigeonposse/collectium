@@ -40,6 +40,7 @@
 		"build": "pnpm + core build && pnpm + check build && pnpm + cli build && pnpm + collectium build && pnpm + api build && pnpm + builder build && pnpm -r --workspace-concurrency=1 --filter '@collectium/preset*' build && pnpm + mcp build",
 		"build-assets": "dovenv docs generate-assets --flag=\"--preset minimal\" --flag=\"docs/public/logo.png\"",
 		"build-docs": "dovenv predocs && dovenv docs build",
+		"docs:deploy": "wrangler pages deploy build/docs --project-name=collectium",
 		"dev:docs": "dovenv docs dev",
 		"predocs": "dovenv predocs",
 		"prepare": "dovenv git husky --silent",
@@ -77,7 +78,8 @@
 		"vite-plugin-dts": "~5.1.2",
 		"vitest": "~5.1.2",
 		"@vitest/coverage-v8": "~5.1.2",
-		"@typescript/typescript6": "~6.0.2"
+		"@typescript/typescript6": "~6.0.2",
+		"wrangler": "~4.176.1"
 	},
 	"packageManager": "pnpm@12.16.1",
 	"engines": {
