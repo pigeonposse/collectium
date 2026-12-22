@@ -6,6 +6,7 @@ export default defineBuildConfig([
 		sourcemap: false,
 		declaration: true,
 		failOnWarn: true,
+		externals: ['node:sqlite'],
 		rollup: {
 			esbuild: {
 				minify: true,
