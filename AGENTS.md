@@ -11,6 +11,7 @@ Este repositorio es un monorepo pnpm de herramientas para recolectar informació
 - `packages/api`: `@collectium/api` (apps REST standart/local/sqlite con Backan).
 - `packages/builder`: `@collectium/builder` (JSON Schema, OpenAPI, binarios).
 - `packages/preset/github`: `@collectium/preset-github` (preset GitHub).
+- `packages/preset/npm`: `@collectium/preset-npm` (preset NPM: metadatos, descargas, series y agregados).
 
 Configuración del workspace: `.dovenv/core.js`, `.dovenv/main.js`, `.dovenv/pigeonposse.yml`, `pnpm-workspace.yaml`.
 

@@ -58,7 +58,7 @@ new Collectium(opts: CollectiumOpts, config?: CollectiumConfig): Collectium;
 | Parameter | Type |
 | ------ | ------ |
 | `opts` | [`CollectiumOpts`](#collectiumopts) |
-| `config?` | `CollectiumConfig` |
+| `config?` | [`CollectiumConfig`](#collectiumconfig) |
 
 ###### Returns
 
@@ -84,7 +84,7 @@ get(): Promise<CollectiumRes>;
 
 | Property | Modifier | Type | Description | Inherited from |
 | ------ | ------ | ------ | ------ | ------ |
-| <a id="property-config"></a> `config` | `public` | `CollectiumConfig` | Confugration | `CollectiumSuperMininal.config` |
+| <a id="property-config"></a> `config` | `public` | [`CollectiumConfig`](#collectiumconfig) | Confugration | `CollectiumSuperMininal.config` |
 | <a id="property-custom"></a> `custom` | `public` | `Custom` | - | - |
 | <a id="property-github"></a> `github` | `public` | `GitHub` | - | - |
 | <a id="property-opts"></a> `opts` | `public` | [`CollectiumOpts`](#collectiumopts) | - | - |
@@ -508,6 +508,123 @@ Ensures that a URL has the 'https://' prefix.
 - Returns the URL with the 'https://' prefix or undefined if not valid.
 
 ## Type Aliases
+
+### CollectiumConfig
+
+```ts
+type CollectiumConfig = {
+  cacheTtl?: number;
+  debug?: boolean;
+  retries?: number;
+  retryDelay?: number;
+  skipError?: boolean;
+  skipWarn?: boolean;
+  timeout?: number;
+};
+```
+
+#### Properties
+
+##### cacheTtl?
+
+```ts
+cacheTtl?: number;
+```
+
+Optional in-memory TTL cache (ms) for custom URL responses. `0` disables it.
+
+###### Default
+
+```ts
+0
+```
+
+##### debug?
+
+```ts
+debug?: boolean;
+```
+
+Set if console.debug is active
+
+###### Default
+
+```ts
+false
+```
+
+##### retries?
+
+```ts
+retries?: number;
+```
+
+Number of retries for transient network/HTTP errors.
+
+###### Default
+
+```ts
+2
+```
+
+##### retryDelay?
+
+```ts
+retryDelay?: number;
+```
+
+Base retry delay in milliseconds (exponential backoff).
+
+###### Default
+
+```ts
+300
+```
+
+##### skipError?
+
+```ts
+skipError?: boolean;
+```
+
+Skip method Errors
+If true, the error when getting data from the method is ignored and undefined is returned
+
+###### Default
+
+```ts
+false
+```
+
+##### skipWarn?
+
+```ts
+skipWarn?: boolean;
+```
+
+Skip warnings from methods
+
+###### Default
+
+```ts
+false
+```
+
+##### timeout?
+
+```ts
+timeout?: number;
+```
+
+Timeout in milliseconds for each HTTP request. `0` disables it.
+
+###### Default
+
+```ts
+15000
+```
+
+***
 
 ### CollectiumOpts
 

@@ -65,6 +65,29 @@ describe('Custom collector', () => {
 		expect(schema.success).toBe(true)
 	})
 
+	it('uses a custom get callback and reports missing url errors', async () => {
+		const custom = new Custom(
+			{
+				computed: {
+					get: async ({ config }) => ({ cached: config.cacheTtl, ok: true }),
+					schema: zod => zod.object({ cached: zod.number().optional(), ok: zod.boolean() }),
+				},
+			},
+			{ cacheTtl: 500, skipError: true, skipWarn: true },
+		)
+		await expect(custom.get()).resolves.toEqual({ computed: { cached: 500, ok: true } })
+
+		const missing = new Custom({ broken: {} }, { skipError: false, skipWarn: true })
+		await expect(missing.get()).rejects.toMatchObject({
+			message: 'GET_CUSTOM',
+			data: {
+				e: expect.objectContaining({
+					message: expect.stringContaining('requires a url or a get callback'),
+				}),
+			},
+		})
+	})
+
 	it('exposes zod from the shared validator', () => {
 		expect(typeof z.object).toBe('function')
 	})

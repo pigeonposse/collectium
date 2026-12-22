@@ -8,3 +8,4 @@ export { z, existsImageURL, existsURL, validateImageURL, validateURL } from './_
 export type { Zod, ZodAnyType, ZodInfer } from './_shared/validate'
 export { Sort } from './gh/filter/main'
 export type { SortDateType, SortNumberType, SortOpts, SortStringType, SortType, SortValue } from './gh/filter/main'
+export type { CollectiumConfig } from './_super/main'

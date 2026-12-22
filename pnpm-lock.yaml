@@ -412,6 +412,12 @@ importers:
         specifier: workspace:*
         version: link:../../core
 
+  packages/preset/npm:
+    devDependencies:
+      '@collectium/core':
+        specifier: workspace:*
+        version: link:../../core
+
 packages:
 
   '@antfu/install-pkg@2.1.0':

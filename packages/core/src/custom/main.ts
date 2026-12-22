@@ -5,16 +5,25 @@ import { z, type ZodAnyType } from '../_shared/validate'
 import { CollectiumSuper } from '../_super/main'
 
 import type { Response } from '../_shared/types'
-import type { SchemaFn } from '../_super/main'
+import type { CollectiumConfig, SchemaFn } from '../_super/main'
 
-type CustomContent = string | object
+export type CustomContent = string | object
+
+export type CustomGet = (params: { config: CollectiumConfig }) => Response<CustomContent>
 
 export type CustomOpts = {
 	[key in string]: {
-		url: string
+		/**
+		 * URL to fetch. Optional when `get` is provided.
+		 */
+		url?: string
 		fetchOpts?: RequestInit
 		schema?: SchemaFn
 		on?: (content: CustomContent) => Response<CustomContent>
+		/**
+		 * Custom async fetcher. Useful for collectors that aggregate several URLs.
+		 */
+		get?: CustomGet
 	}
 }
 
@@ -46,23 +55,30 @@ export class Custom extends CollectiumSuper<CustomOpts, ErrorID> {
 
 		for (const key in this.opts) {
 			const opt = this.opts[key]
-			const cacheTtl = this.config.cacheTtl || 0
-			const cached = cacheTtl > 0 ? this.#cache.get(opt.url) : undefined
-			let text = cached && cached.expires > Date.now() ? cached.text : undefined
+			let data: CustomContent
 
-			if (text === undefined) {
-				const response = await fetchWithRetry(opt.url, opt.fetchOpts, {
-					timeout: this.config.timeout,
-					retries: this.config.retries,
-					retryDelay: this.config.retryDelay,
-				})
-				if (!response.ok) throw new Error(`Custom request failed with status ${response.status}: ${opt.url}`)
-				text = await response.text()
-				if (cacheTtl > 0) this.#cache.set(opt.url, { expires: Date.now() + cacheTtl, text })
+			if (opt.get) {
+				data = await opt.get({ config: this.config })
+			} else {
+				if (!opt.url) throw new Error(`Custom option "${key}" requires a url or a get callback`)
+				const cacheTtl = this.config.cacheTtl || 0
+				const cached = cacheTtl > 0 ? this.#cache.get(opt.url) : undefined
+				let text = cached && cached.expires > Date.now() ? cached.text : undefined
+
+				if (text === undefined) {
+					const response = await fetchWithRetry(opt.url, opt.fetchOpts, {
+						timeout: this.config.timeout,
+						retries: this.config.retries,
+						retryDelay: this.config.retryDelay,
+					})
+					if (!response.ok)
+						throw new Error(`Custom request failed with status ${response.status}: ${opt.url}`)
+					text = await response.text()
+					if (cacheTtl > 0) this.#cache.set(opt.url, { expires: Date.now() + cacheTtl, text })
+				}
+
+				data = await getContent(text)
 			}
-
-			let data: CustomContent = text
-			data = await getContent(data)
 
 			const onRes = await opt.on?.(data)
 			if (onRes) data = onRes

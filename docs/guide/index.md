@@ -21,6 +21,7 @@
 | `@collectium/api`           | `packages/api`           | REST API apps using [Backan](https://backan.pigeonposse.com). |
 | `@collectium/builder`       | `packages/builder`       | Build JSON Schemas, OpenAPI definitions and binaries.         |
 | `@collectium/preset-github` | `packages/preset/github` | Opinionated preset for collecting GitHub repositories.        |
+| `@collectium/preset-npm`    | `packages/preset/npm`    | Preset for collecting NPM metadata, downloads and aggregates. |
 
 ## Requirements
 
@@ -112,6 +113,7 @@ HTTP requests use timeout + retry support (`config.timeout`, `config.retries`, `
 
 - [Core](/guide/core): `Collectium`, GitHub collectors, custom collectors and configuration.
 - [GitHub preset](/guide/preset/github): ready-to-use GitHub organization/user preset.
+- [NPM preset](/guide/preset/npm): collected registry metadata, downloads, series and aggregates.
 - [Check](/guide/check): validate local repository files against schemas.
 - [CLI](/guide/cli): commands, flags and configuration resolution.
 - [Library](/guide/lib): `collectium` umbrella package.

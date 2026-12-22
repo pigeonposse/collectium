@@ -9,6 +9,7 @@ Collect information from GitHub and other URLs in a completely customized way.
 - [`@collectium/cli`](https://collectium.pigeonposse.com/guide/cli)
 - [`collectium`](https://collectium.pigeonposse.com/guide/lib)
 - [`@collectium/preset-github`](https://collectium.pigeonposse.com/guide/preset/github)
+- [`@collectium/preset-npm`](https://collectium.pigeonposse.com/guide/preset/npm)
 
 ## Requirements
 

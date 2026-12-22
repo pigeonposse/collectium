@@ -1,0 +1,57 @@
+{
+	"name": "@collectium/preset-npm",
+	"version": "0.3.11",
+	"description": "NPM Preset for Collectium",
+	"keywords": [
+		"collectium",
+		"pigeonposse",
+		"pp",
+		"preset",
+		"npm"
+	],
+	"homepage": "https://collectium.pigeonposse.com/guide/preset/npm",
+	"bugs": {
+		"url": "https://github.com/pigeonposse/collectium/issues",
+		"email": "dev@pigeonposse.com"
+	},
+	"repository": {
+		"type": "https",
+		"url": "https://github.com/pigeonposse/collectium/",
+		"directory": "packages/preset/npm"
+	},
+	"funding": {
+		"type": "individual",
+		"url": "https://pigeonposse.com/?popup=donate"
+	},
+	"license": "GPL-3.0",
+	"author": {
+		"name": "Angelo",
+		"email": "angelo@pigeonposse.com",
+		"url": "https://github.com/angelespejo"
+	},
+	"type": "module",
+	"main": "./dist/main.mjs",
+	"module": "./dist/main.mjs",
+	"types": "./dist/main.d.ts",
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "unbuild",
+		"dev": "tsx examples/main.ts",
+		"test": "pnpm test:unit",
+		"test:unit": "vitest run src",
+		"test:coverage": "vitest run src --coverage --coverage.thresholds.lines=80 --coverage.thresholds.functions=75 --coverage.thresholds.branches=65 --coverage.thresholds.statements=80 --coverage.reporter=text --coverage.reporter=json-summary",
+		"dev:watch": "tsx watch examples/main.ts"
+	},
+	"peerDependencies": {
+		"@collectium/core": "workspace:*"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	},
+	"devDependencies": {
+		"@collectium/core": "workspace:*"
+	}
+}

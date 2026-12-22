@@ -98,6 +98,19 @@ const collectium = new Collectium({
 
 Custom responses are parsed as JSON first, then YAML and TOML when possible. Plain text is returned as a string.
 
+For aggregated or multi-request collectors, provide an async `get` callback instead of a `url`. It receives the resolved `config` and its return value is still validated by `schema` and transformed by `on`:
+
+```ts
+const collectium = new Collectium({
+	custom: {
+		summary: {
+			get: async ({ config }) => ({ cacheTtl: config.cacheTtl ?? 0, items: [] }),
+			schema: z => z.object({ cacheTtl: z.number(), items: z.array(z.string()) }),
+		},
+	},
+})
+```
+
 ## Sorting results
 
 `collectium.github.filter(index)` returns a `Sort` helper for the repository array:

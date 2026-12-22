@@ -187,6 +187,46 @@ await build({
 })
 ```
 
+## NPM package metadata and downloads
+
+```ts
+// collectium.config.ts
+import setNpmPreset from '@collectium/preset-npm'
+
+export default setNpmPreset({
+	users: ['pigeonposse'],
+	scopes: ['collectium'],
+	packages: ['collectium'],
+	period: 'last-month',
+	includeSeries: true,
+})
+```
+
+Combine GitHub and NPM presets in a single Collectium configuration:
+
+```ts
+import setGithubPreset from '@collectium/preset-github'
+import setNpmPreset from '@collectium/preset-npm'
+
+const github = setGithubPreset({ user: 'pigeonposse', userType: 'org' })
+
+export default setNpmPreset(
+	{ packages: ['collectium'], period: 'last-week' },
+	{ github: github.github, config: github.config },
+)
+```
+
+Expose it through the API (`GET /custom`):
+
+```ts
+import { createApp } from '@collectium/api/standard'
+import { Collectium } from '@collectium/core'
+import setNpmPreset from '@collectium/preset-npm'
+
+const collectium = new Collectium(setNpmPreset({ packages: ['collectium'] }))
+export default createApp({ collectium })
+```
+
 ## GitHub Actions with secrets
 
 ```yaml
