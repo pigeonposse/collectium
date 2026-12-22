@@ -125,6 +125,46 @@ describe('Checker', () => {
 		expect(exitMock).not.toHaveBeenCalled()
 	})
 
+	it('validates without exiting and returns structured results', async () => {
+		const { writeFile } = await import('node:fs/promises')
+		const { join } = await import('node:path')
+		await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'demo', version: '1.0.0' }))
+		const checker = new Checker(
+			makePresetConfig({
+				package: {
+					input: 'package.json',
+					schema: zod => zod.object({ name: zod.string(), version: zod.string() }),
+				},
+				readme: 'README.md',
+				missing: { input: 'missing.json', schema: zod => zod.object({ required: zod.string() }) },
+			}),
+		)
+		const valid = await checker.validate('demo', { cwd: dir })
+		expect(valid.valid).toBe(false)
+		expect(valid.entries).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ key: 'package', valid: true }),
+				expect.objectContaining({ key: 'readme', valid: true, skipped: true }),
+				expect.objectContaining({ key: 'missing', valid: false }),
+			]),
+		)
+		expect(valid.errors).toHaveLength(1)
+
+		await writeFile(join(dir, 'valid.json'), JSON.stringify({ required: 'yes' }))
+		const validChecker = new Checker(
+			makePresetConfig({
+				missing: { input: 'valid.json', schema: zod => zod.object({ required: zod.string() }) },
+			}),
+		)
+		await expect(validChecker.validate('demo', { cwd: dir })).resolves.toMatchObject({
+			valid: true,
+			errors: [],
+		})
+		const unknown = await validChecker.validate('unknown', { cwd: dir })
+		expect(unknown.valid).toBe(false)
+		expect(unknown.errors[0]).toContain('Nothing to check')
+	})
+
 	it('surfaces non-JSON content as validation failures', async () => {
 		const { writeFile } = await import('node:fs/promises')
 		const { join } = await import('node:path')

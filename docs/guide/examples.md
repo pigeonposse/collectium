@@ -140,6 +140,65 @@ const collectium = new Collectium({
 const { preset } = await collectium.get()
 ```
 
+## Gitea repositories
+
+```ts
+import { defineConfig } from '@collectium/core'
+import setGiteaPreset from '@collectium/preset-gitea'
+
+export default defineConfig({
+	preset: {
+		gitea: setGiteaPreset({
+			url: 'https://gitea.example.com',
+			user: 'acme',
+			userType: 'org',
+			repoSource: 'org',
+			visibility: 'public',
+			repos: ['collectium'],
+			token: process.env.GITEA_TOKEN,
+			configMode: 'loose',
+		}),
+	},
+	config: { skipError: true, skipWarn: true },
+})
+```
+
+## Expose Collectium through MCP
+
+```ts
+// collectium.mcp.config.ts
+import { defineMcpConfig } from '@collectium/mcp'
+import setGithubPreset from '@collectium/preset-github'
+import setNpmPreset from '@collectium/preset-npm'
+
+export default defineMcpConfig({
+	preset: {
+		github: setGithubPreset({
+			user: 'pigeonposse',
+			userType: 'org',
+			repoSource: 'org',
+			token: process.env.GITHUB_TOKEN,
+		}),
+		npm: setNpmPreset({ packages: ['collectium'] }),
+	},
+	config: { skipError: true, skipWarn: true },
+	mcp: {
+		docsDir: './docs',
+		schemasDir: './build',
+		cache: { local: './build/data.json' },
+		checkRoots: ['.'],
+	},
+})
+```
+
+```bash
+# Stdio for local LLM clients
+npx @collectium/mcp --config ./collectium.mcp.config.ts
+
+# Streamable HTTP protected by a token
+COLLECTIUM_MCP_AUTH_TOKEN=change-me npx @collectium/mcp --transport http --port 3000
+```
+
 ## Custom URLs with schemas, callbacks and caching
 
 ```ts

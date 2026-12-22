@@ -17,10 +17,12 @@
 | `@collectium/core`             | `packages/core`             | Provider-agnostic orchestrator, preset contract, custom URL collector, shared fetch/Zod/sort helpers. |
 | `@collectium/api`              | `packages/api`              | REST API apps using [Backan](https://backan.pigeonposse.com).                                         |
 | `@collectium/builder`          | `packages/builder`          | Build JSON Schemas, OpenAPI definitions and binaries.                                                 |
+| `@collectium/mcp`              | `packages/mcp`              | MCP server (stdio/HTTP/SSE) for LLM clients.                                                          |
 | `@collectium/check`            | `packages/check`            | Validate local files against preset content schemas.                                                  |
 | `@collectium/cli`              | `packages/cli`              | Command line interface (`collectium` binary).                                                         |
 | `collectium`                   | `packages/lib`              | Umbrella package: re-exports core/check and ships the CLI.                                            |
 | `@collectium/preset-github`    | `packages/preset/github`    | GitHub repositories, users, files, releases, filters and config schema.                               |
+| `@collectium/preset-gitea`     | `packages/preset/gitea`     | Gitea repositories, files, releases, filters and config schema.                                       |
 | `@collectium/preset-npm`       | `packages/preset/npm`       | npm metadata, downloads, series and aggregates.                                                       |
 | `@collectium/preset-dockerhub` | `packages/preset/dockerhub` | Docker Hub repositories, tags, pulls and stars.                                                       |
 | `@collectium/preset-packagist` | `packages/preset/packagist` | Packagist/Composer metadata and downloads.                                                            |
@@ -116,6 +118,7 @@ console.dir(data.preset.github, { depth: Infinity })
 Collectium options
 ├── preset{} ──► provider presets ──► normalized data + Zod schemas
 │     ├── github    → GitHub REST/GraphQL (native fetch)
+│     ├── gitea     → Gitea REST API v1 (native fetch)
 │     ├── npm       → registry.npmjs.org + api.npmjs.org
 │     ├── dockerhub → hub.docker.com/v2
 │     ├── packagist → repo.packagist.org + packagist.org
@@ -154,6 +157,8 @@ HTTP requests use shared timeout + retry support (`config.timeout`, `config.retr
 - [Migration to 1.0](/guide/migration): breaking changes from the 0.x embedded GitHub API.
 - [Core](/guide/core): `Collectium`, preset contract, custom collectors and configuration.
 - [GitHub preset](/guide/preset/github): repositories, filters, branches, hooks and config schema.
+- [Gitea preset](/guide/preset/gitea): repositories, filters, branches, hooks and config schema for Gitea.
+- [MCP server](/guide/mcp): expose presets, schemas, docs and cache to LLM clients (Claude, Cursor, ...).
 - [NPM preset](/guide/preset/npm): registry metadata, downloads, series and aggregates.
 - [Docker Hub preset](/guide/preset/dockerhub), [Packagist preset](/guide/preset/packagist), [PyPI preset](/guide/preset/pypi), [crates.io preset](/guide/preset/crates), [WordPress preset](/guide/preset/wordpress).
 - [Check](/guide/check): validate local repository files against content schemas.

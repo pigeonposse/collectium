@@ -93,12 +93,11 @@ const setStringArray = (value: Any, fallback?: string[]) => {
 }
 
 const deriveConfigFromPackage = (data: Any, opts: { customType?: string[] }): Any => {
-	if (!data.content) data.content = {}
+	const pkgContent = data.content?.package?.content
+	const composerContent = data.content?.composer?.content
+	if (!data.content || (!pkgContent && !composerContent)) return data
 
-	if (
-		!data.content.config?.content &&
-		(setString(data.content.package?.content?.name) || setString(data.content.composer?.content?.name))
-	) {
+	if (!data.content.config?.content && (setString(pkgContent?.name) || setString(composerContent?.name))) {
 		const pkg = data.content.package?.content || {}
 		const composer = data.content.composer?.content || {}
 		const noConfig = setBool(pkg.extra?.config) === false

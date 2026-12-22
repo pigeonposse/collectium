@@ -87,6 +87,7 @@ The release workflow (`.github/workflows/release.yml`) builds, tests, versions a
 
 - `NPM_ACCESS_TOKEN` is required by the release workflow and the manual `Publish npm packages` workflow (façade for republishing or recovering a failed release).
 - `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are required only by the documentation deployment workflow (Wrangler is pinned to `4.176.2` by the action input; no global install is performed).
+- `@collectium/mcp`: tokens are read from server config/environment (`GITHUB_TOKEN`, `GITEA_TOKEN`), never from tool arguments; wrapper results and `list_presets` mask sensitive keys; `check_project` is restricted to configured `checkRoots`; `query_cached_data` and resource roots come only from server configuration; HTTP/SSE binds to `127.0.0.1` by default and supports bearer-token auth. Configure the Gitea URL server-side to avoid SSRF through arbitrary URLs.
 - `GITHUB_TOKEN` is provided automatically by GitHub Actions; each workflow declares the minimal `permissions` it needs. `COLLECTIUM_GH_TOKEN` (or any custom token) can be used by consumers' own workflows for private repositories.
 - Application code should receive tokens via environment variables (for example `process.env.GITHUB_TOKEN`). Tokens are masked in `debug` output by Collectium.
 - Rotate any credential immediately if it is accidentally committed.

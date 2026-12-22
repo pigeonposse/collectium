@@ -18,6 +18,22 @@ type Content = ContentSchemaMap
 type CollectiumOptsPath = string
 export type CheckOpts = CollectiumOpts | CollectiumOptsPath
 
+export type CheckEntryResult = {
+	key: string
+	path?: string
+	valid: boolean
+	skipped?: boolean
+	error?: string
+}
+
+export type CheckValidationResult = {
+	preset: string
+	cwd: string
+	valid: boolean
+	entries: CheckEntryResult[]
+	errors: string[]
+}
+
 /**
  * Checker class to validate schemas against specified content files.
  *
@@ -109,5 +125,66 @@ export class Checker {
 			return undefined
 		}
 		await this.#execute(readeadFiles, dir)
+	}
+
+	/**
+	 * Validate files without printing or exiting the process. Useful for tools/APIs.
+	 *
+	 * @param   {string}                      id   - Preset ID.
+	 * @param   {object}                      [opts] - Options.
+	 * @param   {string}                      [opts.cwd] - Working directory.
+	 * @returns {Promise<CheckValidationResult>}       Structured validation result.
+	 */
+	async validate(id: string, opts?: { cwd?: string }): Promise<CheckValidationResult> {
+		const dir = opts?.cwd || cwd()
+		const entries: CheckEntryResult[] = []
+		const errors: string[] = []
+		const content = await this.#getContent(id)
+		if (!content) {
+			errors.push(`Nothing to check for preset "${id}"`)
+			return { preset: id, cwd: dir, valid: false, entries, errors }
+		}
+
+		for (const key of Object.keys(content)) {
+			const file = content[key]
+			const isObj = typeof file !== 'string' && !Array.isArray(file)
+			const entry = isObj ? (file as Exclude<ContentEntry, string | string[]>) : undefined
+			const input = entry ? entry.input : (file as string | string[])
+			const paths = typeof input === 'string' ? [input] : input
+			const schemaFn = entry?.schema
+			const schema = schemaFn ? await schemaFn(z) : undefined
+			if (!schema) {
+				entries.push({ key, valid: true, skipped: true })
+				continue
+			}
+
+			const localPaths = await globby(paths, { dot: true, onlyFiles: true, cwd: dir })
+			if (localPaths.length === 0) {
+				try {
+					schema.parse(undefined)
+					entries.push({ key, valid: true })
+				} catch (error) {
+					const message = fromError(error).message
+					entries.push({ key, valid: false, error: message })
+					errors.push(`${key}: ${message}`)
+				}
+				continue
+			}
+
+			for (const path of localPaths) {
+				try {
+					const data = await getContent(await readFile(join(dir, path), 'utf-8'))
+					schema.parse(data)
+					entries.push({ key, path, valid: true })
+				} catch (error) {
+					const message = fromError(error).message
+					entries.push({ key, path, valid: false, error: message })
+					errors.push(`${key}: ${message}`)
+				}
+				break
+			}
+		}
+
+		return { preset: id, cwd: dir, valid: errors.length === 0, entries, errors }
 	}
 }

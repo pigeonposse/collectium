@@ -1,0 +1,76 @@
+{
+	"name": "@collectium/mcp",
+	"version": "0.3.13",
+	"description": "Model Context Protocol server for Collectium",
+	"keywords": [
+		"collectium",
+		"pigeonposse",
+		"pp",
+		"mcp",
+		"ai",
+		"llm"
+	],
+	"homepage": "https://collectium.pigeonposse.com/guide/mcp",
+	"bugs": {
+		"url": "https://github.com/pigeonposse/collectium/issues",
+		"email": "dev@pigeonposse.com"
+	},
+	"repository": {
+		"type": "https",
+		"url": "https://github.com/pigeonposse/collectium/",
+		"directory": "packages/mcp"
+	},
+	"funding": {
+		"type": "individual",
+		"url": "https://pigeonposse.com/?popup=donate"
+	},
+	"license": "GPL-3.0",
+	"author": {
+		"name": "Angelo",
+		"email": "angelo@pigeonposse.com",
+		"url": "https://github.com/angelespejo"
+	},
+	"type": "module",
+	"exports": {
+		".": {
+			"types": "./dist/main.d.ts",
+			"import": "./dist/main.mjs"
+		}
+	},
+	"main": "./dist/main.mjs",
+	"module": "./dist/main.mjs",
+	"types": "./dist/main.d.ts",
+	"bin": {
+		"collectium-mcp": "./dist/bin.mjs"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "unbuild",
+		"dev": "tsx src/bin.ts",
+		"test": "pnpm test:unit",
+		"test:unit": "vitest run src",
+		"test:coverage": "vitest run src --coverage --coverage.thresholds.lines=70 --coverage.thresholds.functions=70 --coverage.thresholds.branches=55 --coverage.thresholds.statements=65 --coverage.reporter=text --coverage.reporter=json-summary",
+		"dev:watch": "tsx watch src/bin.ts"
+	},
+	"dependencies": {
+		"@collectium/core": "workspace:*",
+		"@collectium/check": "workspace:*",
+		"@collectium/preset-crates": "workspace:*",
+		"@collectium/preset-dockerhub": "workspace:*",
+		"@collectium/preset-gitea": "workspace:*",
+		"@collectium/preset-github": "workspace:*",
+		"@collectium/preset-npm": "workspace:*",
+		"@collectium/preset-packagist": "workspace:*",
+		"@collectium/preset-pypi": "workspace:*",
+		"@collectium/preset-wordpress": "workspace:*",
+		"@modelcontextprotocol/sdk": "~1.32.3",
+		"jiti": "~2.7.0",
+		"zod": "~4.6.7"
+	},
+	"publishConfig": {
+		"access": "public",
+		"registry": "https://registry.npmjs.org/"
+	}
+}

@@ -37,7 +37,7 @@
 	"scripts": {
 		"+": "pnpm -F",
 		".": "dovenv",
-		"build": "pnpm + core build && pnpm + check build && pnpm + cli build && pnpm + collectium build && pnpm + api build && pnpm + builder build && pnpm -r --workspace-concurrency=1 --filter '@collectium/preset*' build",
+		"build": "pnpm + core build && pnpm + check build && pnpm + cli build && pnpm + collectium build && pnpm + api build && pnpm + builder build && pnpm -r --workspace-concurrency=1 --filter '@collectium/preset*' build && pnpm + mcp build",
 		"build-assets": "dovenv docs generate-assets --flag=\"--preset minimal\" --flag=\"docs/public/logo.png\"",
 		"build-docs": "dovenv predocs && dovenv docs build",
 		"dev:docs": "dovenv docs dev",

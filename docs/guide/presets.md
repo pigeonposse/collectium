@@ -28,6 +28,7 @@ const result = await collectium.get()
 | Preset        | Package                        | Collects                                                                  |
 | ------------- | ------------------------------ | ------------------------------------------------------------------------- |
 | GitHub        | `@collectium/preset-github`    | Repositories, files, releases, users, funding, teams, config schema.      |
+| Gitea         | `@collectium/preset-gitea`     | Repositories, files, releases, users/orgs, config schema (REST v1).       |
 | npm           | `@collectium/preset-npm`       | Package metadata, downloads, series, totals, maintainer/scope aggregates. |
 | Docker Hub    | `@collectium/preset-dockerhub` | Repositories, tags, pulls, stars, namespace aggregates.                   |
 | Packagist     | `@collectium/preset-packagist` | Composer metadata, versions, downloads, search.                           |

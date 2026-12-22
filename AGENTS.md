@@ -10,7 +10,9 @@ Este repositorio es un monorepo pnpm de herramientas para recolectar informació
 - `packages/lib`: `collectium` (paraguas: reexporta core/check y expone el binario).
 - `packages/api`: `@collectium/api` (apps REST standard/local/sqlite con Backan; rutas `/all`, `/preset/:id`, `/custom`).
 - `packages/builder`: `@collectium/builder` (JSON Schema, OpenAPI, binarios).
+- `packages/mcp`: `@collectium/mcp` (servidor MCP stdio/HTTP/SSE para exponer presets, schemas, docs y caché a clientes LLM).
 - `packages/preset/github`: `@collectium/preset-github` (colector GitHub propio con fetch nativo, filtros, hooks y schema de configuración).
+- `packages/preset/gitea`: `@collectium/preset-gitea` (colector Gitea REST v1 con fetch nativo, filtros, hooks y schema de configuración).
 - `packages/preset/npm`: `@collectium/preset-npm` (preset NPM: metadatos, descargas, series y agregados).
 - `packages/preset/dockerhub`: `@collectium/preset-dockerhub` (repositorios, tags, pulls y estrellas de Docker Hub).
 - `packages/preset/packagist`: `@collectium/preset-packagist` (metadatos y descargas de Packagist/Composer).

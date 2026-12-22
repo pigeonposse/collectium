@@ -78,6 +78,17 @@ const preset = {
 
 For `@collectium/preset-github`, the content keys are `config`, `package`, `readme`, `composer`, `security`, `contributing`, `support`, `codeOfConduct`, `logo` and `banner`. Disable entries with the preset `content: { key: false }` option or override paths with `contentInputs`.
 
+## Programmatic validation without exiting
+
+`Checker.run(id, opts)` prints results and exits on validation errors, which is ideal for CI. For agents/APIs (including `@collectium/mcp` `check_project`), use `Checker.validate(id, opts)`:
+
+```ts
+const result = await checker.validate('github', { cwd: process.cwd() })
+// { preset, cwd, valid, entries: [{ key, path?, valid, skipped?, error? }], errors }
+```
+
+`validate` never writes to stdout/stderr, never exits and returns a structured result.
+
 ## CLI integration
 
 The `collectium` CLI exposes this checker:

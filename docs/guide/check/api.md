@@ -57,10 +57,126 @@ run(id: string, opts?: {
 
 `Promise`\<`undefined`\>
 
+##### validate()
+
+```ts
+validate(id: string, opts?: {
+  cwd?: string;
+}): Promise<CheckValidationResult>;
+```
+
+Validate files without printing or exiting the process. Useful for tools/APIs.
+
+###### Parameters
+
+| Parameter | Type | Description |
+| ------ | ------ | ------ |
+| `id` | `string` | Preset ID. |
+| `opts?` | \{ `cwd?`: `string`; \} | Options. |
+| `opts.cwd?` | `string` | Working directory. |
+
+###### Returns
+
+`Promise`\<[`CheckValidationResult`](#checkvalidationresult)\>
+
+Structured validation result.
+
 ## Type Aliases
+
+### CheckEntryResult
+
+```ts
+type CheckEntryResult = {
+  error?: string;
+  key: string;
+  path?: string;
+  skipped?: boolean;
+  valid: boolean;
+};
+```
+
+#### Properties
+
+##### error?
+
+```ts
+error?: string;
+```
+
+##### key
+
+```ts
+key: string;
+```
+
+##### path?
+
+```ts
+path?: string;
+```
+
+##### skipped?
+
+```ts
+skipped?: boolean;
+```
+
+##### valid
+
+```ts
+valid: boolean;
+```
+
+***
 
 ### CheckOpts
 
 ```ts
 type CheckOpts = CollectiumOpts | CollectiumOptsPath;
+```
+
+***
+
+### CheckValidationResult
+
+```ts
+type CheckValidationResult = {
+  cwd: string;
+  entries: CheckEntryResult[];
+  errors: string[];
+  preset: string;
+  valid: boolean;
+};
+```
+
+#### Properties
+
+##### cwd
+
+```ts
+cwd: string;
+```
+
+##### entries
+
+```ts
+entries: CheckEntryResult[];
+```
+
+##### errors
+
+```ts
+errors: string[];
+```
+
+##### preset
+
+```ts
+preset: string;
+```
+
+##### valid
+
+```ts
+valid: boolean;
 ```

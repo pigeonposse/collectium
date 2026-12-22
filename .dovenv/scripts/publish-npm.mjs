@@ -10,6 +10,7 @@ const PACKAGE_DIRS = [
 	'packages/check',
 	'packages/cli',
 	'packages/preset/github',
+	'packages/preset/gitea',
 	'packages/preset/npm',
 	'packages/preset/dockerhub',
 	'packages/preset/packagist',
@@ -19,6 +20,7 @@ const PACKAGE_DIRS = [
 	'packages/api',
 	'packages/builder',
 	'packages/lib',
+	'packages/mcp',
 ]
 
 const run = (command, args, opts = {}) => {

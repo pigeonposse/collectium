@@ -321,7 +321,7 @@ export class GitHubRepo extends GitHubSuper {
 				}
 			}
 
-			return res
+			return Object.keys(res).length ? res : undefined
 		} catch (e) {
 			this.setError({
 				id: this.ERROR_ID.GET_REPO_CONTENT,
