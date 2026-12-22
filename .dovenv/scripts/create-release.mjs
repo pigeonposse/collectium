@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -11,31 +11,70 @@ if (!version) {
 }
 
 const tag = `collectium@${version}`
+const extractSection = (file, version) => {
+	if (!existsSync(file)) return
+	const lines = readFileSync(file, 'utf8').split(/\r?\n/)
+	const start = lines.findIndex(line => line.trim() === `## ${version}`)
+	if (start === -1) return
+	const rest = lines.slice(start + 1)
+	const end = rest.findIndex(line => /^##\s/.test(line))
+	const section = (end === -1 ? rest : rest.slice(0, end)).join('\n').trim()
+	return section || undefined
+}
+
+const isDependencyOnly = section =>
+	section.split('\n').every(line => {
+		const trimmed = line.trim()
+		return (
+			!trimmed ||
+			trimmed.startsWith('### ') ||
+			trimmed.startsWith('- Updated dependencies') ||
+			trimmed.startsWith('@collectium/') ||
+			trimmed.startsWith('- @collectium/')
+		)
+	})
+
+const extractChangelog = version => {
+	const dirs = [
+		...(existsSync('packages') ? readdirSync('packages').map(name => `packages/${name}`) : []),
+		...(existsSync('packages/preset') ? readdirSync('packages/preset').map(name => `packages/preset/${name}`) : []),
+	]
+	const sections = []
+	const seen = new Set()
+
+	for (const dir of dirs) {
+		const section = extractSection(join(dir, 'CHANGELOG.md'), version)
+		if (!section || isDependencyOnly(section) || seen.has(section)) continue
+		seen.add(section)
+		sections.push(section)
+	}
+
+	if (sections.length) return sections.join('\n\n')
+
+	for (const dir of dirs) {
+		const section = extractSection(join(dir, 'CHANGELOG.md'), version)
+		if (section) return section
+	}
+	return `Release ${tag}.`
+}
+
+const notes = extractChangelog(version)
+if (process.env.RELEASE_DRY_RUN === 'true') {
+	console.log(notes)
+	process.exit(0)
+}
+
 const existing = spawnSync('gh', ['release', 'view', tag], { stdio: 'ignore' })
 if (existing.status === 0) {
 	console.log(`GitHub release ${tag} already exists`)
 	process.exit(0)
 }
 
-const extractChangelog = version => {
-	const changelogPath = join(process.cwd(), 'packages/lib/CHANGELOG.md')
-	if (!existsSync(changelogPath)) return `Release ${tag}.`
-
-	const lines = readFileSync(changelogPath, 'utf8').split(/\r?\n/)
-	const start = lines.findIndex(line => line.trim() === `## ${version}`)
-	if (start === -1) return `Release ${tag}.`
-
-	const rest = lines.slice(start + 1)
-	const end = rest.findIndex(line => /^##\s/.test(line))
-	const notes = (end === -1 ? rest : rest.slice(0, end)).join('\n').trim()
-	return notes || `Release ${tag}.`
-}
-
 const tempDir = mkdtempSync(join(tmpdir(), 'collectium-release-'))
 const notesPath = join(tempDir, 'notes.md')
 
 try {
-	writeFileSync(notesPath, extractChangelog(version))
+	writeFileSync(notesPath, notes)
 
 	const target = process.env.RELEASE_TARGET?.trim()
 	const args = ['release', 'create', tag, '--title', tag, '--notes-file', notesPath]
