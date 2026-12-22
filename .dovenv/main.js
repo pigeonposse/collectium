@@ -65,6 +65,8 @@ export default defineConfig(
 
 			return {
 				llms: { hostname: utils.pkg.extra?.docsURL },
+				// Disable Twoslash so docs builds do not depend on the legacy TypeScript compiler API (TS7 native).
+				twoslash: false,
 				vitepress: {
 					ignoreDeadLinks: true,
 					themeConfig: { outline: { level: [2, 3] } },

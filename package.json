@@ -56,8 +56,9 @@
 		"test:ws-check": "dovenv check --silent",
 		"test:ws-transform": "dovenv transform --silent",
 		"dev": "pnpm dev:docs",
-		"docs:links": "node scripts/check-docs-links.mjs",
-		"test:coverage": "pnpm -r --if-present run test:coverage"
+		"docs:links": "node .dovenv/scripts/check-docs-links.mjs",
+		"test:coverage": "pnpm -r --if-present run test:coverage",
+		"preinstall": "pnpm run security:audit"
 	},
 	"devDependencies": {
 		"@changesets/changelog-github": "~2.0.1",

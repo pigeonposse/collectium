@@ -41,6 +41,7 @@ pnpm install --frozen-lockfile
 | `pnpm security:fix`      | `pnpm audit --fix` followed by `pnpm install --no-frozen-lockfile`.                                               |
 | `pnpm verify`            | Typecheck + build + coverage + lint + format check + docs links + production audit.                               |
 | `pnpm build-assets`      | Generates documentation assets with dovenv.                                                                       |
+| `pnpm preinstall`        | Runs `pnpm run security:audit` (`pnpm audit --prod`) before installs.                                             |
 | `pnpm prepare`           | Installs/refreshes Husky hooks.                                                                                   |
 
 Per-package development:
@@ -126,10 +127,10 @@ Each package uses Vitest (`vitest run src`) with real unit tests for collectors,
 
 To keep dev tooling secure and compatible without forking packages:
 
-- `stubs/dovenv-eslint-config` is wired through `overrides` as `@dovenv/eslint-config` so the legacy ESLint dependency tree is not installed (the repository lints with oxlint).
-- `patches/typedoc@0.28.20.patch` lets TypeDoc 0.28 use the TypeScript 6 compatibility API and the minimatch v11 API.
-- `patches/@dovenv__convert@1.6.2.patch` adapts Dovenv's conversion helper to TypeDoc 0.28's `pages` API and markdown output.
-- `patches/openapi-typescript@7.6.1.patch` makes `openapi-typescript` use `@typescript/typescript6` under TypeScript 7.
+- `.dovenv/stubs/dovenv-eslint-config` is wired through `overrides` as `@dovenv/eslint-config` so the legacy ESLint dependency tree is not installed (the repository lints with oxlint).
+- `.dovenv/patches/typedoc@0.28.20.patch` lets TypeDoc 0.28 use the TypeScript 6 compatibility API and the minimatch v11 API.
+- `.dovenv/patches/@dovenv__convert@1.6.2.patch` adapts Dovenv's conversion helper to TypeDoc 0.28's `pages` API and markdown output.
+- `.dovenv/patches/openapi-typescript@7.13.0.patch` makes `openapi-typescript` use `@typescript/typescript6` under TypeScript 7.
 
 Run `pnpm install` after changing any patch. Patches are part of the lockfile (`patchedDependencies`) and must be reviewed like code.
 

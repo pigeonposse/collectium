@@ -3,6 +3,11 @@ packages:
     - packages/preset/*
 
 minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+    - '@backan/builder@0.2.10'
+    - '@backan/core@0.2.10'
+    - '@backan/server@0.2.10'
+    - backan@0.2.10
 
 allowBuilds:
     esbuild: true
@@ -15,7 +20,7 @@ overrides:
     '@babel/plugin-transform-modules-systemjs@>=7.12.0 <=7.29.3': ^7.29.4
     '@babel/runtime@<7.26.10': '^7.28.3'
     '@fastify/busboy@<3.2.2': ^3.2.2
-    '@dovenv/eslint-config': 'link:./stubs/dovenv-eslint-config'
+    '@dovenv/eslint-config': 'link:./.dovenv/stubs/dovenv-eslint-config'
     '@hono/node-server': '^2.1.13'
     '@hono/zod-openapi': '~1.6.4'
     '@dovenv/utils>zod': '~4.6.7'
@@ -29,6 +34,7 @@ overrides:
     brace-expansion@>=4.0.0 <5.0.12: ^5.0.12
     browserslist@<=4.28.6: ^4.28.7
     colord@<2.9.4: ^2.9.4
+    'compressing': '^2.1.6'
     'cross-spawn': '^7.1.2'
     css-what@>=2.0.0 <8.1.0: ^8.1.0
     deepmerge-ts@<8.0.0: ^8.0.0
@@ -87,6 +93,9 @@ overrides:
 peerDependencyRules:
     allowedVersions:
         'typedoc>typescript': '7'
+        '@hono/zod-openapi>hono': '>=4.10.0'
+        '@hono/zod-validator>hono': '>=4.11.2'
+        '@hono/swagger-ui>hono': '>=4.0.0'
         'unbuild>typescript': '7'
         'openapi-typescript>typescript': '7'
         '@volar/typescript>typescript': '7'
@@ -95,7 +104,9 @@ peerDependencyRules:
         'twoslash-vue>typescript': '7'
         'vitepress-plugin-llmstxt>vitepress': '>=2.0.0-alpha.0'
 
+patchesDir: .dovenv/patches
+
 patchedDependencies:
-    '@dovenv/convert@1.6.2': patches/@dovenv__convert@1.6.2.patch
-    openapi-typescript@7.6.1: patches/openapi-typescript@7.6.1.patch
-    typedoc@0.28.20: patches/typedoc@0.28.20.patch
+    '@dovenv/convert@1.6.2': .dovenv/patches/@dovenv__convert@1.6.2.patch
+    openapi-typescript@7.13.0: .dovenv/patches/openapi-typescript@7.13.0.patch
+    typedoc@0.28.20: .dovenv/patches/typedoc@0.28.20.patch

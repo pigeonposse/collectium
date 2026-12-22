@@ -8,10 +8,10 @@ Collectium follows a supply-chain-first dependency policy. This page documents t
 - **Semver ranges:** direct dependencies use `~` (patch updates within the same minor), while workspace packages use `workspace:*`.
 - **Release age gate:** `minimumReleaseAge: 1440` (24 hours) is set in `pnpm-workspace.yaml`. Newly published versions must have been on the registry for at least one day before pnpm will resolve them, reducing exposure to compromised releases.
 - **Build script allow-list:** `allowBuilds` in `pnpm-workspace.yaml` only permits `esbuild`, `sharp` and `workerd`. Any new dependency that needs a lifecycle script must be explicitly allowed after review.
-- **Overrides:** `overrides` in `pnpm-workspace.yaml` pins patched transitive versions for known advisories and replaces the legacy `@dovenv/eslint-config` dependency with the local `stubs/dovenv-eslint-config` stub (no ESLint tree installed). Update advisories with `pnpm audit --fix` and commit the resulting `pnpm-workspace.yaml` and `pnpm-lock.yaml`.
-- **Patches:** `patches/` keeps TypeDoc, Dovenv's conversion helper and `openapi-typescript` compatible with TypeScript 7 and minimatch v11. `pnpm audit` (including dev dependencies) is clean with these patches.
+- **Overrides:** `overrides` in `pnpm-workspace.yaml` pins patched transitive versions for known advisories and replaces the legacy `@dovenv/eslint-config` dependency with the local `.dovenv/stubs/dovenv-eslint-config` stub (no ESLint tree installed). Update advisories with `pnpm audit --fix` and commit the resulting `pnpm-workspace.yaml` and `pnpm-lock.yaml`.
+- **Patches:** `.dovenv/patches/` keeps TypeDoc, Dovenv's conversion helper and `openapi-typescript` compatible with TypeScript 7 and minimatch v11. `pnpm audit` (including dev dependencies) is clean with these patches.
 - **Release age + policy consideration:** `trustPolicy: no-downgrade` was evaluated, but pnpm rejects the current @dovenv/@structium packages' trust metadata; keep `minimumReleaseAge` and the lockfile review process until upstream publishes refreshed trust metadata.
-- **Audit scripts:** `pnpm security:audit` runs `pnpm audit --prod`; `pnpm verify` includes it.
+- **Audit scripts:** `pnpm security:audit` runs `pnpm audit --prod`; `pnpm preinstall` runs it automatically before installs and `pnpm verify` includes it.
 - **No secrets in the repository:** GitHub tokens, API keys and credentials must come from environment variables or GitHub Secrets. Never commit `.env` files (they are gitignored).
 
 ## Checking vulnerabilities
@@ -32,7 +32,7 @@ If an advisory is reported:
 
 `pnpm audit --fix` uses the `override` strategy by default. `pnpm audit --fix=update` can be used to re-resolve ranges through normal dependency updates instead.
 
-**Patched tooling:** `typedoc` 0.28.20, `typedoc-plugin-markdown` 4.14.1, `minimatch` 11 and the compatibility patches in `patches/` are verified by `pnpm predocs`, `pnpm build-docs` and `pnpm audit`. Re-run both audits after changing any override or patch.
+**Patched tooling:** `typedoc` 0.28.20, `typedoc-plugin-markdown` 4.14.1, `minimatch` 11 and the compatibility patches in `.dovenv/patches/` are verified by `pnpm predocs`, `pnpm build-docs` and `pnpm audit`. Re-run both audits after changing any override or patch.
 
 ## Dependabot
 

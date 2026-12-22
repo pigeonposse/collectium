@@ -60,5 +60,5 @@ pnpm verify        # typecheck + build + test + lint + format:check + audit
 - Dependencias mayores actualizadas (TypeScript 7, `@hono/zod-openapi` 1.x, `globby` 17, `matcher` 7, `zod-validation-error` 5, `@changesets/changelog-github` 2).
 - `zod-to-json-schema` sustituido por `z.toJSONSchema` de Zod 4 en `@collectium/builder`.
 - Documentación de uso con dovenv, ejemplos, seguridad y enlaces automáticos (`pnpm docs:links`).
-- Patches en `patches/` y stub `stubs/dovenv-eslint-config` para compatibilidad de tooling; no eliminar sin revisar `pnpm predocs`/`pnpm build`.
+- Patches en `.dovenv/patches/` y stub `.dovenv/stubs/dovenv-eslint-config` para compatibilidad de tooling; no eliminar sin revisar `pnpm predocs`/`pnpm build`.
 - Pendiente: considerar `trustPolicy: no-downgrade` cuando los paquetes @dovenv/@structium publiquen metadatos de confianza compatibles; ampliar tests de integración/E2E reales y revisar avisos de peer dependencies.

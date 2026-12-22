@@ -156,7 +156,7 @@ Requires Node `22+` for `node:sqlite`.
 ## Validate local files in CI
 
 ```ts
-// scripts/check.ts
+// .dovenv/scripts/check.ts
 import { Checker } from '@collectium/check'
 import config from '../collectium.config'
 

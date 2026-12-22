@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { spawnSync } from 'node:child_process'
 
-const ROOT = resolve(import.meta.dirname, '..')
+const ROOT = resolve(import.meta.dirname, '../..')
 const PACKAGE_DIRS = [
 	'packages/core',
 	'packages/check',

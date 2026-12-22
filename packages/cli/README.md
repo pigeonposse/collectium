@@ -109,9 +109,9 @@ Report vulnerabilities privately following [SECURITY.md](https://github.com/pige
 - 🌞 [Core](https://collectium.pigeonposse.com/guide/core)
 - 📖 [Api](https://collectium.pigeonposse.com/guide/api)
 - [Builder](https://collectium.pigeonposse.com/guide/builder)
+- 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
 - [Check](https://collectium.pigeonposse.com/guide/check)
 - [Lib](https://collectium.pigeonposse.com/guide/lib)
-- 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
 - 💾 [Preset](https://collectium.pigeonposse.com/guide/preset)
   - [Github](https://collectium.pigeonposse.com/guide/preset/github)
 
