@@ -10,6 +10,7 @@ const PACKAGE_DIRS = [
 	'packages/check',
 	'packages/cli',
 	'packages/preset/github',
+	'packages/preset/npm',
 	'packages/api',
 	'packages/builder',
 	'packages/lib',

@@ -1,5 +1,13 @@
 # @collectium/cli
 
+## 0.3.12
+
+### Patch Changes
+
+- Updated dependencies [[`fcb258d`](https://github.com/pigeonposse/collectium/commit/fcb258dcb04b6b8c73686747e977454e1590e287)]:
+    - @collectium/core@0.3.12
+    - @collectium/check@0.3.12
+
 ## 0.3.11
 
 ### Patch Changes

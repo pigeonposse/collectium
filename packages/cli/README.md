@@ -11,7 +11,7 @@
 [![License](https://img.shields.io/github/license/pigeonposse/collectium?style=for-the-badge&color=green&logoColor=white)](/LICENSE)
 [![Version](https://img.shields.io/npm/v/collectium?style=for-the-badge&color=blue&label=Version)](https://www.npmjs.com/package/collectium)
 [![NPM package minimized gzipped size](https://img.shields.io/bundlejs/size/@collectium/cli?style=for-the-badge&color=orange&label=Minimized+size&logoColor=white)](https://www.npmjs.com/package/@collectium/cli)
-[![NPM Unpacked Size](https://img.shields.io/npm/unpacked-size/@collectium/cli/0.3.11?style=for-the-badge&color=orange&logoColor=white)](https://www.npmjs.com/package/@collectium/cli)
+[![NPM Unpacked Size](https://img.shields.io/npm/unpacked-size/@collectium/cli/0.3.12?style=for-the-badge&color=orange&logoColor=white)](https://www.npmjs.com/package/@collectium/cli)
 
 Collectium CLI
 
@@ -111,8 +111,8 @@ Report vulnerabilities privately following [SECURITY.md](https://github.com/pige
 - 📖 [Api](https://collectium.pigeonposse.com/guide/api)
 - [Builder](https://collectium.pigeonposse.com/guide/builder)
 - 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
-- [Lib](https://collectium.pigeonposse.com/guide/lib)
 - [Check](https://collectium.pigeonposse.com/guide/check)
+- [Lib](https://collectium.pigeonposse.com/guide/lib)
 - 💾 [Preset](https://collectium.pigeonposse.com/guide/preset)
   - [Github](https://collectium.pigeonposse.com/guide/preset/github)
   - [Npm](https://collectium.pigeonposse.com/guide/preset/npm)

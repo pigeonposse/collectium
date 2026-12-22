@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/preset-github",
-	"version": "0.3.11",
+	"version": "0.3.12",
 	"description": "Github Preset for Collectium",
 	"keywords": [
 		"collectium",

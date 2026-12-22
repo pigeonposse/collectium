@@ -1,5 +1,11 @@
 # @collectium/core
 
+## 0.3.12
+
+### Patch Changes
+
+- [`fcb258d`](https://github.com/pigeonposse/collectium/commit/fcb258dcb04b6b8c73686747e977454e1590e287) Thanks [@angelespejo](https://github.com/angelespejo)! - Add `@collectium/preset-npm` to collect NPM package metadata, download statistics, daily series, accumulated totals and aggregates by maintainer, scope and ranking. Custom collectors now accept an async `get` callback that receives the resolved Collectium configuration.
+
 ## 0.3.11
 
 ### Patch Changes
