@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/check",
-	"version": "0.3.12",
+	"version": "0.3.13",
 	"description": "Check current repo for Collectium Project",
 	"keywords": [
 		"checker",

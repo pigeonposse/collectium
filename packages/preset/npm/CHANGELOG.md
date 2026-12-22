@@ -1,5 +1,14 @@
 # @collectium/preset-npm
 
+## 0.3.13
+
+### Patch Changes
+
+- Ensure preset packages are built during the workspace build so published tarballs include their `dist` output.
+
+- Updated dependencies []:
+    - @collectium/core@0.3.13
+
 ## 0.3.12
 
 ### Patch Changes
