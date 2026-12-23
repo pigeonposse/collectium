@@ -1,6 +1,6 @@
 {
 	"name": "@collectium/preset-crates",
-	"version": "1.1.0",
+	"version": "1.2.0",
 	"description": "Crates.io Preset for Collectium",
 	"keywords": [
 		"collectium",

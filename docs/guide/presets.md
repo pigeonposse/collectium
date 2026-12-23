@@ -25,16 +25,17 @@ const result = await collectium.get()
 
 ## Built-in presets
 
-| Preset        | Package                        | Collects                                                                  |
-| ------------- | ------------------------------ | ------------------------------------------------------------------------- |
-| GitHub        | `@collectium/preset-github`    | Repositories, files, releases, users, funding, teams, config schema.      |
-| Gitea         | `@collectium/preset-gitea`     | Repositories, files, releases, users/orgs, config schema (REST v1).       |
-| npm           | `@collectium/preset-npm`       | Package metadata, downloads, series, totals, maintainer/scope aggregates. |
-| Docker Hub    | `@collectium/preset-dockerhub` | Repositories, tags, pulls, stars, namespace aggregates.                   |
-| Packagist     | `@collectium/preset-packagist` | Composer metadata, versions, downloads, search.                           |
-| PyPI          | `@collectium/preset-pypi`      | Python metadata and pypistats downloads.                                  |
-| crates.io     | `@collectium/preset-crates`    | Rust crate metadata, versions, downloads, search.                         |
-| WordPress.org | `@collectium/preset-wordpress` | Plugins, themes, authors, active installs, ratings, versions.             |
+| Preset         | Package                             | Collects                                                                             |
+| -------------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| GitHub         | `@collectium/preset-github`         | Repositories, files, releases, users, funding, teams, config schema.                 |
+| Gitea          | `@collectium/preset-gitea`          | Repositories, files, releases, users/orgs, config schema (REST v1).                  |
+| npm            | `@collectium/preset-npm`            | Package metadata, downloads, series, totals, maintainer/scope aggregates.            |
+| Docker Hub     | `@collectium/preset-dockerhub`      | Repositories, tags, pulls, stars, namespace aggregates.                              |
+| Packagist      | `@collectium/preset-packagist`      | Composer metadata, versions, downloads, search.                                      |
+| PyPI           | `@collectium/preset-pypi`           | Python metadata and pypistats downloads.                                             |
+| crates.io      | `@collectium/preset-crates`         | Rust crate metadata, versions, downloads, search.                                    |
+| WordPress.org  | `@collectium/preset-wordpress`      | Plugins, themes, authors, active installs, ratings, versions.                        |
+| Browser stores | `@collectium/preset-browser-stores` | Firefox AMO, Safari/App Store and best-effort Chrome, Edge, Opera extension metrics. |
 
 Each preset package has its own guide with options, output shape, APIs used and reliability notes.
 

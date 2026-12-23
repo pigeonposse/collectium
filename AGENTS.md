@@ -19,6 +19,7 @@ Este repositorio es un monorepo pnpm de herramientas para recolectar informació
 - `packages/preset/pypi`: `@collectium/preset-pypi` (metadatos y descargas de PyPI/pypistats).
 - `packages/preset/crates`: `@collectium/preset-crates` (metadatos y descargas de crates.io).
 - `packages/preset/wordpress`: `@collectium/preset-wordpress` (plugins, temas y autores de WordPress.org).
+- `packages/preset/browser-stores`: `@collectium/preset-browser-stores` (extensiones de Firefox AMO, Safari/App Store y adaptadores HTML para Chrome, Edge y Opera).
 
 Configuración del workspace: `.dovenv/core.js`, `.dovenv/main.js`, `.dovenv/pigeonposse.yml`, `pnpm-workspace.yaml`.
 

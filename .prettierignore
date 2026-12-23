@@ -25,3 +25,4 @@ packages/preset/*/README.md
 .dovenv/husky
 .dovenv/pigeonposse.yml
 .dovenv/data-descargada-mail
+packages/preset/browser-stores/src/__fixtures__

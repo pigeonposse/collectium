@@ -17,6 +17,7 @@ Collect information from GitHub and other URLs in a completely customized way.
 - [`@collectium/preset-pypi`](https://collectium.pigeonposse.com/guide/preset/pypi)
 - [`@collectium/preset-crates`](https://collectium.pigeonposse.com/guide/preset/crates)
 - [`@collectium/preset-wordpress`](https://collectium.pigeonposse.com/guide/preset/wordpress)
+- [`@collectium/preset-browser-stores`](https://collectium.pigeonposse.com/guide/preset/browser-stores)
 
 ## Requirements
 

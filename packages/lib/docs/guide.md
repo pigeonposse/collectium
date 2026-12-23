@@ -12,23 +12,24 @@
 
 ## Packages
 
-| Package                        | Path                        | Description                                                                                           |
-| ------------------------------ | --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `@collectium/core`             | `packages/core`             | Provider-agnostic orchestrator, preset contract, custom URL collector, shared fetch/Zod/sort helpers. |
-| `@collectium/api`              | `packages/api`              | REST API apps using [Backan](https://backan.pigeonposse.com).                                         |
-| `@collectium/builder`          | `packages/builder`          | Build JSON Schemas, OpenAPI definitions and binaries.                                                 |
-| `@collectium/mcp`              | `packages/mcp`              | MCP server (stdio/HTTP/SSE) for LLM clients.                                                          |
-| `@collectium/check`            | `packages/check`            | Validate local files against preset content schemas.                                                  |
-| `@collectium/cli`              | `packages/cli`              | Command line interface (`collectium` binary).                                                         |
-| `collectium`                   | `packages/lib`              | Umbrella package: re-exports core/check and ships the CLI.                                            |
-| `@collectium/preset-github`    | `packages/preset/github`    | GitHub repositories, users, files, releases, filters and config schema.                               |
-| `@collectium/preset-gitea`     | `packages/preset/gitea`     | Gitea repositories, files, releases, filters and config schema.                                       |
-| `@collectium/preset-npm`       | `packages/preset/npm`       | npm metadata, downloads, series and aggregates.                                                       |
-| `@collectium/preset-dockerhub` | `packages/preset/dockerhub` | Docker Hub repositories, tags, pulls and stars.                                                       |
-| `@collectium/preset-packagist` | `packages/preset/packagist` | Packagist/Composer metadata and downloads.                                                            |
-| `@collectium/preset-pypi`      | `packages/preset/pypi`      | PyPI metadata and pypistats downloads.                                                                |
-| `@collectium/preset-crates`    | `packages/preset/crates`    | crates.io metadata and downloads.                                                                     |
-| `@collectium/preset-wordpress` | `packages/preset/wordpress` | WordPress.org plugins, themes and authors.                                                            |
+| Package                             | Path                             | Description                                                                                                                      |
+| ----------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `@collectium/core`                  | `packages/core`                  | Provider-agnostic orchestrator, preset contract, custom URL collector, shared fetch/Zod/sort helpers.                            |
+| `@collectium/api`                   | `packages/api`                   | REST API apps using [Backan](https://backan.pigeonposse.com).                                                                    |
+| `@collectium/builder`               | `packages/builder`               | Build JSON Schemas, OpenAPI definitions and binaries.                                                                            |
+| `@collectium/mcp`                   | `packages/mcp`                   | MCP server (stdio/HTTP/SSE) for LLM clients.                                                                                     |
+| `@collectium/check`                 | `packages/check`                 | Validate local files against preset content schemas.                                                                             |
+| `@collectium/cli`                   | `packages/cli`                   | Command line interface (`collectium` binary).                                                                                    |
+| `collectium`                        | `packages/lib`                   | Umbrella package: re-exports core/check and ships the CLI.                                                                       |
+| `@collectium/preset-github`         | `packages/preset/github`         | GitHub repositories, users, files, releases, filters and config schema.                                                          |
+| `@collectium/preset-gitea`          | `packages/preset/gitea`          | Gitea repositories, files, releases, filters and config schema.                                                                  |
+| `@collectium/preset-npm`            | `packages/preset/npm`            | npm metadata, downloads, series and aggregates.                                                                                  |
+| `@collectium/preset-dockerhub`      | `packages/preset/dockerhub`      | Docker Hub repositories, tags, pulls and stars.                                                                                  |
+| `@collectium/preset-packagist`      | `packages/preset/packagist`      | Packagist/Composer metadata and downloads.                                                                                       |
+| `@collectium/preset-pypi`           | `packages/preset/pypi`           | PyPI metadata and pypistats downloads.                                                                                           |
+| `@collectium/preset-crates`         | `packages/preset/crates`         | crates.io metadata and downloads.                                                                                                |
+| `@collectium/preset-wordpress`      | `packages/preset/wordpress`      | WordPress.org plugins, themes and authors.                                                                                       |
+| `@collectium/preset-browser-stores` | `packages/preset/browser-stores` | Browser extension metadata, users, downloads, ratings and release history across Firefox, Safari, Chrome, Edge and Opera stores. |
 
 ## Requirements
 

@@ -1,0 +1,61 @@
+{
+	"slug": "ublock-origin",
+	"name": {
+		"en-US": "uBlock Origin"
+	},
+	"summary": {
+		"en-US": "An efficient wide-spectrum content blocker."
+	},
+	"description": {
+		"en-US": "Long description"
+	},
+	"url": "https://addons.mozilla.org/en-US/firefox/addon/ublock-origin/",
+	"default_locale": "en-US",
+	"icon_url": "https://addons.mozilla.org/user-media/addon_icons/607/607454-64.png",
+	"icons": {
+		"64": "https://addons.mozilla.org/user-media/addon_icons/607/607454-64.png",
+		"128": "https://addons.mozilla.org/user-media/addon_icons/607/607454-128.png"
+	},
+	"authors": [
+		{
+			"name": "Raymond Hill"
+		},
+		{
+			"name": "Contributor"
+		}
+	],
+	"categories": ["privacy-security"],
+	"ratings": {
+		"average": 4.8,
+		"count": 22403,
+		"text_count": 5941
+	},
+	"current_version": {
+		"version": "1.78.0",
+		"compatibility": {
+			"firefox": {
+				"min": "128.0",
+				"max": "*"
+			},
+			"android": {
+				"min": "128.0",
+				"max": "*"
+			}
+		},
+		"file": {
+			"created": "2026-12-20T23:19:15Z",
+			"permissions": ["storage", "webRequest", "<all_urls>", "https://example.com/*"],
+			"host_permissions": ["https://host.test/*"]
+		}
+	},
+	"last_updated": "2026-12-20T23:21:59Z",
+	"average_daily_users": 11712479,
+	"weekly_downloads": 231117,
+	"total_downloads": null,
+	"requires_payment": false,
+	"promoted": [
+		{
+			"category": "recommended"
+		}
+	]
+}

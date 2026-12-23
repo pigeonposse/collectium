@@ -1,0 +1,24 @@
+{
+	"resultCount": 1,
+	"results": [
+		{
+			"trackId": 1402042596,
+			"trackName": "AdBlock for Safari & VPN",
+			"kind": "mac-software",
+			"wrapperType": "software",
+			"sellerName": "Adblock Inc.",
+			"description": "Block ads in Safari.",
+			"artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/icon/100x100bb.png",
+			"artworkUrl512": "https://is1-ssl.mzstatic.com/image/thumb/icon/512x512bb.png",
+			"primaryGenreName": "Productivity",
+			"genres": ["Productivity", "Utilities"],
+			"averageUserRating": 4.5,
+			"userRatingCount": 1200,
+			"version": "4.0.9",
+			"currentVersionReleaseDate": "2026-12-10T13:49:54Z",
+			"price": 0.0,
+			"trackViewUrl": "https://apps.apple.com/us/app/adblock-for-safari-vpn/id1402042596",
+			"bundleId": "com.betafish.adblock-mac"
+		}
+	]
+}

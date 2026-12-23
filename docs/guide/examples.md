@@ -338,6 +338,39 @@ const data = await collectium.get()
 console.dir(data.preset, { depth: 4 })
 ```
 
+## Browser extension stores
+
+```ts
+import { Collectium } from '@collectium/core'
+import setBrowserStoresPreset from '@collectium/preset-browser-stores'
+
+const collectium = new Collectium({
+	preset: {
+		browser: setBrowserStoresPreset({
+			extensions: [
+				{ store: 'firefox', id: 'ublock-origin' },
+				{ store: 'chrome', id: 'ddkjiahejlhfcafbddmgiahcphecmpfh' },
+				{ store: 'edge', id: 'odfafepnkmbhccpbejgmiehpchacaeak' },
+				{ store: 'safari', id: '1402042596' },
+				{ store: 'opera', id: 'ublock' },
+			],
+			concurrency: 4,
+			includeSeries: true,
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+		cacheTtl: 600_000,
+	},
+})
+
+const { preset } = await collectium.get()
+console.dir(preset.browser, { depth: 6 })
+```
+
+Keep `users` and `downloads` separate: stores expose different metrics and precision (`downloadsKind`). Firefox AMO and Safari use public APIs; Chrome, Edge and Opera are best-effort HTML adapters and can break if page layouts change. Registering the preset in `Collectium` exposes it through `@collectium/api` (`/preset/browser`) and `@collectium/mcp` automatically.
+
 ## Standard REST API
 
 ```ts

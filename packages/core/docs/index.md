@@ -214,3 +214,4 @@ See the generated [API reference](api.md).
 - [`@collectium/preset-pypi`](/guide/preset/pypi)
 - [`@collectium/preset-crates`](/guide/preset/crates)
 - [`@collectium/preset-wordpress`](/guide/preset/wordpress)
+- [`@collectium/preset-browser-stores`](/guide/preset/browser-stores)

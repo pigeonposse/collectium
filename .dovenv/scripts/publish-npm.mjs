@@ -17,6 +17,7 @@ const PACKAGE_DIRS = [
 	'packages/preset/pypi',
 	'packages/preset/crates',
 	'packages/preset/wordpress',
+	'packages/preset/browser-stores',
 	'packages/api',
 	'packages/builder',
 	'packages/lib',
