@@ -368,8 +368,8 @@ importers:
   packages/cli:
     dependencies:
       '@clippium/updater':
-        specifier: ~1.0.5
-        version: 1.0.5
+        specifier: ~1.1.0
+        version: 1.1.0
       '@collectium/check':
         specifier: workspace:^
         version: link:../check
@@ -1229,6 +1229,10 @@ packages:
 
   '@clippium/updater@1.0.5':
     resolution: {integrity: sha512-1rF16oMDSS+jqWYWMhl2DSiIjimFWe84tFED3Njv+66J7SinZxGfKTMJQFK43haE4WDqqoA1uTaOPfn8s4E1dw==}
+
+  '@clippium/updater@1.1.0':
+    resolution: {integrity: sha512-SyMBpDIYNYNAfVybpjWth4E0CQNN4IQfe2WnrpnkHMsPlh0rhSQAOtsPB2q70MJ2eqx39edZ3L7zGZDPSJXcAA==}
+    engines: {node: '>=22.13.0'}
 
   '@cloudflare/kv-asset-handler@0.5.1':
     resolution: {integrity: sha512-48OysfSW3MkQY1XjkhkpPkgrEkOvgfoyHzA2eyX5wpzFpijC02uWigv3hkNdJdT3C7ybW/U17yYHXeR68pLeww==}
@@ -8885,6 +8889,8 @@ snapshots:
   '@clippium/updater@1.0.3': {}
 
   '@clippium/updater@1.0.5': {}
+
+  '@clippium/updater@1.1.0': {}
 
   '@cloudflare/kv-asset-handler@0.5.1': {}
 

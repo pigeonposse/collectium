@@ -6,6 +6,18 @@ Browser extension stores Preset for Collectium
 
 - [Read more](/guide/preset/browser-stores)
 
+## Dockerhub
+
+DockerHub Preset for Collectium
+
+- [Read more](/guide/preset/dockerhub)
+
+## Github
+
+Github Preset for Collectium
+
+- [Read more](/guide/preset/github)
+
 ## Crates
 
 Crates.io Preset for Collectium
@@ -18,11 +30,11 @@ Gitea Preset for Collectium
 
 - [Read more](/guide/preset/gitea)
 
-## Github
+## Ide-marketplaces
 
-Github Preset for Collectium
+IDE marketplace extensions Preset for Collectium
 
-- [Read more](/guide/preset/github)
+- [Read more](/guide/preset/ide-marketplaces)
 
 ## Npm
 
@@ -35,18 +47,6 @@ NPM Preset for Collectium
 Packagist Preset for Collectium
 
 - [Read more](/guide/preset/packagist)
-
-## Dockerhub
-
-DockerHub Preset for Collectium
-
-- [Read more](/guide/preset/dockerhub)
-
-## Ide-marketplaces
-
-IDE marketplace extensions Preset for Collectium
-
-- [Read more](/guide/preset/ide-marketplaces)
 
 ## Pypi
 

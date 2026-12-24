@@ -1,5 +1,11 @@
 # @collectium/cli
 
+## 1.3.1
+
+### Patch Changes
+
+- Update `@clippium/updater` to `~1.1.0` and add unit coverage for the CLI update notification wrapper.
+
 ## 1.3.0
 
 ## 1.2.0

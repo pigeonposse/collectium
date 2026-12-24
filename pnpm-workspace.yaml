@@ -7,6 +7,7 @@ minimumReleaseAgeExclude:
     - '@backan/builder@0.2.10'
     - '@backan/core@0.2.10'
     - '@backan/server@0.2.10'
+    - '@clippium/updater@1.1.0'
     - backan@0.2.10
 
 allowBuilds:
