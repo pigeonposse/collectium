@@ -1,5 +1,6 @@
 import { access } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { extname, isAbsolute, resolve } from 'node:path'
+import { cwd } from 'node:process'
 
 import { createJiti } from 'jiti'
 
@@ -15,12 +16,13 @@ const load = async (path: string) => {
 }
 
 export const getConfig = async <T = unknown>(path: string): Promise<T> => {
-	if (extname(path)) return (await load(path)) as T
+	const resolvedPath = isAbsolute(path) ? path : resolve(cwd(), path)
+	if (extname(resolvedPath)) return (await load(resolvedPath)) as T
 
 	const extensions = ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs']
 	for (const ext of extensions) {
 		try {
-			const fullPath = `${path}${ext}`
+			const fullPath = `${resolvedPath}${ext}`
 			await access(fullPath)
 			return (await load(fullPath)) as T
 		} catch (error) {

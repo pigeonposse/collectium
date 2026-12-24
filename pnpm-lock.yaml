@@ -367,6 +367,15 @@ importers:
 
   packages/cli:
     dependencies:
+      '@clippium/color':
+        specifier: ~1.1.0
+        version: 1.1.0
+      '@clippium/preset-colored':
+        specifier: ~1.1.0
+        version: 1.1.0(clippium@1.1.0)
+      '@clippium/preset-default':
+        specifier: ~1.1.0
+        version: 1.1.0(clippium@1.1.0)
       '@clippium/updater':
         specifier: ~1.1.0
         version: 1.1.0
@@ -376,6 +385,9 @@ importers:
       '@collectium/core':
         specifier: workspace:^
         version: link:../core
+      clippium:
+        specifier: ~1.1.0
+        version: 1.1.0
       jiti:
         specifier: ~2.7.0
         version: 2.7.0
@@ -1223,6 +1235,22 @@ packages:
   '@clack/prompts@1.4.0':
     resolution: {integrity: sha512-S0My7XPGIgpRWMDG8uRqalbgT+a6FmCUdOW+HaIOVVpUPHOb7RrpvjTjiODadKp06fsrVDJZlIzc6yCTp4AnxA==}
     engines: {node: '>= 20.12.0'}
+
+  '@clippium/color@1.1.0':
+    resolution: {integrity: sha512-jBb6xyTQUFy3uUzoQoFO0lR1cG2wn/Cww14SGNJN1qELM+MZCbGJhV9+XPjtD1nCaOACBt3alY1H2fZ1CoVIJw==}
+    engines: {node: '>=22.13.0'}
+
+  '@clippium/preset-colored@1.1.0':
+    resolution: {integrity: sha512-aLSn9edT8wfrs9dNrXFKNGWTTEKvkxXk9nJfsQK6OELH0c9saz38ZAVQ00K0CudyxLj7tZFrZYri5BtFOtUJyw==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      clippium: ^1.1.0
+
+  '@clippium/preset-default@1.1.0':
+    resolution: {integrity: sha512-oVRhViYQS8K8+B0Y0teIc9Ly9aSzqIPES/PqPdaVVX7usq8GnuYSGhZ/cyGFrcuMuWkQJZJ2hlyK+pAyKFaRMw==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      clippium: ^1.1.0
 
   '@clippium/updater@1.0.3':
     resolution: {integrity: sha512-OrIF5G8zC9TqTDllTG6YIacYDxQmsMC++OGblgiVC0SguCKjGmtW8ARmxup+Ak6Fu7z0fqfxC8QN/ZSbuyHr3w==}
@@ -3912,6 +3940,10 @@ packages:
     resolution: {integrity: sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
+  chalk@6.0.1:
+    resolution: {integrity: sha512-/Ce6KNm3vIbWdMlNna6RVIZ/ICQxnJxCicet5LBKK9ZffBkqzDw0xh9EiKSljdRtiIQ1S1z4YgcscUUGzNCWrA==}
+    engines: {node: '>=22'}
+
   change-case@5.4.4:
     resolution: {integrity: sha512-HRQyTk2/YPEkt9TnUPbOpr64Uw3KOicFWPVBb+xiHvd6eBx/qPr9xqfBFDT8P2vWsvvz4jbEkfDe71W3VyNu2w==}
 
@@ -3961,6 +3993,10 @@ packages:
   cli-truncate@5.2.0:
     resolution: {integrity: sha512-xRwvIOMGrfOAnM1JYtqQImuaNtDEv9v6oIYAs4LIHwTiKee8uwvIi363igssOC0O5U04i4AlENs79LQLu9tEMw==}
     engines: {node: '>=20'}
+
+  clippium@1.1.0:
+    resolution: {integrity: sha512-8r2/+kO4V25zRgqJ5vnnbtggyThtdyGsW99/kkUBdfcvPyF84tP3ztKZwPhssOEZPZ9s95IUlWEjR1Cey7W2zQ==}
+    engines: {node: '>=22.13.0'}
 
   cliui@7.0.4:
     resolution: {integrity: sha512-OcRE68cOsVMXp1Yvonl/fzkQOyjLSu/8bhPDfQt0e0/Eb283TKP20Fs2MqoPsr9SwA595rRCA+QMzYc9nBP+JQ==}
@@ -8886,6 +8922,18 @@ snapshots:
       fast-wrap-ansi: 0.2.4
       sisteransi: 1.0.5
 
+  '@clippium/color@1.1.0':
+    dependencies:
+      chalk: 6.0.1
+
+  '@clippium/preset-colored@1.1.0(clippium@1.1.0)':
+    dependencies:
+      clippium: 1.1.0
+
+  '@clippium/preset-default@1.1.0(clippium@1.1.0)':
+    dependencies:
+      clippium: 1.1.0
+
   '@clippium/updater@1.0.3': {}
 
   '@clippium/updater@1.0.5': {}
@@ -11250,6 +11298,8 @@ snapshots:
 
   chalk@5.6.2: {}
 
+  chalk@6.0.1: {}
+
   change-case@5.4.4: {}
 
   char-regex@1.0.2: {}
@@ -11305,6 +11355,8 @@ snapshots:
     dependencies:
       slice-ansi: 8.0.0
       string-width: 8.3.0
+
+  clippium@1.1.0: {}
 
   cliui@7.0.4:
     dependencies:

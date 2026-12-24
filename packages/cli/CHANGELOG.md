@@ -1,5 +1,11 @@
 # @collectium/cli
 
+## 1.4.0
+
+### Minor Changes
+
+- Migrate the Collectium CLI to `clippium` from npm, using `@clippium/preset-default` for `--help`/`--version`, `@clippium/preset-colored` and `@clippium/color` for colored help and output, and Clippium validation for commands, flags and positionals. Adds `cliData` and `createCli` exports, keeps `@clippium/updater`, and includes a Node 20 `Object.groupBy` compatibility polyfill for Clippium's help formatter.
+
 ## 1.3.1
 
 ### Patch Changes

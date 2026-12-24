@@ -6,7 +6,7 @@ Este repositorio es un monorepo pnpm de herramientas para recolectar informació
 
 - `packages/core`: `@collectium/core` (motor agnóstico de presets, `custom`, schemas Zod, hooks, tipos; solo depende de `zod`).
 - `packages/check`: `@collectium/check` (valida ficheros locales contra schemas de contenido de presets).
-- `packages/cli`: `@collectium/cli` (binario `collectium`).
+- `packages/cli`: `@collectium/cli` (binario `collectium` basado en `clippium` con `@clippium/preset-default`, `@clippium/preset-colored`, `@clippium/color` y `@clippium/updater`).
 - `packages/lib`: `collectium` (paraguas: reexporta core/check y expone el binario).
 - `packages/api`: `@collectium/api` (apps REST standard/local/sqlite con Backan; rutas `/all`, `/preset/:id`, `/custom`).
 - `packages/builder`: `@collectium/builder` (JSON Schema, OpenAPI, binarios).

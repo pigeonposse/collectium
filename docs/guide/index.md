@@ -19,7 +19,7 @@
 | `@collectium/builder`                 | `packages/builder`                 | Build JSON Schemas, OpenAPI definitions and binaries.                                                                                    |
 | `@collectium/mcp`                     | `packages/mcp`                     | MCP server (stdio/HTTP/SSE) for LLM clients.                                                                                             |
 | `@collectium/check`                   | `packages/check`                   | Validate local files against preset content schemas.                                                                                     |
-| `@collectium/cli`                     | `packages/cli`                     | Command line interface (`collectium` binary).                                                                                            |
+| `@collectium/cli`                     | `packages/cli`                     | Command line interface (`collectium` binary) built with Clippium and the colored/default presets.                                        |
 | `collectium`                          | `packages/lib`                     | Umbrella package: re-exports core/check and ships the CLI.                                                                               |
 | `@collectium/preset-github`           | `packages/preset/github`           | GitHub repositories, users, files, releases, filters and config schema.                                                                  |
 | `@collectium/preset-gitea`            | `packages/preset/gitea`            | Gitea repositories, files, releases, filters and config schema.                                                                          |

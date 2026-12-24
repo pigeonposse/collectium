@@ -7,7 +7,11 @@ minimumReleaseAgeExclude:
     - '@backan/builder@0.2.10'
     - '@backan/core@0.2.10'
     - '@backan/server@0.2.10'
+    - '@clippium/color@1.1.0'
+    - '@clippium/preset-colored@1.1.0'
+    - '@clippium/preset-default@1.1.0'
     - '@clippium/updater@1.1.0'
+    - clippium@1.1.0
     - backan@0.2.10
 
 allowBuilds:

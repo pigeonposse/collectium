@@ -10,6 +10,17 @@ pnpm add -D @collectium/cli
 pnpm add -g @collectium/cli
 ```
 
+## Built with Clippium
+
+The CLI is defined with [`clippium`](https://clippium.pigeonposse.com) from npm:
+
+- `clippium` parses commands, flags, positionals, validation and help.
+- `@clippium/preset-default` adds the `--help`/`--version` (and `-h`/`-v`) flags.
+- `@clippium/preset-colored` and `@clippium/color` style help, status messages and errors with terminal color support. Colors follow standard terminal detection and can be controlled with `FORCE_COLOR`/`NO_COLOR`.
+- `@clippium/updater` checks npm for newer CLI versions after each run.
+
+Commands include examples and help sections generated directly from the Clippium data definition (`cliData`).
+
 ## Commands
 
 ```text
@@ -53,15 +64,24 @@ Prints the resolved configuration object:
 collectium --config ./collectium.config.ts config
 ```
 
-## Global flags
+## Flags
+
+### Global flags
 
 | Flag                  | Description                                                    |
 | --------------------- | -------------------------------------------------------------- |
 | `-c, --config <path>` | Path to a JS/TS configuration file. Required for all commands. |
-| `--cwd <path>`        | Working directory used by `check`.                             |
-| `-o, --output <path>` | JSON output file used by `run`.                                |
-| `-h, --help`          | Print help.                                                    |
+| `-h, --help`          | Print help (colored through `@clippium/preset-colored`).       |
 | `-v, --version`       | Print the CLI version.                                         |
+
+### Command flags
+
+| Flag                  | Command | Description                                 |
+| --------------------- | ------- | ------------------------------------------- |
+| `-o, --output <path>` | `run`   | JSON output file written after collecting.  |
+| `--cwd <path>`        | `check` | Working directory validated by the checker. |
+
+Use `collectium <command> --help` to see command-specific flags, positionals and examples.
 
 ## Configuration file resolution
 
