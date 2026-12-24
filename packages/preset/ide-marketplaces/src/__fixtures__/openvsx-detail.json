@@ -1,0 +1,84 @@
+{
+	"namespace": "ms-python",
+	"name": "python",
+	"displayName": "Python",
+	"description": "Python language support with extension access points for IntelliSense (Pylance), Debugging (Python Debugger), linting, formatting, refactoring, unit tests, and more.",
+	"version": "2026.14.0",
+	"timestamp": "2026-12-10T03:46:40.460040Z",
+	"downloadCount": 68382176,
+	"averageRating": 3.875,
+	"reviewCount": 16,
+	"verified": true,
+	"preRelease": false,
+	"targetPlatform": "universal",
+	"license": "MIT",
+	"repository": "https://github.com/Microsoft/vscode-python.git",
+	"homepage": "https://github.com/Microsoft/vscode-python",
+	"categories": [
+		"Programming Languages",
+		"Debuggers",
+		"Other",
+		"Data Science",
+		"Machine Learning"
+	],
+	"tags": [
+		"__ext_j2",
+		"__ext_jinja2",
+		"__web_extension",
+		"debuggers",
+		"django",
+		"ini",
+		"jinja",
+		"json",
+		"keybindings",
+		"language-model-tools",
+		"linters",
+		"multi-root ready",
+		"pip-requirements",
+		"piprequirements",
+		"python",
+		"requirements.txt",
+		"toml",
+		"tools",
+		"unittest",
+		"yaml"
+	],
+	"dependencies": [],
+	"extensionKind": [
+		"workspace",
+		"web"
+	],
+	"engines": {
+		"vscode": "^1.95.0"
+	},
+	"files": {
+		"download": "https://open-vsx.org/api/ms-python/python/2026.14.0/file/ms-python.python-2026.14.0.vsix",
+		"manifest": "https://open-vsx.org/api/ms-python/python/2026.14.0/file/package.json",
+		"icon": "https://open-vsx.org/api/ms-python/python/2026.14.0/file/icon.png"
+	},
+	"downloadSizes": {
+		"linux-x64": 11348506,
+		"win32-x64": 9195399,
+		"alpine-arm64": 11247980,
+		"win32-arm64": 8975306,
+		"darwin-x64": 9157405,
+		"alpine-x64": 11348506,
+		"darwin-arm64": 9033819,
+		"universal": 6671771,
+		"linux-arm64": 11247980
+	},
+	"namespaceDisplayName": "ms-python",
+	"publishedBy": {
+		"avatarUrl": "https://avatars.githubusercontent.com/u/61870837?v=4",
+		"fullName": "Open VSX",
+		"homepage": "https://github.com/open-vsx",
+		"loginName": "open-vsx",
+		"provider": "github"
+	},
+	"allVersions": {
+		"latest": "https://open-vsx.org/api/ms-python/python/latest",
+		"2026.14.0": "https://open-vsx.org/api/ms-python/python/2026.14.0",
+		"2026.10.0": "https://open-vsx.org/api/ms-python/python/2026.10.0",
+		"2026.4.0": "https://open-vsx.org/api/ms-python/python/2026.4.0"
+	}
+}

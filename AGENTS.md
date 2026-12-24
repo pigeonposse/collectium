@@ -20,6 +20,7 @@ Este repositorio es un monorepo pnpm de herramientas para recolectar informació
 - `packages/preset/crates`: `@collectium/preset-crates` (metadatos y descargas de crates.io).
 - `packages/preset/wordpress`: `@collectium/preset-wordpress` (plugins, temas y autores de WordPress.org).
 - `packages/preset/browser-stores`: `@collectium/preset-browser-stores` (extensiones de Firefox AMO, Safari/App Store y adaptadores HTML para Chrome, Edge y Opera).
+- `packages/preset/ide-marketplaces`: `@collectium/preset-ide-marketplaces` (extensiones de VS Code Marketplace, Open VSX y plugins de JetBrains Marketplace).
 
 Configuración del workspace: `.dovenv/core.js`, `.dovenv/main.js`, `.dovenv/pigeonposse.yml`, `pnpm-workspace.yaml`.
 

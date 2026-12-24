@@ -1,0 +1,31 @@
+{
+	"id": 164,
+	"name": "IdeaVim",
+	"link": "/plugin/164-ideavim",
+	"xmlId": "IdeaVIM",
+	"description": "<p>Bring the power of Vim to your JetBrains IDE.</p><p>Includes &amp; supports motions.</p>",
+	"preview": "Bring the power of Vim to your JetBrains IDE. IdeaVim is a Vim emulation plugin that lets you edit code using Vim's modal editing, motions, text objects, and commands...",
+	"cdate": 1797646445000,
+	"family": "intellij",
+	"downloads": 22823523,
+	"vendor": {
+		"name": "JetBrains",
+		"publicName": "JetBrains s.r.o.",
+		"isVerified": true
+	},
+	"urls": {
+		"url": "https://plugins.jetbrains.com/plugin/164",
+		"licenseUrl": "https://github.com/JetBrains/ideavim/blob/master/LICENSE.txt",
+		"sourceCodeUrl": "https://github.com/JetBrains/ideavim"
+	},
+	"tags": [
+		{
+			"name": "Editor"
+		},
+		{
+			"name": "Keymap"
+		}
+	],
+	"pricingModel": "FREE",
+	"icon": "/files/164/1239305/icon/default.svg"
+}

@@ -1,0 +1,43 @@
+{
+	"results": [
+		{
+			"extensions": [
+				{
+					"extensionName": "python",
+					"versions": [
+						{
+							"version": "2026.15.2026121701",
+							"targetPlatform": "alpine-arm64",
+							"lastUpdated": "2026-12-17T11:12:47.690Z"
+						},
+						{
+							"version": "2026.15.2026121701",
+							"targetPlatform": "darwin-x64",
+							"lastUpdated": "2026-12-17T11:11:21.473Z"
+						},
+						{
+							"version": "2026.14.0",
+							"targetPlatform": "universal",
+							"lastUpdated": "2026-12-10T03:46:40.460Z"
+						},
+						{
+							"version": "2026.10.0",
+							"targetPlatform": "universal",
+							"lastUpdated": "2026-11-12T08:00:00.000Z"
+						},
+						{
+							"version": "2026.4.0",
+							"targetPlatform": "universal",
+							"lastUpdated": "2026-04-01T12:00:00.000Z"
+						},
+						{
+							"version": "0.0.1",
+							"targetPlatform": null,
+							"lastUpdated": "2016-01-19T15:03:11.337Z"
+						}
+					]
+				}
+			]
+		}
+	]
+}

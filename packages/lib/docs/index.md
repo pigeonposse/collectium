@@ -88,5 +88,6 @@ export default defineConfig({
 - [`@collectium/preset-crates`](/guide/preset/crates)
 - [`@collectium/preset-wordpress`](/guide/preset/wordpress)
 - [`@collectium/preset-browser-stores`](/guide/preset/browser-stores)
+- [`@collectium/preset-ide-marketplaces`](/guide/preset/ide-marketplaces)
 
 See the generated [API reference](api.md).

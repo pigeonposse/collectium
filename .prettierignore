@@ -26,3 +26,4 @@ packages/preset/*/README.md
 .dovenv/pigeonposse.yml
 .dovenv/data-descargada-mail
 packages/preset/browser-stores/src/__fixtures__
+packages/preset/ide-marketplaces/src/__fixtures__

@@ -371,6 +371,38 @@ console.dir(preset.browser, { depth: 6 })
 
 Keep `users` and `downloads` separate: stores expose different metrics and precision (`downloadsKind`). Firefox AMO and Safari use public APIs; Chrome, Edge and Opera are best-effort HTML adapters and can break if page layouts change. Registering the preset in `Collectium` exposes it through `@collectium/api` (`/preset/browser`) and `@collectium/mcp` automatically.
 
+## IDE marketplaces
+
+```ts
+import { Collectium } from '@collectium/core'
+import setIdeMarketplacesPreset from '@collectium/preset-ide-marketplaces'
+
+const collectium = new Collectium({
+	preset: {
+		ide: setIdeMarketplacesPreset({
+			extensions: [
+				{ store: 'vscode', id: 'ms-python.python' },
+				{ store: 'openvsx', id: 'ms-python.python' },
+				{ store: 'jetbrains', id: '164' },
+			],
+			concurrency: 4,
+			includeSeries: true,
+			seriesLimit: 25,
+		}),
+	},
+	config: {
+		skipError: true,
+		skipWarn: true,
+		cacheTtl: 600_000,
+	},
+})
+
+const { preset } = await collectium.get()
+console.dir(preset.ide, { depth: 6 })
+```
+
+`installs` is an install counter reported by the marketplace, not a count of unique users, and is kept separate from `downloads` and `downloadsKind`. Open VSX uses its documented REST API; JetBrains Marketplace accepts numeric plugin ids or `xmlId`; the VS Code Marketplace gallery `extensionquery` endpoint is best-effort and can change, so cache aggressively. Registering the preset in `Collectium` exposes it through `@collectium/api` (`/preset/ide`) and `@collectium/mcp` automatically.
+
 ## Standard REST API
 
 ```ts

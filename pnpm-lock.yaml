@@ -494,6 +494,12 @@ importers:
         specifier: workspace:*
         version: link:../../core
 
+  packages/preset/ide-marketplaces:
+    devDependencies:
+      '@collectium/core':
+        specifier: workspace:*
+        version: link:../../core
+
   packages/preset/npm:
     devDependencies:
       '@collectium/core':

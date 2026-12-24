@@ -18,6 +18,7 @@ const PACKAGE_DIRS = [
 	'packages/preset/crates',
 	'packages/preset/wordpress',
 	'packages/preset/browser-stores',
+	'packages/preset/ide-marketplaces',
 	'packages/api',
 	'packages/builder',
 	'packages/lib',

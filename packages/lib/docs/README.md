@@ -18,6 +18,7 @@ Collect information from GitHub and other URLs in a completely customized way.
 - [`@collectium/preset-crates`](https://collectium.pigeonposse.com/guide/preset/crates)
 - [`@collectium/preset-wordpress`](https://collectium.pigeonposse.com/guide/preset/wordpress)
 - [`@collectium/preset-browser-stores`](https://collectium.pigeonposse.com/guide/preset/browser-stores)
+- [`@collectium/preset-ide-marketplaces`](https://collectium.pigeonposse.com/guide/preset/ide-marketplaces)
 
 ## Requirements
 

@@ -11,7 +11,7 @@
 [![License](https://img.shields.io/github/license/pigeonposse/collectium?style=for-the-badge&color=green&logoColor=white)](/LICENSE)
 [![Version](https://img.shields.io/npm/v/collectium?style=for-the-badge&color=blue&label=Version)](https://www.npmjs.com/package/collectium)
 [![NPM package minimized gzipped size](https://img.shields.io/bundlejs/size/@collectium/core?style=for-the-badge&color=orange&label=Minimized+size&logoColor=white)](https://www.npmjs.com/package/@collectium/core)
-[![NPM Unpacked Size](https://img.shields.io/npm/unpacked-size/@collectium/core/1.2.0?style=for-the-badge&color=orange&logoColor=white)](https://www.npmjs.com/package/@collectium/core)
+[![NPM Unpacked Size](https://img.shields.io/npm/unpacked-size/@collectium/core/1.3.0?style=for-the-badge&color=orange&logoColor=white)](https://www.npmjs.com/package/@collectium/core)
 
 Collect information from GitHub and other URLs in a completely customized way
 
@@ -66,6 +66,7 @@ Collect information from GitHub and other URLs in a completely customized way.
 - [`@collectium/preset-crates`](https://collectium.pigeonposse.com/guide/preset/crates)
 - [`@collectium/preset-wordpress`](https://collectium.pigeonposse.com/guide/preset/wordpress)
 - [`@collectium/preset-browser-stores`](https://collectium.pigeonposse.com/guide/preset/browser-stores)
+- [`@collectium/preset-ide-marketplaces`](https://collectium.pigeonposse.com/guide/preset/ide-marketplaces)
 
 ## Requirements
 
@@ -125,20 +126,21 @@ Report vulnerabilities privately following [SECURITY.md](https://github.com/pige
 
 - 🌞 [Core](https://collectium.pigeonposse.com/guide/core)
 - 📖 [Api](https://collectium.pigeonposse.com/guide/api)
+- [Builder](https://collectium.pigeonposse.com/guide/builder)
 - [Check](https://collectium.pigeonposse.com/guide/check)
-- [Lib](https://collectium.pigeonposse.com/guide/lib)
 - [Mcp](https://collectium.pigeonposse.com/guide/mcp)
 - 🔢 [Cli](https://collectium.pigeonposse.com/guide/cli)
-- [Builder](https://collectium.pigeonposse.com/guide/builder)
+- [Lib](https://collectium.pigeonposse.com/guide/lib)
 - 💾 [Preset](https://collectium.pigeonposse.com/guide/preset)
+  - [Browser-stores](https://collectium.pigeonposse.com/guide/preset/browser-stores)
+  - [Crates](https://collectium.pigeonposse.com/guide/preset/crates)
   - [Gitea](https://collectium.pigeonposse.com/guide/preset/gitea)
   - [Github](https://collectium.pigeonposse.com/guide/preset/github)
-  - [Crates](https://collectium.pigeonposse.com/guide/preset/crates)
-  - [Dockerhub](https://collectium.pigeonposse.com/guide/preset/dockerhub)
-  - [Browser-stores](https://collectium.pigeonposse.com/guide/preset/browser-stores)
   - [Npm](https://collectium.pigeonposse.com/guide/preset/npm)
-  - [Pypi](https://collectium.pigeonposse.com/guide/preset/pypi)
   - [Packagist](https://collectium.pigeonposse.com/guide/preset/packagist)
+  - [Dockerhub](https://collectium.pigeonposse.com/guide/preset/dockerhub)
+  - [Ide-marketplaces](https://collectium.pigeonposse.com/guide/preset/ide-marketplaces)
+  - [Pypi](https://collectium.pigeonposse.com/guide/preset/pypi)
   - [Wordpress](https://collectium.pigeonposse.com/guide/preset/wordpress)
 
 

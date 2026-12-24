@@ -1,0 +1,268 @@
+{
+	"results": [
+		{
+			"extensions": [
+				{
+					"publisher": {
+						"publisherId": "998b010b-e2af-44a5-a6cd-0b5fd3b9b6f8",
+						"publisherName": "ms-python",
+						"displayName": "Microsoft",
+						"flags": "verified",
+						"domain": "https://microsoft.com",
+						"isDomainVerified": true
+					},
+					"extensionId": "f1f59ae4-9318-4f3c-a9b5-81b2eaa5f8a5",
+					"extensionName": "python",
+					"displayName": "Python",
+					"flags": "validated, public",
+					"lastUpdated": "2026-12-17T11:12:47.69Z",
+					"publishedDate": "2016-01-19T15:03:11.337Z",
+					"releaseDate": "2016-01-19T15:03:11.337Z",
+					"shortDescription": "Python language support with extension access points for IntelliSense (Pylance), Debugging (Python Debugger), linting, formatting, refactoring, unit tests, and more.",
+					"versions": [
+						{
+							"version": "2026.15.2026121701",
+							"targetPlatform": "alpine-arm64",
+							"flags": "validated",
+							"lastUpdated": "2026-12-17T11:12:47.69Z",
+							"files": [
+								{
+									"assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+									"source": "https://ms-python.gallerycdn.vsassets.io/extensions/ms-python/python/2026.15.2026121701/1797505243680/Microsoft.VisualStudio.Services.Icons.Default"
+								},
+								{
+									"assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+									"source": "https://ms-python.gallerycdn.vsassets.io/extensions/ms-python/python/2026.15.2026121701/1797505243680/Microsoft.VisualStudio.Services.Icons.Small"
+								}
+							],
+							"properties": [
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Getstarted",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Learn",
+									"value": "https://github.com/Microsoft/vscode-python"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Source",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.GitHub",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.Engine",
+									"value": "^1.95.0"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+									"value": ""
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionPack",
+									"value": "ms-python.vscode-pylance,ms-python.debugpy,ms-python.vscode-python-envs"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionKind",
+									"value": "workspace,web"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.PreRelease",
+									"value": "true"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Content.Pricing",
+									"value": "Free"
+								}
+							]
+						},
+						{
+							"version": "2026.15.2026121701",
+							"targetPlatform": "darwin-x64",
+							"flags": "validated",
+							"lastUpdated": "2026-12-17T11:11:21.473Z",
+							"files": [
+								{
+									"assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+									"source": "https://ms-python.gallerycdn.vsassets.io/extensions/ms-python/python/2026.15.2026121701/1797505282783/Microsoft.VisualStudio.Services.Icons.Default"
+								},
+								{
+									"assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+									"source": "https://ms-python.gallerycdn.vsassets.io/extensions/ms-python/python/2026.15.2026121701/1797505282783/Microsoft.VisualStudio.Services.Icons.Small"
+								}
+							],
+							"properties": [
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Getstarted",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Learn",
+									"value": "https://github.com/Microsoft/vscode-python"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Source",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.GitHub",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.Engine",
+									"value": "^1.95.0"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+									"value": ""
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionPack",
+									"value": "ms-python.vscode-pylance,ms-python.debugpy,ms-python.vscode-python-envs"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionKind",
+									"value": "workspace,web"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.PreRelease",
+									"value": "true"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Content.Pricing",
+									"value": "Free"
+								}
+							]
+						},
+						{
+							"version": "2026.15.2026121701",
+							"targetPlatform": "darwin-arm64",
+							"flags": "validated",
+							"lastUpdated": "2026-12-17T11:11:14.247Z",
+							"files": [
+								{
+									"assetType": "Microsoft.VisualStudio.Services.Icons.Default",
+									"source": "https://ms-python.gallerycdn.vsassets.io/extensions/ms-python/python/2026.15.2026121701/1797505273509/Microsoft.VisualStudio.Services.Icons.Default"
+								},
+								{
+									"assetType": "Microsoft.VisualStudio.Services.Icons.Small",
+									"source": "https://ms-python.gallerycdn.vsassets.io/extensions/ms-python/python/2026.15.2026121701/1797505273509/Microsoft.VisualStudio.Services.Icons.Small"
+								}
+							],
+							"properties": [
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Getstarted",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Learn",
+									"value": "https://github.com/Microsoft/vscode-python"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.Source",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Links.GitHub",
+									"value": "https://github.com/Microsoft/vscode-python.git"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.Engine",
+									"value": "^1.95.0"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionDependencies",
+									"value": ""
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionPack",
+									"value": "ms-python.vscode-pylance,ms-python.debugpy,ms-python.vscode-python-envs"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.ExtensionKind",
+									"value": "workspace,web"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Code.PreRelease",
+									"value": "true"
+								},
+								{
+									"key": "Microsoft.VisualStudio.Services.Content.Pricing",
+									"value": "Free"
+								}
+							]
+						}
+					],
+					"categories": [
+						"Programming Languages",
+						"Debuggers",
+						"Data Science",
+						"Machine Learning"
+					],
+					"tags": [
+						"__ext_j2",
+						"__ext_jinja2",
+						"__web_extension",
+						"debuggers",
+						"django",
+						"ini",
+						"jinja",
+						"json",
+						"keybindings",
+						"language-model-tools",
+						"linters",
+						"multi-root ready",
+						"piprequirements",
+						"pip-requirements",
+						"python",
+						"requirements.txt",
+						"toml",
+						"tools",
+						"unittest",
+						"yaml"
+					],
+					"statistics": [
+						{
+							"statisticName": "install",
+							"value": 250178964.0
+						},
+						{
+							"statisticName": "averagerating",
+							"value": 4.215624809265137
+						},
+						{
+							"statisticName": "ratingcount",
+							"value": 640.0
+						},
+						{
+							"statisticName": "trendingdaily",
+							"value": 0.0010692005381253522
+						},
+						{
+							"statisticName": "trendingmonthly",
+							"value": 1.3920073957001677
+						},
+						{
+							"statisticName": "trendingweekly",
+							"value": 0.2532397278471827
+						},
+						{
+							"statisticName": "updateCount",
+							"value": 1266932675.0
+						},
+						{
+							"statisticName": "weightedRating",
+							"value": 4.219142082554837
+						},
+						{
+							"statisticName": "downloadCount",
+							"value": 3679759.0
+						}
+					]
+				}
+			]
+		}
+	]
+}
