@@ -67,7 +67,7 @@
 		"dev:watch": "vite dev"
 	},
 	"dependencies": {
-		"backan": "~0.2.10"
+		"backan": "~0.2.11"
 	},
 	"devDependencies": {
 		"@backan/server": "~0.2.10",
