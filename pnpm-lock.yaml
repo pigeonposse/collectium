@@ -308,8 +308,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       backan:
-        specifier: ~0.2.10
-        version: 0.2.10(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7)
+        specifier: ~0.2.11
+        version: 0.2.11(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7)
     devDependencies:
       '@backan/server':
         specifier: ~0.2.10
@@ -1122,8 +1122,8 @@ packages:
     resolution: {integrity: sha512-Kru0fX1QiNgZWZ/u6s8aLhUIXB/HNOcV7aJijoFqdS6tZJ0Nqz+0KhpH40/ZfT/+Wv3EF+VmTSXirgzgHXusDQ==}
     hasBin: true
 
-  '@backan/core@0.2.10':
-    resolution: {integrity: sha512-//ofQ1ufMRu/PRIP5pHljTByxKTK/zxzektM017kkBQmG6h6uwJ3VEu2xekD2nw/7o9p87X0DZoKYWRvJYDinA==}
+  '@backan/core@0.2.11':
+    resolution: {integrity: sha512-4vG6JyG6HepKNI2Bu0S+CQkDqlj5OzouSXZqN4K9v4dihlEgizpXPE0MoDYtYlGMs3YCY9JsL8TeQwwNzFCKUg==}
     peerDependencies:
       '@hono/bun': '>=1.0.0'
       '@hono/cloudflare-workers': '>=1.0.0'
@@ -2020,8 +2020,8 @@ packages:
     peerDependencies:
       hono: ^4.13.7
 
-  '@hono/swagger-ui@0.6.3':
-    resolution: {integrity: sha512-shRXUV9E71kIdjF8+1xK/ocPrHNngy+mLA7ZlKmZ0wJxPeA2Lv60z1iIlV8fjJgz4qVtZty/Dzh5DolhmG//JA==}
+  '@hono/swagger-ui@0.6.5':
+    resolution: {integrity: sha512-2zTQSYn68kMs4kHRe6JgjwOIQ5aw2LEp8ceomQIM20CMb9vcgqh3mbz2Y3B9bu7qRoYGXN3pJ0SZTJNaWfacbw==}
     peerDependencies:
       hono: ^4.13.7
 
@@ -3738,8 +3738,8 @@ packages:
     peerDependencies:
       '@babel/core': ^7.29.6
 
-  backan@0.2.10:
-    resolution: {integrity: sha512-SVIDtHGjuN07a+jA+m5+GN9xUk8q1Uc4HD/l8DMbztvnlHLsKHoYyUJIxMJh+2lpGOIYRN698+6vQ8PLbwTGmw==}
+  backan@0.2.11:
+    resolution: {integrity: sha512-L/stUdLH0N+zV3EYVqkqbKOhQgerZBBUAdT18IWcl9NixSfFxh3Pf2N4Z2herdxU7MdluT+HT5uZh0CuUEV0iQ==}
 
   balanced-match@4.0.4:
     resolution: {integrity: sha512-BLrgEcRTwX2o6gGxGOCNyMvGSp35YofuYzw9h1IMTRmKqttAZZVU67bdb9Pr2vUHA8+j3i2tJfjO6C6+4myGTA==}
@@ -5004,8 +5004,8 @@ packages:
     resolution: {integrity: sha512-5C6wX4P3eIpQpE7bLNu5ED904q9OrKPP4DkXBlu/PAW20332ttTi/bbZF9j5PC60g7jkSxe6BOzkB6XLciq2mQ==}
     engines: {node: '>=16.9.0'}
 
-  hono@5.0.3:
-    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
     engines: {node: '>=22.12.0'}
 
   hookable@5.5.3:
@@ -8722,11 +8722,11 @@ snapshots:
       - supports-color
       - typescript
 
-  '@backan/core@0.2.10(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7)':
+  '@backan/core@0.2.11(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7)':
     dependencies:
-      '@hono/swagger-ui': 0.6.3(hono@5.0.3)
-      '@hono/zod-openapi': 1.6.4(hono@5.0.3)(zod@4.6.7)
-      hono: 5.0.3
+      '@hono/swagger-ui': 0.6.5(hono@5.0.5)
+      '@hono/zod-openapi': 1.6.4(hono@5.0.5)(zod@4.6.7)
+      hono: 5.0.5
     optionalDependencies:
       '@hono/node-server': 2.1.13(hono@4.13.27)
     transitivePeerDependencies:
@@ -9653,9 +9653,9 @@ snapshots:
     dependencies:
       hono: 4.13.27
 
-  '@hono/swagger-ui@0.6.3(hono@5.0.3)':
+  '@hono/swagger-ui@0.6.5(hono@5.0.5)':
     dependencies:
-      hono: 5.0.3
+      hono: 5.0.5
 
   '@hono/vite-dev-server@0.26.1(hono@4.13.27)(miniflare@5.20261217.0(@types/node@26.6.12))(wrangler@4.176.1(@types/node@26.6.12)(vitest@5.1.2))':
     dependencies:
@@ -9666,17 +9666,17 @@ snapshots:
       miniflare: 5.20261217.0(@types/node@26.6.12)
       wrangler: 4.176.1(@types/node@26.6.12)(vitest@5.1.2)
 
-  '@hono/zod-openapi@1.6.4(hono@5.0.3)(zod@4.6.7)':
+  '@hono/zod-openapi@1.6.4(hono@5.0.5)(zod@4.6.7)':
     dependencies:
       '@asteasolutions/zod-to-openapi': 9.3.0(zod@4.6.7)
-      '@hono/zod-validator': 0.9.1(hono@5.0.3)(zod@4.6.7)
-      hono: 5.0.3
+      '@hono/zod-validator': 0.9.1(hono@5.0.5)(zod@4.6.7)
+      hono: 5.0.5
       openapi3-ts: 4.6.3
       zod: 4.6.7
 
-  '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@5.0.5)(zod@4.6.7)':
     dependencies:
-      hono: 5.0.3
+      hono: 5.0.5
       zod: 4.6.7
 
   '@iconify-json/logos@1.2.21':
@@ -11079,9 +11079,9 @@ snapshots:
       '@babel/template': 7.29.17
       tslib: 2.9.1
 
-  backan@0.2.10(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7):
+  backan@0.2.11(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7):
     dependencies:
-      '@backan/core': 0.2.10(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7)
+      '@backan/core': 0.2.11(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7)
     transitivePeerDependencies:
       - '@hono/bun'
       - '@hono/cloudflare-workers'
@@ -12533,7 +12533,7 @@ snapshots:
 
   hono@4.13.27: {}
 
-  hono@5.0.3: {}
+  hono@5.0.5: {}
 
   hookable@5.5.3: {}
 
