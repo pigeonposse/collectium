@@ -70,7 +70,7 @@
 		"backan": "~0.2.10"
 	},
 	"devDependencies": {
-		"@backan/server": "~0.2.10",
+		"@backan/server": "~0.2.11",
 		"@hono/vite-dev-server": "~0.26.1"
 	},
 	"peerDependencies": {

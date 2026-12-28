@@ -312,8 +312,8 @@ importers:
         version: 0.2.10(@hono/node-server@2.1.13(hono@4.13.27))(zod@4.6.7)
     devDependencies:
       '@backan/server':
-        specifier: ~0.2.10
-        version: 0.2.10(hono@4.13.27)
+        specifier: ~0.2.11
+        version: 0.2.11(hono@4.13.27)
       '@hono/vite-dev-server':
         specifier: ~0.26.1
         version: 0.26.1(hono@4.13.27)(miniflare@5.20261217.0(@types/node@26.6.12))(wrangler@4.176.1(@types/node@26.6.12)(vitest@5.1.2))
@@ -1142,8 +1142,8 @@ packages:
       '@hono/vercel':
         optional: true
 
-  '@backan/server@0.2.10':
-    resolution: {integrity: sha512-DRxkKl3VaKfmZAdTaxJqjy+mb2ELuXI2nK4Zw7tOU+aIcwLVOnWvVyXEDEKJQe8fl0BDmQPoXN6T3mpTUyEzuw==}
+  '@backan/server@0.2.11':
+    resolution: {integrity: sha512-hU4PfHViQiKeW32/GKl0fZuZ33ws2Rcw9VE1GTdGycRPw56XWG2pVNQKSUqVCsVyYBUBCSQCWTXbmb6RnW921g==}
 
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
@@ -8732,7 +8732,7 @@ snapshots:
     transitivePeerDependencies:
       - zod
 
-  '@backan/server@0.2.10(hono@4.13.27)':
+  '@backan/server@0.2.11(hono@4.13.27)':
     dependencies:
       '@hono/node-server': 2.1.13(hono@4.13.27)
     transitivePeerDependencies:
